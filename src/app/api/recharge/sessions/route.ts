@@ -3,7 +3,7 @@ import { currentUser } from "@/server/auth/current";
 import { getDb } from "@/server/db";
 import { appOrigin, json, problem, sameOrigin } from "@/server/http";
 import { rateLimit, tooMany } from "@/server/rate-limit";
-import { getRechargeProvider } from "@/server/recharge/providers";
+import { rechargeProviderOrNull } from "@/server/recharge/providers";
 import { RechargeError, startRecharge } from "@/server/recharge/service";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const rl = await rateLimit(`recharge:${user.id}`, 10, 300);
   if (!rl.ok) return tooMany(rl.resetSeconds);
 
-  const provider = getRechargeProvider();
+  const provider = rechargeProviderOrNull();
   if (!provider) return problem(503, "recharge_disabled", "Recharges are not available yet");
 
   let input;

@@ -65,3 +65,16 @@ function httpProvider(env: Record<string, string | undefined>): RechargeProvider
     },
   };
 }
+
+/**
+ * For request paths: a misconfigured provider (e.g. the sandbox in production) switches
+ * recharges off and logs, instead of breaking product pages. The admin overview shows the error.
+ */
+export function rechargeProviderOrNull(): RechargeProvider | null {
+  try {
+    return getRechargeProvider();
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "recharge_provider_misconfigured", error: err instanceof Error ? err.message : String(err) }));
+    return null;
+  }
+}

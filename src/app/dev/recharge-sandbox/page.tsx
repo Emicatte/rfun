@@ -1,14 +1,14 @@
 import { notFound } from "next/navigation";
 import { currentUser } from "@/server/auth/current";
 import { getDb } from "@/server/db";
-import { getRechargeProvider } from "@/server/recharge/providers";
+import { rechargeProviderOrNull } from "@/server/recharge/providers";
 import { getRechargeForUser } from "@/server/recharge/service";
 
 export const dynamic = "force-dynamic";
 
 /** SANDBOX ONLY: stands in for the external payment page during local development. */
 export default async function SandboxPay({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
-  const provider = getRechargeProvider();
+  const provider = rechargeProviderOrNull();
   if (!provider?.isTest || process.env.NODE_ENV === "production") notFound();
   const user = await currentUser();
   const { reference } = await searchParams;

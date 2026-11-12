@@ -10,7 +10,7 @@ import { formatDate, kindLabel, verbFor } from "@/components/product-view";
 import { currentUser } from "@/server/auth/current";
 import { getProduct, listCategoriesWithCounts, relatedProducts } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
-import { getRechargeProvider } from "@/server/recharge/providers";
+import { rechargeProviderOrNull } from "@/server/recharge/providers";
 import { Gallery } from "./Gallery";
 import { RechargePanel } from "./RechargePanel";
 
@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const [categories, related, user] = await Promise.all([listCategoriesWithCounts(db), relatedProducts(db, p), currentUser()]);
   const names = new Map(categories.map((c) => [c.slug, c.name]));
   const cover = p.cover ?? p.thumbnail;
-  const provider = getRechargeProvider();
+  const provider = rechargeProviderOrNull();
   const packages = provider ? p.rechargePackages.filter((pkg) => !pkg.test || provider.isTest) : [];
   const desktopOnly = !p.supportedDevices.includes("mobile") && !p.supportedDevices.includes("tablet");
 

@@ -32,10 +32,11 @@ export default async function RfunPage() {
             </>
           ) : null}
           <div className="scrim-b absolute inset-0" aria-hidden="true" />
+          <div className="scrim-l absolute inset-0" aria-hidden="true" />
           <div className="shell relative flex h-full flex-col justify-end pb-12">
             <p className="text-sm font-semibold text-mute">Create with AI · on {process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"}</p>
             <h1 className="mt-3 max-w-4xl text-[clamp(2.8rem,7vw,6.2rem)] font-extrabold">Rfun</h1>
-            <p className="mt-4 max-w-2xl text-lg text-paper/85 md:text-xl">{rfun.description}</p>
+            <p className="mt-4 max-w-xl text-lg text-paper/90 md:text-xl">{rfun.tagline}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" />
               <span className="text-sm text-mute">{rfun.accountNote}</span>
@@ -43,6 +44,10 @@ export default async function RfunPage() {
           </div>
           {video?.caption && <p className="media-label absolute right-4 top-4">{video.caption}</p>}
         </div>
+      </section>
+
+      <section className="shell mt-16 max-w-4xl" aria-label="About Rfun">
+        <p className="text-xl leading-relaxed text-paper/85 md:text-2xl">{rfun.description}</p>
       </section>
 
       <section className="shell mt-20" aria-labelledby="how">

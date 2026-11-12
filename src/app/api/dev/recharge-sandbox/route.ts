@@ -5,7 +5,7 @@ import { currentUser } from "@/server/auth/current";
 import { getDb, schema } from "@/server/db";
 import { appOrigin, problem, sameOrigin } from "@/server/http";
 import { signPayload, SIGNATURE_HEADER } from "@/server/recharge/contract";
-import { getRechargeProvider, webhookSecret } from "@/server/recharge/providers";
+import { rechargeProviderOrNull, webhookSecret } from "@/server/recharge/providers";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
  * verification path runs. Unavailable unless RECHARGE_PROVIDER=sandbox outside production.
  */
 export async function POST(req: Request) {
-  const provider = getRechargeProvider();
+  const provider = rechargeProviderOrNull();
   const secret = webhookSecret();
   if (!provider?.isTest || !secret || process.env.NODE_ENV === "production") return problem(404, "not_found", "Not found");
   if (!sameOrigin(req)) return problem(403, "bad_origin", "Cross-origin request refused");

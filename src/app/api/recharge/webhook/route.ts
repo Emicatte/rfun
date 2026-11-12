@@ -2,7 +2,7 @@ import { getDb } from "@/server/db";
 import { clientIp, json, problem } from "@/server/http";
 import { rateLimit, tooMany } from "@/server/rate-limit";
 import { SIGNATURE_HEADER, verifySignature, webhookEventSchema } from "@/server/recharge/contract";
-import { getRechargeProvider, webhookSecret } from "@/server/recharge/providers";
+import { rechargeProviderOrNull, webhookSecret } from "@/server/recharge/providers";
 import { processEvent } from "@/server/recharge/service";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   const rl = await rateLimit(`webhook:${clientIp(req)}`, 600, 60);
   if (!rl.ok) return tooMany(rl.resetSeconds);
 
-  const provider = getRechargeProvider();
+  const provider = rechargeProviderOrNull();
   const secret = webhookSecret();
   if (!provider || !secret) return problem(503, "recharge_disabled", "Recharges are not enabled");
 
