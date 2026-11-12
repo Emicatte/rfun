@@ -57,7 +57,7 @@ describe("catalog", () => {
 
 describe("admin role", () => {
   it("needs a verified e-mail listed in ADMIN_EMAILS", () => {
-    const env = { ADMIN_EMAILS: "Boss@Example.com, other@example.com" } as NodeJS.ProcessEnv;
+    const env = { ADMIN_EMAILS: "Boss@Example.com, other@example.com" } as unknown as NodeJS.ProcessEnv;
     expect(roleFor("boss@example.com", true, env)).toBe("admin");
     expect(roleFor("boss@example.com", false, env)).toBe("user");
     expect(roleFor("someone@example.com", true, env)).toBe("user");

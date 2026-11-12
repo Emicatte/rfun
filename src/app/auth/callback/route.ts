@@ -32,6 +32,7 @@ export async function GET(req: Request) {
   const callbackUrl = new URL(`${appOrigin(req)}/auth/callback${incoming.search}`);
 
   let claims;
+  let profile: Record<string, unknown> = {};
   try {
     const config = await getOidcConfig(settings);
     const tokens = await client.authorizationCodeGrant(config, callbackUrl, {
@@ -41,17 +42,23 @@ export async function GET(req: Request) {
       idTokenExpected: true,
     });
     claims = tokens.claims();
+    if (!claims?.sub) return fail(req, "denied");
+    // Many providers put e-mail and name only in UserInfo, not in the ID token.
+    if (config.serverMetadata().userinfo_endpoint) {
+      profile = await client.fetchUserInfo(config, tokens.access_token, claims.sub);
+    }
   } catch {
     return fail(req, "denied");
   }
   if (!claims?.sub) return fail(req, "denied");
+  const pick = (k: string) => (claims[k] !== undefined ? claims[k] : profile[k]);
 
   const user = await upsertUser(db, {
     iss: claims.iss,
     sub: claims.sub,
-    email: typeof claims.email === "string" ? claims.email : null,
-    email_verified: claims.email_verified === true,
-    name: typeof claims.name === "string" ? claims.name : null,
+    email: typeof pick("email") === "string" ? (pick("email") as string) : null,
+    email_verified: pick("email_verified") === true,
+    name: typeof pick("name") === "string" ? (pick("name") as string) : null,
   });
   const session = await createSession(db, user.id);
   await audit(db, { actor: user.id, action: "auth.login", data: { issuer: claims.iss } });

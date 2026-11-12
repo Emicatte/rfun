@@ -52,6 +52,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
     cover: {
       src: "/media/scrapline/neon-district-firefight.webp",
       alt: "Top-down view of a night street in the Neon District map, a player firing near magenta and cyan neon signs.",
+      caption: "In-engine capture · benchmark mode, bots only",
       width: 1600,
       height: 900,
     },
@@ -66,7 +67,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
     previewVideo: {
       src: "/media/scrapline/neon-loop.mp4",
       poster: "/media/scrapline/neon-loop-poster.webp",
-      caption: "Neon District, 8 seconds, in-engine",
+      caption: "In-engine capture · benchmark mode, bots only",
     },
     mediaNote: SCRAPLINE_MEDIA_NOTE,
     controls: [
@@ -79,7 +80,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
       { input: "Tab (hold)", action: "Scoreboard" },
       { input: "Esc", action: "Menu" },
     ],
-    players: "1–16, depending on the mode",
+    players: "1–16 players, by mode",
     supportedDevices: ["desktop"],
     status: "active",
     publication: "published",
@@ -155,7 +156,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
     healthUrl: "https://rframe.vercel.app/api/health",
     featured: true,
     featuredRank: 20,
-    featuredHeadline: "Make the picture in your head.",
+    featuredHeadline: "Prompt it. Refine it. Animate it.",
     featuredBlurb:
       "Rfun turns a prompt into images and short videos. Pick a model, add an effect, refine with plain-language edits.",
     releasedAt: null,
@@ -169,8 +170,8 @@ export const SEED_PRODUCTS: NewProduct[] = [
     description:
       "You orbit a glowing core. Tap to jump between the inner and the outer ring, dodge the debris sweeping in, and collect sparks to build your multiplier. Rounds last under a minute and speed up as you go. Ring Shift runs inside RWorld, on any device, with no account.",
     highlights: ["One-button control: tap, click or press Space", "Plays on phones, tablets and computers", "Local best score on your device"],
-    thumbnail: { src: "/media/ring-shift/ring-shift-800.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 800, height: 450 },
-    cover: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },
+    thumbnail: { src: "/media/ring-shift/ring-shift-800.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", caption: "Captured from the game running in the browser", width: 800, height: 450 },
+    cover: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", caption: "Captured from the game running in the browser", width: 1600, height: 900 },
     screenshots: [],
     previewVideo: null,
     mediaNote: "Screenshot captured from the game running in the browser.",
@@ -178,7 +179,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
       { input: "Space, click or tap", action: "Switch ring" },
       { input: "P or Esc", action: "Pause" },
     ],
-    players: "1",
+    players: "1 player",
     supportedDevices: ["desktop", "tablet", "mobile"],
     status: "active",
     publication: "published",

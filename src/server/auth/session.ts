@@ -64,7 +64,7 @@ export async function purgeExpired(db: Db) {
 }
 
 /** Admins come from ADMIN_EMAILS, and only for an e-mail the identity provider has verified. */
-export function roleFor(email: string | null | undefined, verified: boolean, env = process.env): "admin" | "user" {
+export function roleFor(email: string | null | undefined, verified: boolean, env: Record<string, string | undefined> = process.env): "admin" | "user" {
   if (!email || !verified) return "user";
   const admins = (env.ADMIN_EMAILS ?? "")
     .split(",")

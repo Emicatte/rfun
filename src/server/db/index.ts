@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -25,7 +26,10 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
  * applied automatically, so `npm run dev` needs no Docker.
  */
 export function getDb(): Promise<Db> {
-  holder.db ??= open();
+  holder.db ??= open().catch((err) => {
+    holder.db = undefined; // do not cache a failed connection
+    throw err;
+  });
   return holder.db;
 }
 
@@ -39,7 +43,9 @@ async function open(): Promise<Db> {
     throw new Error("DATABASE_URL is required in production");
   }
   const memory = process.env.RWORLD_DB === "memory";
-  const pglite = new PGlite(memory ? undefined : path.join(process.cwd(), "var", "pglite"));
+  const dir = path.join(process.cwd(), "var", "pglite");
+  if (!memory) mkdirSync(dir, { recursive: true });
+  const pglite = new PGlite(memory ? undefined : dir);
   holder.pglite = pglite;
   const db = drizzlePglite(pglite, { schema }) as unknown as Db;
   await migratePglite(db as never, { migrationsFolder: MIGRATIONS });

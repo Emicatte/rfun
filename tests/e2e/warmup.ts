@@ -1,0 +1,8 @@
+/** The suite runs against `next dev` (the dev IdP and the sandbox are refused in production
+ *  builds), so compile every route once before the first test to avoid reload-on-compile. */
+export default async function warmup() {
+  const base = "http://localhost:3100";
+  for (const p of ["/", "/games", "/games/scrapline", "/games/rfun", "/games/ring-shift", "/rfun", "/arcade/ring-shift", "/profile", "/support", "/admin", "/admin/products", "/admin/audit", "/recharge/return", "/dev/recharge-sandbox", "/signin-unavailable", "/legal/privacy"]) {
+    await fetch(base + p, { redirect: "manual" }).catch(() => {});
+  }
+}
