@@ -70,7 +70,7 @@ export default async function GamesPage({ searchParams }: { searchParams: SP }) 
           <Link href={href({ type: "ai-tool" })} className="chip" aria-current={type === "ai-tool"}>
             Creative tools
           </Link>
-          <span className="mx-2 h-5 w-px bg-white/15" aria-hidden="true" />
+          <span className="mx-2 h-5 w-px bg-white/15 max-sm:hidden" aria-hidden="true" />
           <Link href={href({ device: device === "mobile" ? undefined : "mobile" })} className="chip" aria-pressed={device === "mobile"}>
             Plays on phones
           </Link>
