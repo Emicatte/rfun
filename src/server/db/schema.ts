@@ -1,0 +1,248 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+const created = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updated = () => timestamp("updated_at", { withTimezone: true }).notNull().defaultNow();
+
+/* ----------------------------------------------------------------- catalog */
+
+export type MediaRef = { src: string; alt: string; caption?: string; width?: number; height?: number };
+export type VideoRef = { src: string; poster: string; caption?: string };
+export type ControlRow = { input: string; action: string };
+export type OperatorInfo = {
+  /** Who owns the product (IP owner). null = not yet specified. */
+  productOwner: string | null;
+  /** Who actually runs the service for users. */
+  serviceOperator: string | null;
+  /** Seller of record for any paid recharge of this product. */
+  merchantOfRecord: string | null;
+};
+export type RechargePackage = {
+  id: string;
+  label: string;
+  entitlement: { kind: "credits"; amount: number } | { kind: "time_pass"; days: number };
+  price: { amountMinor: number; currency: string };
+  /** Test packages exist only with the sandbox provider and are labelled as such everywhere. */
+  test?: boolean;
+};
+
+export const categories = pgTable("categories", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(100),
+  createdAt: created(),
+});
+
+export const products = pgTable(
+  "products",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    name: text("name").notNull(),
+    type: text("type", { enum: ["game", "ai-tool"] }).notNull(),
+    categories: text("categories").array().notNull().default(sql`'{}'::text[]`),
+    tagline: text("tagline").notNull().default(""),
+    description: text("description").notNull().default(""),
+    highlights: jsonb("highlights").$type<string[]>().notNull().default([]),
+    thumbnail: jsonb("thumbnail").$type<MediaRef>().notNull(),
+    cover: jsonb("cover").$type<MediaRef | null>(),
+    screenshots: jsonb("screenshots").$type<MediaRef[]>().notNull().default([]),
+    previewVideo: jsonb("preview_video").$type<VideoRef | null>(),
+    mediaNote: text("media_note"),
+    controls: jsonb("controls").$type<ControlRow[]>().notNull().default([]),
+    players: text("players"),
+    supportedDevices: text("supported_devices").array().notNull().default(sql`'{}'::text[]`),
+    status: text("status", { enum: ["active", "coming_soon", "disabled"] }).notNull().default("disabled"),
+    publication: text("publication", { enum: ["draft", "published"] }).notNull().default("draft"),
+    launchUrl: text("launch_url").notNull(),
+    launchMode: text("launch_mode", { enum: ["redirect", "embed"] }).notNull().default("redirect"),
+    authenticationRequired: boolean("authentication_required").notNull().default(false),
+    accountNote: text("account_note"),
+    ageRating: text("age_rating"),
+    contentNotes: text("content_notes"),
+    developer: text("developer"),
+    operator: jsonb("operator").$type<OperatorInfo>().notNull().default({
+      productOwner: null,
+      serviceOperator: null,
+      merchantOfRecord: null,
+    }),
+    /** ISO country codes. null = no restriction configured yet (not "available everywhere"). */
+    supportedCountries: text("supported_countries").array(),
+    commercialTermsUrl: text("commercial_terms_url"),
+    healthUrl: text("health_url"),
+    featured: boolean("featured").notNull().default(false),
+    featuredRank: integer("featured_rank").notNull().default(100),
+    featuredHeadline: text("featured_headline"),
+    featuredBlurb: text("featured_blurb"),
+    rechargePackages: jsonb("recharge_packages").$type<RechargePackage[]>().notNull().default([]),
+    releasedAt: date("released_at"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [uniqueIndex("products_slug_key").on(t.slug), index("products_status_idx").on(t.status, t.publication)],
+);
+
+/* ---------------------------------------------------------------- identity */
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    issuer: text("issuer").notNull(),
+    subject: text("subject").notNull(),
+    email: text("email"),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    displayName: text("display_name"),
+    role: text("role", { enum: ["user", "admin"] }).notNull().default("user"),
+    createdAt: created(),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("users_issuer_subject_key").on(t.issuer, t.subject)],
+);
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: created(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("sessions_token_hash_key").on(t.tokenHash), index("sessions_user_idx").on(t.userId)],
+);
+
+/** One in-flight OIDC authorization request (state, nonce, PKCE verifier). Single use, 10 minutes. */
+export const authTransactions = pgTable("auth_transactions", {
+  id: text("id").primaryKey(),
+  state: text("state").notNull(),
+  nonce: text("nonce").notNull(),
+  codeVerifier: text("code_verifier").notNull(),
+  returnTo: text("return_to").notNull().default("/"),
+  createdAt: created(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+/**
+ * Link between a portal identity and an account inside one product. Rows are only created by a
+ * verified flow run by the product itself (never by matching e-mail addresses).
+ */
+export const linkedAccounts = pgTable(
+  "linked_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productSlug: text("product_slug").notNull(),
+    externalAccountId: text("external_account_id").notNull(),
+    verifiedVia: text("verified_via").notNull(),
+    linkedAt: created(),
+  },
+  (t) => [
+    uniqueIndex("linked_accounts_user_product_key").on(t.userId, t.productSlug),
+    uniqueIndex("linked_accounts_product_external_key").on(t.productSlug, t.externalAccountId),
+  ],
+);
+
+/* ---------------------------------------------------------------- recharge */
+
+export const rechargeTransactions = pgTable(
+  "recharge_transactions",
+  {
+    /** Our reference, sent to the provider and echoed back in every event. */
+    reference: uuid("reference").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    productSlug: text("product_slug").notNull(),
+    packageId: text("package_id").notNull(),
+    packageSnapshot: jsonb("package_snapshot").$type<RechargePackage>().notNull(),
+    provider: text("provider").notNull(),
+    providerSessionId: text("provider_session_id"),
+    providerTransactionId: text("provider_transaction_id"),
+    amountMinor: integer("amount_minor").notNull(),
+    currency: text("currency").notNull(),
+    status: text("status", {
+      enum: ["pending", "succeeded", "failed", "refunded", "reversed"],
+    })
+      .notNull()
+      .default("pending"),
+    statusReason: text("status_reason"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [
+    uniqueIndex("recharge_provider_txn_key").on(t.provider, t.providerTransactionId),
+    index("recharge_user_idx").on(t.userId),
+    index("recharge_created_idx").on(t.createdAt),
+  ],
+);
+
+/** Every verified webhook event, keyed by the provider's event id: the idempotency record. */
+export const webhookEvents = pgTable(
+  "webhook_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    provider: text("provider").notNull(),
+    eventId: text("event_id").notNull(),
+    type: text("type").notNull(),
+    reference: text("reference"),
+    payloadSha256: text("payload_sha256").notNull(),
+    result: text("result").notNull(),
+    receivedAt: created(),
+  },
+  (t) => [uniqueIndex("webhook_events_provider_event_key").on(t.provider, t.eventId)],
+);
+
+export const entitlements = pgTable(
+  "entitlements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    productSlug: text("product_slug").notNull(),
+    kind: text("kind", { enum: ["credits", "time_pass"] }).notNull(),
+    quantity: integer("quantity"),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    sourceReference: uuid("source_reference")
+      .notNull()
+      .references(() => rechargeTransactions.reference),
+    status: text("status", { enum: ["active", "revoked"] }).notNull().default("active"),
+    /** Whether the product has been told about it. Products own their own balances. */
+    delivery: text("delivery", { enum: ["pending", "delivered", "not_required"] })
+      .notNull()
+      .default("pending"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [uniqueIndex("entitlements_source_key").on(t.sourceReference)],
+);
+
+/* ------------------------------------------------------------------- audit */
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    actor: text("actor").notNull(),
+    action: text("action").notNull(),
+    target: text("target"),
+    data: jsonb("data").$type<Record<string, unknown>>(),
+    at: created(),
+  },
+  (t) => [index("audit_at_idx").on(t.at)],
+);
