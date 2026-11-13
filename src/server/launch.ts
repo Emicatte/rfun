@@ -3,7 +3,9 @@
  * portal redirects or embeds anything:
  *  - redirect mode: absolute https URL whose origin is in TRUSTED_LAUNCH_ORIGINS
  *    (http allowed only for localhost outside production);
- *  - embed mode: a same-origin path under /arcade/ (served by this app, sandboxed iframe);
+ *  - embed mode: a same-origin path under /embed/ (static files of this app, sandboxed iframe).
+ *    Not /arcade/: that is the player page, and a static folder with the same path shadows it
+ *    on hosts that serve a directory's index.html (Vercel does);
  *  - frame mode: absolute URL on a games host whose origin is in TRUSTED_FRAME_ORIGINS and is
  *    NOT the portal's own origin. Shown in an iframe that keeps the game on its own origin, so
  *    builds that need storage (Unity saves in IndexedDB) work without touching the portal's.
@@ -51,7 +53,7 @@ export type LaunchCheck =
   | { ok: true; mode: "embed"; path: string }
   | { ok: false; reason: string };
 
-const EMBED_PATH = /^\/arcade\/[a-z0-9-]+\/[a-z0-9._/-]*$/;
+const EMBED_PATH = /^\/embed\/[a-z0-9-]+\/[a-z0-9._/-]*$/;
 
 export function checkLaunch(
   input: { launchUrl: string; launchMode: LaunchMode },
@@ -64,7 +66,7 @@ export function checkLaunch(
 
   if (input.launchMode === "embed") {
     if (!EMBED_PATH.test(raw) || raw.includes("..") || raw.includes("//")) {
-      return { ok: false, reason: "Embedded games must be a path under /arcade/ on this site" };
+      return { ok: false, reason: "Embedded games must be a path under /embed/ on this site" };
     }
     return { ok: true, mode: "embed", path: raw };
   }

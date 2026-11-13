@@ -32,6 +32,30 @@ const GAMES = {
   },
 };
 
+// Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)
+// are not allowed to leave the browser: no privacy notice or consent covers them. The CSP would
+// block them anyway, but every blocked attempt prints two console errors, so they are answered
+// here with an empty response instead: the game carries on, nothing is sent, the console stays
+// readable. Everything else goes to the real fetch (and the CSP still applies).
+const realFetch = window.fetch.bind(window);
+window.fetch = function (input, init) {
+  let url;
+  try {
+    url = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
+  } catch {
+    return realFetch(input, init);
+  }
+  if (url.origin !== location.origin && /(^|\.)unity3d\.com$/.test(url.hostname)) {
+    const isConfig = url.hostname.startsWith("config.");
+    return Promise.resolve(
+      isConfig
+        ? new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } })
+        : new Response(null, { status: 204 }),
+    );
+  }
+  return realFetch(input, init);
+};
+
 const root = document.documentElement;
 const canvas = document.getElementById("unity-canvas");
 const banner = document.getElementById("banner");
@@ -101,6 +125,9 @@ function start() {
     productName: game.productName,
     productVersion: game.productVersion,
     showBanner,
+    // Save files sync to IndexedDB on every change (Unity's recommended mode; the builds' manual
+    // JS_FileSystem_Sync calls otherwise print a deprecation warning).
+    autoSyncPersistentDataPath: true,
   };
 
   const script = document.createElement("script");

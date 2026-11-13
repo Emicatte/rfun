@@ -8,7 +8,7 @@ type GameState = "loading" | "ready" | "error";
 
 /**
  * Two kinds of in-portal games:
- *  - embed: our own small games under /arcade/, in a scripts-only sandbox (opaque origin: no
+ *  - embed: our own small games under /embed/, in a scripts-only sandbox (opaque origin: no
  *    access to our cookies or storage). They may report a best score, kept per game here.
  *  - frame: builds served by the separate games host. The iframe keeps them on that origin
  *    (allow-same-origin there is the games host's origin, never ours), so their own saves work.

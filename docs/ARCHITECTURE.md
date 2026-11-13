@@ -62,7 +62,8 @@ own release date and stays null when unknown (both Unity games).
 
 `src/server/launch.ts` is the single policy. Redirect mode requires an https URL on an origin in
 `TRUSTED_LAUNCH_ORIGINS` (no credentials, no other schemes). Embed mode requires a same-site path
-under `/arcade/`. Destinations are read from the catalog, never from the request, so a bad edit
+under `/embed/` (not `/arcade/`, which is the player page: a static folder there shadows it on
+Vercel). Destinations are read from the catalog, never from the request, so a bad edit
 cannot create an open redirect; the admin form validates with the production rules too.
 
 Embedded games run in `<iframe sandbox="allow-scripts">` (opaque origin: no cookies, no storage
@@ -83,7 +84,7 @@ The portal CSP lists the games host in `frame-src`; the games host's CSP lists t
 (`connect-src 'self'`), so Pizza Panic's built-in Unity Analytics calls are blocked. The only
 messages are `rworld:frame {state, aspect}` (game → portal, origin-checked) and
 `rworld:frame-ping` (portal → game, sent to the games origin only) so the portal can size the
-frame to the game's shape and show its load state. Why not the opaque `/arcade/` sandbox: the
+frame to the game's shape and show its load state. Why not the opaque `/embed/` sandbox: the
 Unity saves would not persist, and the Brotli build needs `Content-Encoding` headers.
 
 Return to the portal: products opened by redirect are their own sites; the user returns with the
@@ -132,7 +133,7 @@ grant endpoint.
 | XSS | Per-request nonce CSP (`strict-dynamic`, no `unsafe-eval` in production), React escaping |
 | Clickjacking | `frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN` |
 | CSRF | SameSite=Lax cookies; exact Origin check on cookie-authenticated POST route handlers; Next.js origin check on Server Actions |
-| Redirects | Launch policy (trusted origins / `/arcade/` only); `returnTo` limited to same-site paths |
+| Redirects | Launch policy (trusted origins / `/embed/` only); `returnTo` limited to same-site paths |
 | Sessions | Hashed tokens, `__Host-` prefix, HttpOnly, Secure in production, revocation on logout |
 | Authorization | `requireAdmin()` in the admin layout **and** in every admin action; admin area returns 404 to others |
 | Rate limits | Login, catalog API, recharge start, webhook; shared via Upstash when configured |

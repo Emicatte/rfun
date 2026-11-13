@@ -53,7 +53,7 @@ src/app/                 pages and route handlers
   api/catalog/*          public catalog API
   api/recharge/*         recharge sessions, signed webhook, reconciliation
 src/server/              database, catalog, launch policy, auth, recharge, rate limits, audit
-public/arcade/ring-shift a small original game that validates the embedded mode
+public/embed/ring-shift  a small original game that validates the embedded mode
 games-host/              separate origin serving the Unity WebGL builds (DominoBreak, Pizza Panic)
 public/media/            real product media (labelled; see docs/ARCHITECTURE.md)
 drizzle/                 SQL migrations
@@ -65,7 +65,7 @@ docs/                    architecture, recharge contract, acquirer summary, stat
 1. Put its media in `public/media/<slug>/` (real screenshots only; say how they were captured).
 2. Admin → Products → Add product: name, slug, categories, media, devices, controls.
 3. Launch: its own site (`https://…`, origin added to `TRUSTED_LAUNCH_ORIGINS`), embedded
-   (`/arcade/<slug>/index.html`, static files that work under the arcade CSP), or, for builds
+   (`/embed/<slug>/index.html`, static files that work under the embed CSP; the player page is `/arcade/<slug>`), or, for builds
    that need storage or special headers such as Unity WebGL, played here from the games host
    (`<GAMES_HOST_URL>/player.html?game=<id>`; see games-host/README.md).
 4. Operator, seller of record, countries and age rating: fill in what is confirmed; leave the rest empty.

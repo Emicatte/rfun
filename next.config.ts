@@ -22,8 +22,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: [...security, { key: "X-Frame-Options", value: "SAMEORIGIN" }] },
       {
-        // Static arcade games: their own strict CSP (no inline script), embeddable only by us.
-        source: "/arcade/:game/:file*",
+        // Static embedded games: their own strict CSP (no inline script), embeddable only by us.
+        source: "/embed/:game/:file*",
         headers: [
           {
             key: "Content-Security-Policy",

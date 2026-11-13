@@ -151,3 +151,18 @@ Permissions-Policy. Build logs: migrations skipped as intended, `next build` cle
 
 Not checked live: playing DominoBreak through the portal frame (the same path as Pizza Panic, tested
 locally), real phones.
+
+Fixes after the first live check (reported from the browser console):
+- Ring Shift showed a blank page on Vercel: its static folder `public/arcade/ring-shift/` was served
+  as the directory index for `/arcade/ring-shift`, shadowing the player page (relative `game.js` and
+  `style.css` then resolved to `/arcade/…` and failed under the portal CSP). The static game moved
+  to `/embed/ring-shift/`; the launch policy only accepts `/embed/<slug>/…` for embedded games. A
+  local `var/pglite` created before this change still holds the old path: delete it to re-seed.
+- Pizza Panic printed CSP errors for Unity Analytics on every start: the player page now answers
+  `*.unity3d.com` requests itself with an empty response, so nothing is sent and nothing is logged.
+- Both Unity games printed a deprecation warning about `JS_FileSystem_Sync`: the player now sets
+  `autoSyncPersistentDataPath: true` (best score still survives a reload, checked).
+- Left as they are, from inside the builds: Pizza Panic's `ArgumentNullException … Activator.CreateInstance`
+  at start (same with Unity's own template), `DontDestroyOnLoad` warnings, Unity info logs. Fixing
+  them needs the Unity projects. Console errors from browser extensions (wallet extensions injecting
+  scripts) are not from the site.

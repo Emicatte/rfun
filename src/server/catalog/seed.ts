@@ -190,7 +190,7 @@ export const SEED_PRODUCTS: NewProduct[] = [
     supportedDevices: ["desktop", "tablet", "mobile"],
     status: "active",
     publication: "published",
-    launchUrl: "/arcade/ring-shift/index.html",
+    launchUrl: "/embed/ring-shift/index.html",
     launchMode: "embed",
     authenticationRequired: false,
     accountNote: "No account needed.",

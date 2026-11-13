@@ -29,9 +29,11 @@ describe("checkLaunch", () => {
     expect(checkLaunch({ launchUrl: "http://localhost:5173/", launchMode: "redirect" }, { origins: local, production: false }).ok).toBe(true);
     expect(checkLaunch({ launchUrl: "http://localhost:5173/", launchMode: "redirect" }, { origins: local, production: true }).ok).toBe(false);
   });
-  it("embed mode only accepts same-site /arcade/ paths", () => {
-    expect(checkLaunch({ launchUrl: "/arcade/ring-shift/index.html", launchMode: "embed" }, prod).ok).toBe(true);
-    for (const bad of ["https://evil.example/arcade/x/", "/arcade/../admin", "//evil.example/arcade/a/b", "/admin", "/arcade/x//y"]) {
+  it("embed mode only accepts same-site /embed/ paths", () => {
+    expect(checkLaunch({ launchUrl: "/embed/ring-shift/index.html", launchMode: "embed" }, prod).ok).toBe(true);
+    // The player page lives at /arcade/<slug>; a game folder there would shadow it.
+    expect(checkLaunch({ launchUrl: "/arcade/ring-shift/index.html", launchMode: "embed" }, prod).ok).toBe(false);
+    for (const bad of ["https://evil.example/embed/x/", "/embed/../admin", "//evil.example/embed/a/b", "/admin", "/embed/x//y"]) {
       expect(checkLaunch({ launchUrl: bad, launchMode: "embed" }, prod).ok).toBe(false);
     }
   });
@@ -49,7 +51,7 @@ describe("checkLaunch", () => {
       "https://evil.example/player.html",
       "http://games.example/player.html",
       "https://user:pw@games.example/player.html",
-      "/arcade/ring-shift/index.html",
+      "/embed/ring-shift/index.html",
       "javascript:alert(1)",
       // A redirect origin is not automatically a frame origin.
       "https://rframe.vercel.app/",
