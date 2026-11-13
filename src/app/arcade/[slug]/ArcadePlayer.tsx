@@ -35,6 +35,19 @@ export function ArcadePlayer({
   const key = `rworld:best:${slug}`;
   const frameOrigin = mode === "frame" ? new URL(src).origin : null;
 
+  // Ask the game page to report its state again. Only once it is there: before that the frame
+  // still holds our own about:blank, and posting to it with the games origin logs a warning.
+  const pingFrame = () => {
+    const w = frame.current?.contentWindow;
+    if (!w || !frameOrigin) return;
+    try {
+      if (w.location.href === "about:blank") return;
+    } catch {
+      /* cross-origin: the game page has loaded */
+    }
+    w.postMessage({ type: "rworld:frame-ping" }, frameOrigin);
+  };
+
   useEffect(() => {
     let stored = 0;
     if (mode === "embed") {
@@ -73,7 +86,7 @@ export function ArcadePlayer({
     };
     window.addEventListener("message", onMessage);
     // A cached game can be ready before we listen: ask the frame to report again.
-    if (frameOrigin) frame.current?.contentWindow?.postMessage({ type: "rworld:frame-ping" }, frameOrigin);
+    pingFrame();
     return () => window.removeEventListener("message", onMessage);
   }, [key, slug, mode, frameOrigin]);
 
@@ -87,8 +100,8 @@ export function ArcadePlayer({
         /* storage blocked */
       }
       frame.current?.contentWindow?.postMessage({ type: "rworld:init", best: stored }, "*");
-    } else if (frameOrigin) {
-      frame.current?.contentWindow?.postMessage({ type: "rworld:frame-ping" }, frameOrigin);
+    } else {
+      pingFrame();
     }
     frame.current?.focus();
   };
