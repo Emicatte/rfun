@@ -15,9 +15,12 @@ const env = {
   RECHARGE_PROVIDER: "sandbox",
   RECHARGE_WEBHOOK_SECRET: "dev-only-webhook-secret-0123456789abcdef",
   RWORLD_DB: "memory",
+  GAMES_HOST_URL: "http://localhost:3400",
 };
 
-const chrome = process.env.PW_CHROME_PATH ? { launchOptions: { executablePath: process.env.PW_CHROME_PATH } } : {};
+// Unity games need WebGL; headless Chrome only offers it through SwiftShader with this flag.
+const webgl = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"];
+const chrome = { launchOptions: { args: webgl, ...(process.env.PW_CHROME_PATH ? { executablePath: process.env.PW_CHROME_PATH } : {}) } };
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -36,6 +39,12 @@ export default defineConfig({
       command: "node scripts/dev-idp.mjs",
       url: "http://localhost:4400/.well-known/openid-configuration",
       env: { DEV_IDP_PORTAL_ORIGIN: env.APP_ORIGIN },
+      reuseExistingServer: false,
+    },
+    {
+      command: "node games-host/serve.mjs",
+      url: "http://localhost:3400/",
+      env: { GAMES_PORT: "3400", PORTAL_ORIGINS: env.APP_ORIGIN },
       reuseExistingServer: false,
     },
     {

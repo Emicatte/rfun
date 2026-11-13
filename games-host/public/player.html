@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-state="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/player.css" />
+    <script src="/player.js" defer></script>
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="unity-canvas" tabindex="-1" aria-label="Game"></canvas>
+      <div id="loading" role="status" aria-live="polite">
+        <p id="loading-name"></p>
+        <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+        <p id="loading-text">Loading…</p>
+      </div>
+      <div id="banner" role="alert" hidden></div>
+    </main>
+  </body>
+</html>

@@ -10,6 +10,8 @@
   "scripts": {
     "dev": "next dev --port 3000",
     "dev:idp": "node scripts/dev-idp.mjs",
+    "dev:games": "node games-host/serve.mjs",
+    "games:vercel-json": "node games-host/write-vercel-json.mjs",
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",

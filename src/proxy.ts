@@ -1,4 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { trustedFrameOrigins } from "@/server/launch";
+
+// Games served by the separate games host are framed from these origins only.
+const frameSources = ["'self'", ...trustedFrameOrigins()].join(" ");
 
 /**
  * Per-request nonce CSP for every rendered page. Scripts must carry the nonce ('strict-dynamic'
@@ -15,7 +19,7 @@ export function proxy(request: NextRequest) {
     "media-src 'self'",
     "font-src 'self'",
     `connect-src 'self'${dev ? " ws: wss:" : ""}`,
-    "frame-src 'self'",
+    `frame-src ${frameSources}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

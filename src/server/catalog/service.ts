@@ -52,8 +52,8 @@ export async function listRecentlyAdded(db: Db, limit = 6): Promise<Product[]> {
     .select()
     .from(schema.products)
     .where(and(visible, eq(schema.products.status, "active")))
-    // Unknown release dates go last rather than pretending to be new.
-    .orderBy(sql`${schema.products.releasedAt} desc nulls last`, sql`${schema.products.createdAt} desc`)
+    // Newest additions to the catalog first (not release dates: those are often unknown).
+    .orderBy(sql`${schema.products.createdAt} desc`, asc(schema.products.name))
     .limit(limit);
 }
 

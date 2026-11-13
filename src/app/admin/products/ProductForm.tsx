@@ -78,9 +78,10 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
           <select name="launchMode" defaultValue={String(initial.launchMode ?? "redirect")} className="field mt-1.5">
             <option value="redirect">Open the product&apos;s own site</option>
             <option value="embed">Embedded here (same-site /arcade/ only)</option>
+            <option value="frame">Played here, served by the games host</option>
           </select>
         </label>
-        <Field label="Launch URL" name="launchUrl" v={initial} err={err} hint="https URL on a trusted origin, or /arcade/<game>/index.html for embedded games" />
+        <Field label="Launch URL" name="launchUrl" v={initial} err={err} hint="Own site: https URL on a trusted origin. Embedded: /arcade/<game>/index.html. Games host: https URL on a trusted frame origin" />
         <Field label="Controls" name="controls" v={initial} err={err} area={4} hint="One per line:  Key | Action" />
         <Field label="Players" name="players" v={initial} err={err} />
         <fieldset>

@@ -63,7 +63,7 @@ const productInput = z.object({
   status: z.enum(["active", "coming_soon", "disabled"]),
   publication: z.enum(["draft", "published"]),
   launchUrl: z.string().trim().min(1).max(500),
-  launchMode: z.enum(["redirect", "embed"]),
+  launchMode: z.enum(["redirect", "embed", "frame"]),
   authenticationRequired: z.boolean(),
   accountNote: optText(200),
   ageRating: optText(60),
@@ -141,7 +141,7 @@ export async function saveProduct(id: string | null, _prev: FormState, form: For
   }
   const v = parsed.data;
 
-  const launch = checkLaunch({ launchUrl: v.launchUrl, launchMode: v.launchMode }, { production: true });
+  const launch = checkLaunch({ launchUrl: v.launchUrl, launchMode: v.launchMode });
   if (!launch.ok) return { error: "Launch destination refused.", fieldErrors: { launchUrl: launch.reason } };
 
   const screenshots = [];

@@ -15,8 +15,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ArcadePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProduct(await getDb(), slug);
-  if (!product || product.status !== "active" || product.launchMode !== "embed") notFound();
+  if (!product || product.status !== "active" || product.launchMode === "redirect") notFound();
   const launch = checkLaunch(product);
-  if (!launch.ok || launch.mode !== "embed") notFound();
-  return <ArcadePlayer slug={product.slug} name={product.name} src={launch.path} controls={product.controls} />;
+  if (!launch.ok || launch.mode === "redirect") notFound();
+  return (
+    <ArcadePlayer
+      slug={product.slug}
+      name={product.name}
+      mode={launch.mode}
+      src={launch.mode === "embed" ? launch.path : launch.url}
+      controls={product.controls}
+    />
+  );
 }

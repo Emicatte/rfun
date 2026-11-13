@@ -13,15 +13,24 @@ beforeAll(async () => {
 
 describe("catalog", () => {
   it("seeds only real products, all launchable under the launch policy", () => {
-    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift"]);
+    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "pizza-panic", "dominobreak"]);
+    // Framed games point at GAMES_HOST_URL (localhost here); in production that is an https games host.
+    const games = "https://games.example";
+    const production = { production: true, frameOrigins: new Set([games]), appOrigin: "https://portal.example" };
     for (const p of SEED_PRODUCTS) {
-      expect(checkLaunch({ launchUrl: p.launchUrl, launchMode: p.launchMode! }, { production: true }).ok, p.slug).toBe(true);
+      const launchUrl = p.launchMode === "frame" ? p.launchUrl.replace("http://localhost:3400", games) : p.launchUrl;
+      expect(checkLaunch({ launchUrl, launchMode: p.launchMode! }, production).ok, p.slug).toBe(true);
     }
+    expect(SEED_PRODUCTS.filter((p) => p.launchMode === "frame").map((p) => p.launchUrl)).toEqual([
+      "http://localhost:3400/player.html?game=pizza-panic",
+      "http://localhost:3400/player.html?game=dominobreak",
+    ]);
   });
   it("filters by category, type, device and search", async () => {
     expect((await listProducts(db, { category: "multiplayer" })).map((p) => p.slug)).toEqual(["scrapline"]);
     expect((await listProducts(db, { type: "ai-tool" })).map((p) => p.slug)).toEqual(["rfun"]);
-    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["rfun", "ring-shift"]);
+    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["dominobreak", "pizza-panic", "rfun", "ring-shift"]);
+    expect((await listProducts(db, { q: "pizza" })).map((p) => p.slug)).toEqual(["pizza-panic"]);
     expect((await listProducts(db, { q: "orbit" })).map((p) => p.slug)).toEqual(["ring-shift"]);
     expect(await listProducts(db, { q: "%" })).toHaveLength(0);
   });
@@ -38,8 +47,8 @@ describe("catalog", () => {
     const cats = await listCategoriesWithCounts(db);
     expect(cats.map((c) => c.slug)).toEqual(["multiplayer", "action", "arcade", "casual", "ai-creativity"]);
   });
-  it("orders recently added by release date", async () => {
-    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["ring-shift", "scrapline", "rfun"]);
+  it("orders recently added by when titles joined the catalog", async () => {
+    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["dominobreak", "pizza-panic", "ring-shift", "rfun", "scrapline"]);
   });
   it("public JSON launches through the portal, never exposes internal URLs", async () => {
     const p = toPublic((await getProduct(db, "scrapline"))!);

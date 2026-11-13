@@ -67,7 +67,7 @@ export const products = pgTable(
     status: text("status", { enum: ["active", "coming_soon", "disabled"] }).notNull().default("disabled"),
     publication: text("publication", { enum: ["draft", "published"] }).notNull().default("draft"),
     launchUrl: text("launch_url").notNull(),
-    launchMode: text("launch_mode", { enum: ["redirect", "embed"] }).notNull().default("redirect"),
+    launchMode: text("launch_mode", { enum: ["redirect", "embed", "frame"] }).notNull().default("redirect"),
     authenticationRequired: boolean("authentication_required").notNull().default(false),
     accountNote: text("account_note"),
     ageRating: text("age_rating"),

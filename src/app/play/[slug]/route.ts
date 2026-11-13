@@ -21,6 +21,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
     console.error(JSON.stringify({ level: "error", msg: "launch_refused", product: product.slug, reason: launch.reason }));
     return problem(502, "launch_refused", "This title cannot be launched right now.");
   }
-  if (launch.mode === "embed") return NextResponse.redirect(new URL(`/arcade/${product.slug}`, appOrigin(req)), 303);
+  if (launch.mode === "embed" || launch.mode === "frame") return NextResponse.redirect(new URL(`/arcade/${product.slug}`, appOrigin(req)), 303);
   return NextResponse.redirect(launch.url, 303);
 }
