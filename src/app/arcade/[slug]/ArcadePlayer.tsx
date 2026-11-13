@@ -109,11 +109,11 @@ export function ArcadePlayer({
       data-mode={mode}
       data-game-state={mode === "frame" ? state : undefined}
     >
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-[var(--gutter)]">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-[var(--gutter)] sm:gap-3">
         {/* A full navigation on purpose: leaving unloads the game at once instead of waiting for a
             client-side transition to get main-thread time next to a running WebGL game. */}
         <a href={`/games/${slug}`} className="btn btn-text text-body-sm">
-          <IconArrow size={16} className="rotate-180" /> <span className="max-sm:sr-only">Back to</span> {name}
+          <IconArrow size={16} className="rotate-180" /> <span className="max-sm:sr-only">Back to</span> <span className="max-w-[45vw] truncate">{name}</span>
         </a>
         {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
         <span className="ml-auto text-body-sm text-ink-2" aria-live="polite">
@@ -124,7 +124,8 @@ export function ArcadePlayer({
             Restart
           </button>
         ) : null}
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => void wrap.current?.requestFullscreen?.().catch(() => {})}>
+        {/* Phones already give the game the whole width, and iOS cannot full-screen a page element. */}
+        <button type="button" className="btn btn-secondary btn-sm max-sm:hidden" onClick={() => void wrap.current?.requestFullscreen?.().catch(() => {})}>
           Full screen
         </button>
       </div>

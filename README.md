@@ -74,18 +74,29 @@ docs/                    architecture, recharge contract, acquirer summary, stat
 
 No homepage code changes: the home page, catalog, categories and featured hero read the catalog.
 
-## Deploy (not done; needs your go-ahead)
+## Deployment (live since 2026-11-13, showcase mode)
 
-1. Vercel project from this repo (`vercel.json`: Frankfurt, migrations before build). Commercial
-   use needs a plan that allows it (Hobby does not).
-2. PostgreSQL (e.g. Neon): set `DATABASE_URL`; run `npm run db:seed` once.
-3. Identity provider: register the client with redirect URI `https://<domain>/auth/callback`,
-   set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `ADMIN_EMAILS`, `APP_ORIGIN`.
-4. Upstash Redis for shared rate limits (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
-5. Leave `RECHARGE_PROVIDER` unset until the payments team delivers the API (`http` mode).
-6. Games host: deploy `games-host/` as its own project after regenerating its `vercel.json` with the
-   portal's origin (`PORTAL_ORIGINS=https://<domain> npm run games:vercel-json`), then set
-   `GAMES_HOST_URL` on the portal. Until then the two Unity games only play locally.
+| | |
+|---|---|
+| Portal | https://rworld-portal.vercel.app (Vercel project `rworld-portal`, repo root) |
+| Games host | https://rworld-games.vercel.app (Vercel project `rworld-games`, root directory `games-host`) |
+| Source | GitHub `Emicatte/rfun`, branch `main`: every push redeploys both projects |
+
+Showcase mode: no Postgres and no identity provider yet. The portal runs with
+`RWORLD_ALLOW_PGLITE=1` and `RWORLD_DB=memory`, so each server instance builds its own in-memory
+catalog from the seed; sign-in, admin and recharges stay off. Other portal variables:
+`APP_ORIGIN=https://rworld-portal.vercel.app`, `GAMES_HOST_URL=https://rworld-games.vercel.app`.
+The games host's `vercel.json` allows framing only by the portal's origin (regenerate it with
+`PORTAL_ORIGINS=… npm run games:vercel-json` if the portal's domain changes).
+
+To go from showcase to the full product:
+1. PostgreSQL (e.g. Neon from the Vercel Marketplace): set `DATABASE_URL`, remove `RWORLD_ALLOW_PGLITE`
+   and `RWORLD_DB`; migrations then run before each build.
+2. Identity provider: register `https://<domain>/auth/callback`, set `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
+   `OIDC_CLIENT_SECRET`, `ADMIN_EMAILS`.
+3. Upstash Redis for shared rate limits (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
+4. Leave `RECHARGE_PROVIDER` unset until the payments team delivers the API (`http` mode).
+5. The team is on Vercel Hobby, which does not allow commercial use: move to Pro before launch.
 
 Docs: [architecture](docs/ARCHITECTURE.md) · [recharge contract](docs/RECHARGE_CONTRACT.md) ·
 [acquirer technical summary](docs/ACQUIRER_SUMMARY.md) · [status and test results](docs/STATUS.md) · [design system](docs/DESIGN_SYSTEM.md)

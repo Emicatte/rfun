@@ -135,3 +135,19 @@ in the build; the title page only lists verified controls), the games host on Ve
 Decisions for the business: confirm the right to distribute DominoBreak (the build names
 StareOutGames) and Pizza Panic (company field left at Unity's "DefaultCompany"), age ratings, and
 whether Pizza Panic's analytics should ever be allowed (needs a privacy notice and consent).
+
+## Deployment (2026-11-13, evening)
+
+Live on Vercel (team `emiliocatteddu-6382's projects`, Hobby) from GitHub `Emicatte/rfun`:
+- Portal: https://rworld-portal.vercel.app, showcase mode (in-memory catalog, sign-in and admin off).
+- Games host: https://rworld-games.vercel.app, framable only by the portal.
+
+Checked on the live sites: home renders with all five titles; `/play/pizza-panic` lands on
+`/arcade/pizza-panic` and the Unity game reaches its menu inside the portal frame (sandbox
+`allow-scripts allow-same-origin allow-pointer-lock`, frame on the games host origin); DominoBreak's
+player reaches "ready" on the games host; the games host serves `application/wasm` and
+`Content-Encoding: br` for the Brotli build, the CSP with `frame-ancestors` = the portal, and the
+Permissions-Policy. Build logs: migrations skipped as intended, `next build` clean.
+
+Not checked live: playing DominoBreak through the portal frame (the same path as Pizza Panic, tested
+locally), real phones.
