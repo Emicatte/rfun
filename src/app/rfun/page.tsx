@@ -1,108 +1,112 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HoverVideo } from "@/components/HoverVideo";
+import { IconExternal } from "@/components/icons";
 import { PlayButton } from "@/components/PlayButton";
+import { SectionHeader } from "@/components/ui";
 import { RFUN_LABEL, RFUN_SAMPLES } from "@/content/rfun-samples";
 import { getProduct } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Rfun · Create with AI", description: "Create images, edit them and turn them into video with AI." };
+export const metadata: Metadata = { title: "Rfun · Create with AI", description: "Rfun, an independent AI studio for images and video. Opens on its own site." };
 
-const STEPS = [
-  { t: "Write", d: "Describe the image. Pick a model, an aspect ratio and, if you like, one of 36 effects that rewrite the prompt in the open." },
-  { t: "Direct", d: "Add reference images, set the seed, the number of outputs, a negative prompt where the model supports it." },
-  { t: "Refine", d: "Edit with plain-language instructions and compare before and after." },
-  { t: "Animate", d: "Turn text, an image, or a first and last frame into a short video, with duration and camera moves." },
-];
+/**
+ * Gateway, not a copy: Rfun is an independent product with its own site, brand and account.
+ * This page introduces it with a few of its own published samples and sends people there.
+ * Facts come from the catalog entry (verified against Rfun's repository on 2026-11-12).
+ */
+const CURATED = ["rfun-fox", "hero-portrait", "rfun-paper-valley", "rfun-clay-harbor", "rfun-freediver", "rfun-gelato"];
 
 export default async function RfunPage() {
   const rfun = await getProduct(await getDb(), "rfun");
   if (!rfun) notFound();
   const video = rfun.previewVideo;
+  const samples = CURATED.map((id) => RFUN_SAMPLES.find((s) => s.src.includes(id))).filter((s): s is NonNullable<typeof s> => !!s);
+  const host = new URL(rfun.launchUrl).host;
+
   return (
     <div>
-      <section className="relative isolate overflow-hidden">
-        <div className="relative h-[72svh] min-h-[480px]">
-          {video ? (
-            <>
-              <Image src={video.poster} alt={rfun.cover?.alt ?? ""} fill priority sizes="100vw" className="object-cover" />
-              <HoverVideo src={video.src} poster={video.poster} alt={rfun.cover?.alt ?? ""} autoPlay className="absolute inset-0 size-full object-cover" />
-            </>
-          ) : null}
-          <div className="scrim-b absolute inset-0" aria-hidden="true" />
-          <div className="scrim-l absolute inset-0" aria-hidden="true" />
-          <div className="shell relative flex h-full flex-col justify-end pb-12">
-            <p className="text-sm font-semibold text-mute">Create with AI · on {process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"}</p>
-            <h1 className="mt-3 max-w-4xl text-[clamp(2.8rem,7vw,6.2rem)] font-extrabold">Rfun</h1>
-            <p className="mt-4 max-w-xl text-lg text-paper/90 md:text-xl">{rfun.tagline}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" />
-              <span className="text-sm text-mute">{rfun.accountNote}</span>
-            </div>
+      <header className="page grid items-center gap-10 pb-[var(--section-y)] pt-10 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-14">
+        <div className="enter">
+          <p className="eyebrow">Creative tool · an independent product</p>
+          <h1 className="mt-3 text-h1 font-display">Rfun</h1>
+          <p className="mt-4 max-w-lg text-body-lg text-ink-2">{rfun.tagline}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external />
+            <Link href="/games/rfun" className="btn btn-secondary">
+              Details
+            </Link>
           </div>
-          {video?.caption && <p className="media-label absolute right-4 top-4">{video.caption}</p>}
+          <p className="mt-4 flex items-start gap-2 text-caption text-ink-2">
+            <IconExternal size={14} className="mt-0.5 shrink-0" />
+            <span>
+              Opens {host}. {rfun.accountNote}
+            </span>
+          </p>
+        </div>
+        {video && (
+          <figure className="media on-media rounded-[var(--radius-xl)] shadow-[var(--shadow-pop)]">
+            <div className="relative aspect-[16/9]">
+              <Image src={video.poster} alt={rfun.cover?.alt ?? ""} fill priority sizes="(min-width:1024px) 56vw, 100vw" className="object-cover" />
+              <HoverVideo src={video.src} poster={video.poster} alt={rfun.cover?.alt ?? ""} autoPlay className="absolute inset-0 size-full object-cover" />
+            </div>
+            {video.caption && <figcaption className="media-tag absolute left-3 top-3">{video.caption}</figcaption>}
+          </figure>
+        )}
+      </header>
+
+      <section className="border-y border-line bg-surface" aria-labelledby="can">
+        <div className="page section grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+          <div>
+            <SectionHeader id="can" eyebrow="What it does" title="From a prompt to images and short video" />
+            <p className="mt-4 max-w-md text-body text-ink-2">{rfun.description}</p>
+          </div>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
+            {rfun.highlights.map((h) => (
+              <li key={h} className="flex gap-3 border-t border-line py-4 text-body-sm">
+                <span className="mt-[0.5em] size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                {h}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="shell mt-16 max-w-4xl" aria-label="About Rfun">
-        <p className="text-xl leading-relaxed text-paper/85 md:text-2xl">{rfun.description}</p>
-      </section>
-
-      <section className="shell mt-20" aria-labelledby="how">
-        <h2 id="how" className="text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">
-          From prompt to picture to motion
-        </h2>
-        <ol className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius-tile)] border border-white/10 bg-white/10 md:grid-cols-4">
-          {STEPS.map((s, i) => (
-            <li key={s.t} className="bg-ink-1 p-6">
-              <span className="font-[family-name:var(--font-display)] text-sm font-bold text-volt">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-3 text-xl font-bold">{s.t}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-mute">{s.d}</p>
+      <section className="page section" aria-labelledby="made">
+        <SectionHeader id="made" eyebrow="Made with Rfun" title="A few samples" lead="Generated by the Rfun team. Each shows the model and the prompt exactly as used." />
+        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {samples.map((s) => (
+            <li key={s.src}>
+              <figure className="group">
+                <div className="media aspect-[4/3] rounded-[var(--radius-lg)]">
+                  <Image
+                    src={s.src}
+                    alt={s.alt}
+                    fill
+                    sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 100vw"
+                    placeholder={s.blurDataURL ? "blur" : "empty"}
+                    blurDataURL={s.blurDataURL}
+                    className="media-zoom object-cover"
+                  />
+                </div>
+                <figcaption className="mt-3">
+                  <span className="block text-label text-ink">{RFUN_LABEL(s.model)}</span>
+                  <span className="mt-1 line-clamp-2 text-caption text-ink-2">“{s.prompt}”</span>
+                </figcaption>
+              </figure>
             </li>
           ))}
-        </ol>
-      </section>
-
-      <section className="shell mt-20" aria-labelledby="gallery">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="gallery" className="text-[clamp(1.9rem,3.6vw,3rem)] font-extrabold">
-            Made with Rfun
-          </h2>
-          <p className="meta max-w-md">Generated by the Rfun team. The model and the prompt are shown exactly as used.</p>
-        </div>
-        <div className="mt-8 columns-1 gap-4 sm:columns-2 lg:columns-3 [&>figure]:mb-4">
-          {RFUN_SAMPLES.map((s) => (
-            <figure key={s.src} className="break-inside-avoid overflow-hidden rounded-2xl border border-white/[0.07] bg-ink-1">
-              <Image src={s.src} alt={s.alt} width={s.width} height={s.height} sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 100vw" placeholder={s.blurDataURL ? "blur" : "empty"} blurDataURL={s.blurDataURL} className="h-auto w-full" />
-              <figcaption className="p-4">
-                <span className="text-xs font-semibold text-paper">{RFUN_LABEL(s.model)}</span>
-                <span className="mt-1.5 line-clamp-3 block text-sm text-mute">“{s.prompt}”</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      <section className="shell mt-20" aria-labelledby="facts">
-        <h2 id="facts" className="text-2xl font-bold md:text-3xl">
-          Good to know
-        </h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          <li className="rounded-[var(--radius-tile)] border border-white/10 bg-ink-1 p-6">
-            <h3 className="text-lg font-bold">Its own site, its own account</h3>
-            <p className="mt-2 text-sm text-mute">Rfun stays an independent product. Signing in to {process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"} does not sign you in to Rfun yet.</p>
-          </li>
-          <li className="rounded-[var(--radius-tile)] border border-white/10 bg-ink-1 p-6">
-            <h3 className="text-lg font-bold">Credits</h3>
-            <p className="mt-2 text-sm text-mute">Generations use credits, charged only for what is delivered. New accounts receive welcome credits after confirming their e-mail.</p>
-          </li>
-          <li className="rounded-[var(--radius-tile)] border border-white/10 bg-ink-1 p-6">
-            <h3 className="text-lg font-bold">Works everywhere</h3>
-            <p className="mt-2 text-sm text-mute">Computer, tablet or phone, in English or Italian.</p>
-          </li>
         </ul>
+        <div className="mt-12 flex flex-col items-start gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-h4">Ready to make something?</p>
+            <p className="mt-1 text-body-sm text-ink-2">Rfun runs on its own site with its own account; new accounts get welcome credits after confirming their e-mail.</p>
+          </div>
+          <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external variant="secondary" />
+        </div>
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconDesktop, IconPlay } from "./icons";
+import { IconDesktop, IconExternal, IconPlay } from "./icons";
 import { useTouchOnly } from "./useClient";
 
 type Props = {
@@ -10,16 +10,19 @@ type Props = {
   devices: string[];
   verb?: string;
   size?: "md" | "sm";
-  variant?: "primary" | "ghost";
+  variant?: "primary" | "secondary" | "on-media";
+  /** The product opens on its own site (shown with an outbound arrow). */
+  external?: boolean;
 };
 
-/** Launch button that never sends a phone to a desktop-only game. */
-export function PlayButton({ slug, name, status, devices, verb = "Play", size = "md", variant = "primary" }: Props) {
+/** Launch button: always the real /play route, and never sends a phone to a desktop-only game. */
+export function PlayButton({ slug, name, status, devices, verb = "Play", size = "md", variant = "primary", external = false }: Props) {
   const touch = useTouchOnly();
-  const cls = `btn btn-${variant}${size === "sm" ? " btn-sm" : ""}`;
+  const sizeCls = size === "sm" ? " btn-sm" : "";
+  const cls = `btn btn-${variant}${sizeCls}`;
   if (status !== "active") {
     return (
-      <span className={`${cls} cursor-not-allowed opacity-60`} aria-disabled="true">
+      <span className={`btn btn-secondary${sizeCls}`} aria-disabled="true">
         {status === "coming_soon" ? "Coming soon" : "Unavailable"}
       </span>
     );
@@ -27,15 +30,18 @@ export function PlayButton({ slug, name, status, devices, verb = "Play", size = 
   const desktopOnly = !devices.includes("mobile") && !devices.includes("tablet");
   if (touch && desktopOnly) {
     return (
-      <span className={`btn btn-ghost${size === "sm" ? " btn-sm" : ""} cursor-default`} role="note" data-testid="desktop-only">
-        <IconDesktop /> Needs a computer
+      <span className={`btn btn-secondary${sizeCls} cursor-default`} role="note" data-testid="desktop-only">
+        <IconDesktop size={16} /> Needs a computer
       </span>
     );
   }
+  const label = `${verb}${name ? ` ${name}` : ""}`;
   return (
     <a href={`/play/${slug}`} className={cls} data-testid={`play-${slug}`}>
-      <IconPlay size={size === "sm" ? 14 : 16} />
-      {verb} {name}
+      {!external && <IconPlay size={size === "sm" ? 13 : 15} />}
+      {label}
+      {external && <IconExternal size={size === "sm" ? 14 : 16} />}
+      {external && <span className="sr-only">(opens {name || "the product"}&apos;s own site)</span>}
     </a>
   );
 }

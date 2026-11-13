@@ -29,14 +29,14 @@ export default async function RechargeReturn({ searchParams }: { searchParams: P
       <p data-testid="recharge-status" data-status={txn.status}>
         {text[1]}
       </p>
-      {txn.packageSnapshot.test && <p className="text-warn">Sandbox test: no money moved and nothing was delivered to the product.</p>}
-      <p className="meta">Reference {txn.reference}</p>
+      {txn.packageSnapshot.test && <p className="text-warning">Sandbox test: no money moved and nothing was delivered to the product.</p>}
+      <p className="text-body-sm text-ink-2">Reference {txn.reference}</p>
       {txn.status === "pending" && <AutoRefresh />}
       <div className="flex flex-wrap gap-3">
-        <Link href={`/games/${txn.productSlug}`} className="btn btn-ghost">
+        <Link href={`/games/${txn.productSlug}`} className="btn btn-secondary">
           Back to the title
         </Link>
-        <Link href="/profile" className="btn btn-quiet">
+        <Link href="/profile" className="btn btn-text">
           Your recharges
         </Link>
       </div>

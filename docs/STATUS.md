@@ -74,3 +74,19 @@ Legend: **COMPLETE** built and tested · **PARTIAL** built, with a stated gap ·
 4. In SCRAPLINE: an optional "Back to RWorld" link (only when opened from the portal).
 5. Fill in operator, seller of record, countries and age ratings per product; publish legal pages.
 6. Media upload to a bucket from the admin; real-device and Lighthouse pass.
+
+## Redesign — light design system (2026-11-13)
+
+Visual system replaced (see docs/DESIGN_SYSTEM.md); no backend, schema, auth, launch, recharge or
+admin logic changed. Rfun's repository and deployment were not touched; the portal's `/rfun` page
+was reduced to a gateway and still launches `https://rframe.vercel.app/` through `/play/rfun`.
+
+- `npm run typecheck`: clean. `npm test`: 44/44. `npm run test:e2e`: 20/20 (assertions updated for
+  the new hero heading and card-based catalog; behaviour under test unchanged). `next build`: compiles.
+- Production mode (`next start`): all public pages 200, no console errors, hero tabs work under the
+  nonce CSP, Archivo served with the width axis.
+- Screenshots reviewed: home at 1440 / 1280 / 390, catalog 1440 / 390, SCRAPLINE page 1440 / 390,
+  Rfun gateway, support, privacy, profile (signed in and out), arcade, admin overview / products /
+  edit, mobile menu open, keyboard focus, card hover, empty search. No horizontal overflow at any width.
+- Not verified: real phones and Safari, Lighthouse scores, colour contrast of the in-game media
+  (owned by the games).

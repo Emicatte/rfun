@@ -5,15 +5,16 @@ test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
 test("home → games → multiplayer → detail → launch SCRAPLINE → back", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Drop into the arena.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Play together\.\s*Create anything\./);
+  await expect(page.getByRole("heading", { level: 2, name: "Drop into the arena." })).toBeVisible();
   await expect(page.getByRole("tab")).toHaveCount(3);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Games", exact: true }).click();
-  await expect(page.getByTestId("catalog-grid").locator("li")).toHaveCount(3);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(3);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Multiplayer" }).click();
   await expect(page).toHaveURL(/category=multiplayer/);
-  await expect(page.getByTestId("catalog-grid").locator("li")).toHaveCount(1);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(1);
 
   await page.getByTestId("card-scrapline").click();
   await expect(page.getByRole("heading", { level: 1, name: "SCRAPLINE" })).toBeVisible();
@@ -44,14 +45,14 @@ test("hero switches featured titles with the keyboard", async ({ page }) => {
   await tabs.first().focus();
   await page.keyboard.press("ArrowDown");
   await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prompt it. Refine it. Animate it.");
+  await expect(page.getByRole("heading", { level: 2, name: "Prompt it. Refine it. Animate it." })).toBeVisible();
 });
 
 test("catalog search and empty state", async ({ page }) => {
   await page.goto("/games");
   await page.getByTestId("catalog-search").fill("orbit");
   await expect(page).toHaveURL(/q=orbit/);
-  await expect(page.getByTestId("catalog-grid").locator("li")).toHaveCount(1);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(1);
   await page.getByTestId("catalog-search").fill("zzzz-nothing");
   await expect(page.getByText("Nothing matches that.")).toBeVisible();
 });

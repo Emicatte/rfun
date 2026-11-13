@@ -51,29 +51,30 @@ export default async function AdminHome() {
   return (
     <div className="grid gap-12">
       <section>
-        <h1 className="text-3xl font-extrabold">Overview</h1>
-        <p className="mt-2 text-mute">
+        <h1 className="text-h2">Overview</h1>
+        <p className="mt-2 text-ink-2">
           {counts?.products ?? 0} products, {counts?.live ?? 0} live.
         </p>
       </section>
       <section aria-labelledby="health">
-        <h2 id="health" className="text-xl font-bold">
+        <h2 id="health" className="text-h3">
           Integration health
         </h2>
-        <table className="mt-4 w-full text-left text-sm">
-          <thead className="text-mute">
+        <div className="card mt-4 overflow-x-auto px-5 py-2">
+<table className="table-plain">
+          <thead className="text-ink-2">
             <tr>
-              <th className="py-2 pr-4 font-medium">Product</th>
-              <th className="py-2 pr-4 font-medium">Endpoint</th>
-              <th className="py-2 pr-4 font-medium">Result</th>
+              <th>Product</th>
+              <th>Endpoint</th>
+              <th>Result</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10 border-y border-white/10">
+          <tbody>
             {probes.map((p) => (
               <tr key={p.slug}>
-                <td className="py-3 pr-4 font-semibold">{p.name}</td>
-                <td className="max-w-xs truncate py-3 pr-4 text-mute">{p.url ?? "—"}</td>
-                <td className={`py-3 pr-4 ${p.status === "ok" ? "text-volt" : p.status === "error" ? "text-danger" : "text-mute"}`} data-testid={`health-${p.slug}`}>
+                <td className="font-semibold">{p.name}</td>
+                <td className="max-w-xs truncate text-ink-2">{p.url ?? "—"}</td>
+                <td className={`py-3 pr-4 ${p.status === "ok" ? "text-success" : p.status === "error" ? "text-danger" : "text-ink-2"}`} data-testid={`health-${p.slug}`}>
                   {p.status === "ok" ? "Up" : p.status === "error" ? "Down" : "Not checked"} · {p.detail}
                   {p.ms !== undefined ? ` · ${p.ms} ms` : ""}
                 </td>
@@ -81,16 +82,17 @@ export default async function AdminHome() {
             ))}
           </tbody>
         </table>
-        <p className="meta mt-2">Checked live when this page loads, from the server, with a 4 s timeout.</p>
+</div>
+        <p className="text-body-sm text-ink-2 mt-2">Checked live when this page loads, from the server, with a 4 s timeout.</p>
       </section>
       <section aria-labelledby="cfg">
-        <h2 id="cfg" className="text-xl font-bold">
+        <h2 id="cfg" className="text-h3">
           Configuration
         </h2>
-        <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
+        <dl className="card mt-4 divide-y divide-line px-5 text-body-sm">
           {config.map(([k, v]) => (
             <div key={k} className="grid grid-cols-[12rem_minmax(0,1fr)] gap-3 py-3">
-              <dt className="text-mute">{k}</dt>
+              <dt className="text-ink-2">{k}</dt>
               <dd className="break-words">{v}</dd>
             </div>
           ))}

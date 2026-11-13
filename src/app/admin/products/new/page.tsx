@@ -11,8 +11,8 @@ export default async function NewProduct() {
   const categories = await db.select().from(schema.categories).orderBy(asc(schema.categories.sortOrder));
   return (
     <div className="max-w-3xl">
-      <h1 className="mb-8 text-3xl font-extrabold">Add product</h1>
-      <p className="mb-8 text-sm text-mute">New products start as hidden drafts. Publish them once the launch URL, media and operator details are right.</p>
+      <h1 className="mb-8 text-h2">Add product</h1>
+      <p className="mb-8 text-body-sm text-ink-2">New products start as hidden drafts. Publish them once the launch URL, media and operator details are right.</p>
       <ProductForm action={saveProduct.bind(null, null)} initial={toFormValues(null)} categories={categories} />
     </div>
   );

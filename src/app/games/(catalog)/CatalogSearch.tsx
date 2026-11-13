@@ -26,7 +26,7 @@ export function CatalogSearch({ initial }: { initial: string }) {
   return (
     <form
       role="search"
-      className="relative w-full md:w-[22rem]"
+      className="relative w-full md:w-80"
       onSubmit={(e) => {
         e.preventDefault();
         push(value);
@@ -35,7 +35,7 @@ export function CatalogSearch({ initial }: { initial: string }) {
       <label htmlFor="catalog-q" className="sr-only">
         Search titles
       </label>
-      <IconSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+      <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
       <input
         id="catalog-q"
         type="search"
@@ -49,10 +49,10 @@ export function CatalogSearch({ initial }: { initial: string }) {
           const v = e.target.value;
           timer.current = setTimeout(() => push(v), 250);
         }}
-        className="field h-12 rounded-full pl-11 pr-4"
+        className="field pl-10 pr-9"
         data-testid="catalog-search"
       />
-      {pending && <span className="absolute right-4 top-1/2 size-2 -translate-y-1/2 animate-pulse rounded-full bg-volt" aria-hidden="true" />}
+      {pending && <span className="absolute right-3.5 top-1/2 size-2 -translate-y-1/2 animate-pulse rounded-full bg-accent" aria-hidden="true" />}
     </form>
   );
 }

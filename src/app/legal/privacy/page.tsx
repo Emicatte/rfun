@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Privacy" };
 export default function PrivacyPage() {
   return (
     <Prose kicker="Legal" title="Privacy">
-      <p className="rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-warn">
+      <p className="rounded-xl border notice notice-warning">
         Draft. The data controller&apos;s identity and contact details will be added once the operating company is confirmed. The list below
         describes what the {BRAND.name} portal itself stores today.
       </p>

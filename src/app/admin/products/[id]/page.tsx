@@ -19,13 +19,13 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
   return (
     <div className="max-w-3xl">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold">Edit {product.name}</h1>
-        <Link href={`/games/${product.slug}`} className="btn btn-quiet text-sm">
+        <h1 className="text-h2">Edit {product.name}</h1>
+        <Link href={`/games/${product.slug}`} className="btn btn-text text-body-sm">
           View public page
         </Link>
       </div>
       {saved && (
-        <p role="status" className="mb-6 rounded-xl border border-volt/40 bg-volt/10 px-4 py-3 text-sm text-volt">
+        <p role="status" className="mb-6 rounded-xl border notice notice-success">
           Saved.
         </p>
       )}

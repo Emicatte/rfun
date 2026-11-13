@@ -16,23 +16,24 @@ export default async function AdminCategories() {
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div>
-        <h1 className="text-3xl font-extrabold">Categories</h1>
-        <p className="mt-2 text-sm text-mute">Empty categories are hidden from the public site automatically.</p>
-        <table className="mt-6 w-full text-left text-sm">
-          <tbody className="divide-y divide-white/10 border-y border-white/10">
+        <h1 className="text-h2">Categories</h1>
+        <p className="mt-2 text-body-sm text-ink-2">Empty categories are hidden from the public site automatically.</p>
+        <div className="card mt-6 overflow-x-auto px-5 py-2">
+<table className="table-plain">
+          <tbody>
             {cats.map((c) => (
               <tr key={c.slug}>
-                <td className="py-3 pr-4">
-                  <span className="font-semibold">{c.name}</span> <span className="text-mute">/{c.slug}</span>
-                  <span className="block text-xs text-faint">{c.description}</span>
+                <td >
+                  <span className="font-semibold">{c.name}</span> <span className="text-ink-2">/{c.slug}</span>
+                  <span className="block text-caption text-ink-2">{c.description}</span>
                 </td>
-                <td className="py-3 pr-4 text-mute">#{c.sortOrder}</td>
-                <td className="py-3 pr-4 text-mute">{used.get(c.slug) ?? 0} products</td>
-                <td className="py-3 text-right">
+                <td className="text-ink-2">#{c.sortOrder}</td>
+                <td className="text-ink-2">{used.get(c.slug) ?? 0} products</td>
+                <td className="text-right">
                   {(used.get(c.slug) ?? 0) === 0 && (
                     <form action={deleteCategory}>
                       <input type="hidden" name="slug" value={c.slug} />
-                      <button type="submit" className="btn btn-quiet text-sm text-danger">
+                      <button type="submit" className="btn btn-text text-body-sm text-danger">
                         Delete
                       </button>
                     </form>
@@ -42,6 +43,7 @@ export default async function AdminCategories() {
             ))}
           </tbody>
         </table>
+</div>
       </div>
       <CategoryForm />
     </div>

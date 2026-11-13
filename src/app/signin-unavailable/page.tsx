@@ -22,7 +22,7 @@ export default async function SigninUnavailable({ searchParams }: { searchParams
         <a href="/auth/login" className="btn btn-primary">
           Try again
         </a>
-        <Link href="/games" className="btn btn-ghost">
+        <Link href="/games" className="btn btn-secondary">
           Browse games
         </Link>
       </div>

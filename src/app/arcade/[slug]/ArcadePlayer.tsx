@@ -56,16 +56,16 @@ export function ArcadePlayer({ slug, name, src, controls }: { slug: string; name
   };
 
   return (
-    <div ref={wrap} className="flex h-[calc(100dvh-4rem)] flex-col bg-ink-0">
-      <div className="shell flex h-14 shrink-0 items-center gap-4">
-        <Link href={`/games/${slug}`} className="btn btn-quiet text-sm">
+    <div ref={wrap} className="flex h-[calc(100dvh-var(--header-h))] flex-col bg-media">
+      <div className="flex h-14 shrink-0 items-center gap-4 border-b border-line bg-surface px-[var(--gutter)]">
+        <Link href={`/games/${slug}`} className="btn btn-text text-body-sm">
           <IconArrow size={16} className="rotate-180" /> Back to {name}
         </Link>
-        <span className="hidden text-sm text-mute md:inline">{controls.map((c) => `${c.input}: ${c.action}`).join(" · ")}</span>
-        <span className="ml-auto text-sm text-mute" aria-live="polite">
+        <span className="hidden text-body-sm text-ink-2 md:inline">{controls.map((c) => `${c.input}: ${c.action}`).join(" · ")}</span>
+        <span className="ml-auto text-body-sm text-ink-2" aria-live="polite">
           {best ? `Your best: ${best}` : ""}
         </span>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => void wrap.current?.requestFullscreen?.().catch(() => {})}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => void wrap.current?.requestFullscreen?.().catch(() => {})}>
           Full screen
         </button>
       </div>
@@ -77,7 +77,7 @@ export function ArcadePlayer({ slug, name, src, controls }: { slug: string; name
         allow="fullscreen"
         referrerPolicy="no-referrer"
         onLoad={onLoad}
-        className="min-h-0 w-full flex-1 border-0"
+        className="min-h-0 w-full flex-1 border-0 bg-media"
         data-testid="arcade-frame"
       />
     </div>

@@ -32,23 +32,23 @@ export function RechargePanel({ productSlug, packages, signedIn, isTest }: { pro
   return (
     <div className="mt-6 max-w-2xl">
       {isTest && (
-        <p className="mb-4 rounded-xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm text-warn" role="note">
+        <p className="notice notice-warning mb-4" role="note">
           Sandbox: these are test packages. No payment is taken and nothing is delivered to the product.
         </p>
       )}
-      <ul className="divide-y divide-white/10 border-y border-white/10">
+      <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
         {packages.map((p) => (
-          <li key={p.id} className="flex items-center justify-between gap-4 py-4">
+          <li key={p.id} className="flex items-center justify-between gap-4 px-5 py-4">
             <span>
               <span className="block font-semibold">{p.label}</span>
-              <span className="text-sm text-mute">{money(p.price)}</span>
+              <span className="text-body-sm tabular-nums text-ink-2">{money(p.price)}</span>
             </span>
             {signedIn ? (
-              <button type="button" className="btn btn-ghost btn-sm" disabled={busy !== null} onClick={() => start(p.id)} data-testid={`recharge-${p.id}`}>
+              <button type="button" className="btn btn-secondary btn-sm" disabled={busy !== null} onClick={() => start(p.id)} data-testid={`recharge-${p.id}`}>
                 {busy === p.id ? "Opening…" : "Recharge"}
               </button>
             ) : (
-              <a className="btn btn-ghost btn-sm" href={`/auth/login?returnTo=${encodeURIComponent(`/games/${productSlug}`)}`}>
+              <a className="btn btn-secondary btn-sm" href={`/auth/login?returnTo=${encodeURIComponent(`/games/${productSlug}`)}`}>
                 Sign in to recharge
               </a>
             )}
@@ -56,11 +56,11 @@ export function RechargePanel({ productSlug, packages, signedIn, isTest }: { pro
         ))}
       </ul>
       {error && (
-        <p className="mt-3 text-sm text-danger" role="alert">
+        <p className="notice notice-danger mt-3" role="alert">
           {error}
         </p>
       )}
-      <p className="meta mt-4">Payment is handled by the recharge service; your recharge shows as confirmed only after it tells us so.</p>
+      <p className="mt-4 text-caption text-ink-2">Payment is handled by the recharge service; your recharge shows as confirmed only after it tells us so.</p>
     </div>
   );
 }

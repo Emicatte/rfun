@@ -23,12 +23,11 @@ export function Gallery({ items }: { items: Item[] }) {
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((it, i) => (
           <li key={it.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
-            <button type="button" onClick={() => setIndex(i)} className="group relative block w-full overflow-hidden rounded-xl bg-ink-2 text-left">
-              <span className={`relative block ${i === 0 ? "aspect-[16/10]" : "aspect-[16/10]"}`}>
-                <Image src={it.src} alt={it.alt} fill sizes={i === 0 ? "(min-width:1024px) 45vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} className="tile-media object-cover" />
+            <button type="button" onClick={() => setIndex(i)} className="group media block h-full w-full rounded-[var(--radius-md)] text-left" aria-label={`Open larger: ${it.caption ?? it.alt}`}>
+              <span className="relative block aspect-[16/10] h-full">
+                <Image src={it.src} alt={it.alt} fill sizes={i === 0 ? "(min-width:1024px) 45vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} className="media-zoom object-cover" />
               </span>
-              {it.caption && <span className="media-label absolute bottom-2 left-2 max-w-[90%] truncate">{it.caption}</span>}
-              <span className="sr-only">Open larger</span>
+              {it.caption && <span className="media-tag absolute bottom-2 left-2 max-w-[90%] truncate">{it.caption}</span>}
             </button>
           </li>
         ))}
@@ -40,22 +39,22 @@ export function Gallery({ items }: { items: Item[] }) {
           if (e.key === "ArrowRight") move(1);
           if (e.key === "ArrowLeft") move(-1);
         }}
-        className="m-auto max-h-[92vh] w-[min(92vw,1400px)] bg-transparent p-0 text-paper backdrop:bg-ink-0/90"
+        className="on-media m-auto max-h-[92vh] w-[min(92vw,1400px)] bg-transparent p-0 text-on-media"
         aria-label="Screenshot viewer"
       >
         {current && (
           <figure className="relative">
             <Image src={current.src} alt={current.alt} width={current.width ?? 1600} height={current.height ?? 900} sizes="92vw" className="max-h-[80vh] w-full rounded-xl object-contain" />
-            <figcaption className="mt-3 flex items-center justify-between gap-4 text-sm text-mute">
+            <figcaption className="mt-3 flex items-center justify-between gap-4 text-body-sm text-on-media-2">
               <span>{current.caption ?? current.alt}</span>
               <span className="flex gap-2">
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(-1)} aria-label="Previous">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(-1)} aria-label="Previous">
                   <IconArrow size={16} className="rotate-180" />
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => move(1)} aria-label="Next">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(1)} aria-label="Next">
                   <IconArrow size={16} />
                 </button>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setIndex(null)} aria-label="Close">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => setIndex(null)} aria-label="Close">
                   <IconClose size={16} />
                 </button>
               </span>

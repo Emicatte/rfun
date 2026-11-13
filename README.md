@@ -6,7 +6,7 @@ portal catalogs them, launches them safely, gives users one account, and prepare
 with an external recharge service. The brand name is provisional and configurable
 (`NEXT_PUBLIC_BRAND_NAME`).
 
-Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · PostgreSQL via Drizzle
+Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 (light design system, Archivo) · PostgreSQL via Drizzle
 (PGlite locally, no Docker) · OpenID Connect (openid-client) · Vitest · Playwright.
 
 ## Quick start
@@ -80,4 +80,4 @@ No homepage code changes: the home page, catalog, categories and featured hero r
 5. Leave `RECHARGE_PROVIDER` unset until the payments team delivers the API (`http` mode).
 
 Docs: [architecture](docs/ARCHITECTURE.md) · [recharge contract](docs/RECHARGE_CONTRACT.md) ·
-[acquirer technical summary](docs/ACQUIRER_SUMMARY.md) · [status and test results](docs/STATUS.md)
+[acquirer technical summary](docs/ACQUIRER_SUMMARY.md) · [status and test results](docs/STATUS.md) · [design system](docs/DESIGN_SYSTEM.md)

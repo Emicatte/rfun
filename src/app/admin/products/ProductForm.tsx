@@ -10,14 +10,14 @@ function Field({ label, name, v, err, hint, area, type = "text" }: { label: stri
   const value = String(v[name] ?? "");
   return (
     <label className="block">
-      <span className="text-sm font-medium">{label}</span>
+      <span className="text-body-sm font-medium">{label}</span>
       {area ? (
         <textarea name={name} defaultValue={value} rows={area} className="field mt-1.5 font-mono text-[0.85rem]" aria-invalid={!!err?.[name]} />
       ) : (
         <input name={name} type={type} defaultValue={value} className="field mt-1.5" aria-invalid={!!err?.[name]} />
       )}
-      {hint && <span className="mt-1 block text-xs text-faint">{hint}</span>}
-      {err?.[name] && <span className="mt-1 block text-xs text-danger">{err[name]}</span>}
+      {hint && <span className="mt-1 block text-caption text-ink-2">{hint}</span>}
+      {err?.[name] && <span className="mt-1 block text-caption text-danger">{err[name]}</span>}
     </label>
   );
 }
@@ -29,7 +29,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
   return (
     <form action={formAction} className="grid gap-10" noValidate>
       {state.error && (
-        <p role="alert" className="rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-xl border notice notice-danger">
           {state.error}
         </p>
       )}
@@ -37,17 +37,17 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
         <Field label="Name" name="name" v={initial} err={err} />
         <Field label="Slug" name="slug" v={initial} err={err} hint="Used in URLs: /games/slug and /play/slug" />
         <label className="block">
-          <span className="text-sm font-medium">Type</span>
+          <span className="text-body-sm font-medium">Type</span>
           <select name="type" defaultValue={String(initial.type ?? "game")} className="field mt-1.5">
             <option value="game">Game</option>
             <option value="ai-tool">Creative tool</option>
           </select>
         </label>
         <fieldset>
-          <legend className="text-sm font-medium">Categories</legend>
+          <legend className="text-body-sm font-medium">Categories</legend>
           <div className="mt-2 flex flex-wrap gap-3">
             {categories.map((c) => (
-              <label key={c.slug} className="flex items-center gap-2 text-sm">
+              <label key={c.slug} className="flex items-center gap-2 text-body-sm">
                 <input type="checkbox" name="categories" value={c.slug} defaultChecked={checked("categories", c.slug)} /> {c.name}
               </label>
             ))}
@@ -74,7 +74,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
 
       <Group title="Play">
         <label className="block">
-          <span className="text-sm font-medium">Launch mode</span>
+          <span className="text-body-sm font-medium">Launch mode</span>
           <select name="launchMode" defaultValue={String(initial.launchMode ?? "redirect")} className="field mt-1.5">
             <option value="redirect">Open the product&apos;s own site</option>
             <option value="embed">Embedded here (same-site /arcade/ only)</option>
@@ -84,21 +84,21 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
         <Field label="Controls" name="controls" v={initial} err={err} area={4} hint="One per line:  Key | Action" />
         <Field label="Players" name="players" v={initial} err={err} />
         <fieldset>
-          <legend className="text-sm font-medium">Devices</legend>
+          <legend className="text-body-sm font-medium">Devices</legend>
           <div className="mt-2 flex gap-4">
             {[
               ["desktop", "Computer"],
               ["tablet", "Tablet"],
               ["mobile", "Phone"],
             ].map(([val, label]) => (
-              <label key={val} className="flex items-center gap-2 text-sm">
+              <label key={val} className="flex items-center gap-2 text-body-sm">
                 <input type="checkbox" name="supportedDevices" value={val} defaultChecked={checked("supportedDevices", val!)} /> {label}
               </label>
             ))}
           </div>
-          {err?.supportedDevices && <span className="mt-1 block text-xs text-danger">{err.supportedDevices}</span>}
+          {err?.supportedDevices && <span className="mt-1 block text-caption text-danger">{err.supportedDevices}</span>}
         </fieldset>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-body-sm">
           <input type="checkbox" name="authenticationRequired" defaultChecked={!!initial.authenticationRequired} /> The product requires an account
         </label>
         <Field label="Account note" name="accountNote" v={initial} err={err} />
@@ -108,7 +108,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
       <Group title="Availability and compliance">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="text-sm font-medium">Status</span>
+            <span className="text-body-sm font-medium">Status</span>
             <select name="status" defaultValue={String(initial.status ?? "disabled")} className="field mt-1.5">
               <option value="active">Live</option>
               <option value="coming_soon">Coming soon</option>
@@ -116,7 +116,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
             </select>
           </label>
           <label className="block">
-            <span className="text-sm font-medium">Visibility</span>
+            <span className="text-body-sm font-medium">Visibility</span>
             <select name="publication" defaultValue={String(initial.publication ?? "draft")} className="field mt-1.5">
               <option value="draft">Draft (hidden)</option>
               <option value="published">Published</option>
@@ -135,7 +135,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
       </Group>
 
       <Group title="Featured content">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-body-sm">
           <input type="checkbox" name="featured" defaultChecked={!!initial.featured} /> Feature on the home page
         </label>
         <Field label="Order" name="featuredRank" v={initial} err={err} type="number" hint="Lower comes first" />
@@ -147,11 +147,11 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
         <Field label="Packages (JSON)" name="rechargePackages" v={initial} err={err} area={6} hint='[{"id":"credits-500","label":"500 credits","entitlement":{"kind":"credits","amount":500},"price":{"amountMinor":799,"currency":"EUR"}}]' />
       </Group>
 
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-white/10 bg-ink-0/90 px-4 py-4 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 flex items-center gap-4 border-t border-line bg-bg/90 px-4 py-4 backdrop-blur">
         <button type="submit" className="btn btn-primary" disabled={pending}>
           {pending ? "Saving…" : "Save product"}
         </button>
-        {state.error && <span className="text-sm text-danger">{state.error}</span>}
+        {state.error && <span className="text-body-sm text-danger">{state.error}</span>}
       </div>
     </form>
   );
@@ -159,9 +159,9 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
 
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid gap-5 rounded-[var(--radius-tile)] border border-white/10 p-6">
-      <legend className="px-2 font-[family-name:var(--font-display)] text-lg font-bold">{title}</legend>
-      {note && <p className="-mt-2 text-sm text-mute">{note}</p>}
+    <fieldset className="grid gap-5 rounded-[var(--radius-lg)] border border-line p-6">
+      <legend className="px-2 font-display text-h4">{title}</legend>
+      {note && <p className="-mt-2 text-body-sm text-ink-2">{note}</p>}
       {children}
     </fieldset>
   );
