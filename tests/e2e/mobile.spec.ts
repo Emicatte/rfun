@@ -93,3 +93,13 @@ test("without the Fullscreen API (iPhone Safari) the game fills the window", asy
   await page.getByTestId("arcade-exit-fullscreen").click();
   await expect(stage).toHaveAttribute("data-full", "off");
 });
+
+test("a browser that never answers the full-screen request still gets the full window", async ({ page }) => {
+  // Some embedded browsers leave requestFullscreen pending forever.
+  await page.addInitScript(() => {
+    Element.prototype.requestFullscreen = () => new Promise<void>(() => {});
+  });
+  await page.goto("/arcade/ring-shift");
+  await page.getByTestId("arcade-fullscreen").click();
+  await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-full", "window", { timeout: 5000 });
+});

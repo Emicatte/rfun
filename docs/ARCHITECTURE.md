@@ -89,8 +89,8 @@ Unity saves would not persist, and the Brotli build needs `Content-Encoding` hea
 
 Full screen (both in-portal modes): the arcade toolbar's "Full screen" asks the browser for real
 full screen on the stage (with the `webkit` names for Safari on Mac and iPad); where that does not
-exist or is refused, as in Safari on iPhone, the stage fills the window instead, above the site
-header. Either way a slim bar stays with the game's name, Restart and "Exit full screen", because
+exist or is refused, as in Safari on iPhone (or never answered, as in some embedded browsers:
+after 1.5 s), the stage fills the window instead, above the site header. Either way a slim bar stays with the game's name, Restart and "Exit full screen", because
 touch screens have no Esc. The frame is not reloaded: the game keeps running. On phones the games
 host's player renders at most 1.5 device pixels per CSS pixel and gives Pizza Panic a presized heap
 (see `games-host/README.md`, "Phones").

@@ -132,23 +132,36 @@ export function ArcadePlayer({
     const el = wrap.current as FsElement | null;
     if (!el) return;
     const d = document as FsDocument;
-    try {
-      if (d.fullscreenEnabled && el.requestFullscreen) {
-        await el.requestFullscreen({ navigationUI: "hide" });
-        setFull("native");
-        return;
-      }
-      if (d.webkitFullscreenEnabled && el.webkitRequestFullscreen) {
-        await el.webkitRequestFullscreen();
-        setFull("native");
-        // The old WebKit call returns nothing: if it was refused, fill the window instead.
-        setTimeout(() => setFull((f) => (f === "native" && !fullscreenElement() ? "window" : f)), 400);
-        return;
-      }
-    } catch {
-      /* refused (no user gesture, policy): fill the window instead */
-    }
-    setFull("window");
+    const request =
+      d.fullscreenEnabled && el.requestFullscreen
+        ? () => el.requestFullscreen({ navigationUI: "hide" })
+        : d.webkitFullscreenEnabled && el.webkitRequestFullscreen
+          ? () => el.webkitRequestFullscreen!()
+          : null;
+    // Browsers say no in different ways: a rejected promise, an error event, or (some embedded
+    // browsers) a promise that never settles. Whatever does not end in full screen within a
+    // moment falls back to filling the window, so the button always does something.
+    const ok =
+      request !== null &&
+      (await new Promise<boolean>((resolve) => {
+        const events = ["fullscreenchange", "webkitfullscreenchange", "fullscreenerror", "webkitfullscreenerror"];
+        const settle = (value: boolean) => {
+          clearTimeout(timer);
+          for (const name of events) document.removeEventListener(name, onEvent);
+          resolve(value);
+        };
+        const onEvent = () => settle(Boolean(fullscreenElement()));
+        const timer = setTimeout(() => settle(Boolean(fullscreenElement())), 1500);
+        for (const name of events) document.addEventListener(name, onEvent);
+        try {
+          // The old WebKit call returns nothing: then only the events or the timeout tell.
+          const pending = request();
+          if (pending && typeof pending.then === "function") pending.then(() => settle(true), () => settle(false));
+        } catch {
+          settle(false);
+        }
+      }));
+    setFull(ok ? "native" : "window");
   };
 
   const exitFull = () => {
