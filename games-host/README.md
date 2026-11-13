@@ -12,7 +12,8 @@ storage and nothing of ours.
 public/
   player.html, player.js, player.css   our page: fits the canvas to the frame, reports load state
   dominobreak/                         Dominos.zip, unchanged (Unity 6000.0.59f2, uncompressed build)
-  pizza-panic/                         PizzaPanicWebGL.zip, unchanged (Brotli build)
+  pizza-panic/                         PizzaPanicWebGL.zip, unchanged (Brotli build), plus
+                                       Build/PizzaPanicWebGL.mobile.wasm.br for phones (below)
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -21,6 +22,27 @@ write-vercel-json.mjs                  -> vercel.json for a production deploymen
 The `index.html` Unity exported is kept in each folder for reference; players use
 `/player.html?game=<id>`, which loads the same `Build/` files with the same config but a canvas that
 keeps the game's aspect ratio (Unity's template fixes it at 450x800 px and adds a Unity footer).
+
+## Phones
+
+iOS Safari reloads a page that goes over its memory limit, with no error (on screen: the game
+loads, Start is tapped, the page reloads, and again). Measured in Chrome with an iPhone profile:
+Pizza Panic's heap grows from 32 MB to about 500 MB when Start loads its kitchen scene, in steps,
+and each step briefly needs the old and the new block together; DominoBreak's grows to about
+140 MB. Both builds also use desktop texture compression (DXT), which iPhones decode to
+uncompressed textures. On a phone (coarse pointer, or an iPhone/iPad/Android user agent) the player:
+
+- renders at most 1.5 device pixels per CSS pixel (`devicePixelRatio`; Unity otherwise uses the
+  phone's 3, nine times the pixels, and every render target grows with it);
+- loads Pizza Panic's `PizzaPanicWebGL.mobile.wasm.br`: the same module with the heap starting at
+  512 MB, so Start does not grow it (Unity's own advice for mobile browsers is an initial heap
+  equal to the game's typical use). Made with
+  `node games-host/tools/presize-heap.mjs Build/PizzaPanicWebGL.wasm.br Build/PizzaPanicWebGL.mobile.wasm.br 512`;
+  a unit test checks that every other section of the module is byte-identical. If a phone cannot
+  reserve 512 MB at once, the player reloads itself once with the standard module (`?heap=standard`).
+
+What only the Unity projects can fix: texture compression for phones (ASTC, Player Settings > Web),
+Initial Memory Size and a smaller heap. Until then older iPhones may still run out of memory.
 
 ## Local
 
@@ -45,14 +67,12 @@ The portal finds it through `GAMES_HOST_URL` (default `http://localhost:3400`).
 (`config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`). The game works without them. Allowing them
 is a decision for the game's owner and needs a privacy notice and consent first.
 
-## Production (not deployed)
+## Production
 
-1. Pick the portal's production origin and regenerate the config:
-   `PORTAL_ORIGINS="https://<portal>" npm run games:vercel-json` (the committed file uses the placeholder
-   `https://rworld.example`, so framing is refused until this is done).
-2. Deploy this folder as its own project (root directory `games-host`, no build step, output `public`).
-3. Set the portal's `GAMES_HOST_URL` to that deployment's https URL and re-seed or edit the two
-   products' launch URLs in the admin.
+Live at https://rworld-games.vercel.app (Vercel project `rworld-games`, root directory `games-host`,
+no build step, output `public`). Vercel compresses the uncompressed DominoBreak files with Brotli on
+the way out (about 37 MB transferred instead of 77 MB). If the portal's domain changes, regenerate
+the config: `PORTAL_ORIGINS="https://<portal>" npm run games:vercel-json`.
 
 ## Adding another Unity build
 

@@ -59,6 +59,22 @@ test.describe("Unity games", () => {
     });
   }
 
+  test("full screen shows only the game and returns to the page", async ({ page }) => {
+    const { frame } = await launch(page, "dominobreak");
+    const stage = page.getByTestId("arcade-stage");
+    await page.getByTestId("arcade-fullscreen").click();
+    await expect(stage).not.toHaveAttribute("data-full", "off");
+    const box = (await frame.boundingBox())!;
+    // The game takes the screen's height, less the slim bar with the way out.
+    expect(box.height).toBeGreaterThan(900 - 60);
+    await expect(page.getByTestId("arcade-exit-fullscreen")).toBeVisible();
+    await page.getByTestId("arcade-exit-fullscreen").click();
+    await expect(stage).toHaveAttribute("data-full", "off");
+    // Same game, still running: the frame was not reloaded.
+    await expect(stage).toHaveAttribute("data-game-state", "ready");
+    expect(await page.frameLocator('[data-testid="arcade-frame"]').locator("html").getAttribute("data-profile")).toBe("computer");
+  });
+
   test("the frame keeps the game's shape and fits the window", async ({ page }) => {
     const { frame } = await launch(page, "pizza-panic");
     const box = (await frame.boundingBox())!;
@@ -80,5 +96,8 @@ test.describe("Unity games", () => {
     expect(csp).toContain("connect-src 'self' data: blob:");
     expect(csp).toContain("frame-ancestors 'self' http://localhost:3100");
     expect((await request.get(`${GAMES}/..%2f..%2fpackage.json`)).status()).toBeGreaterThanOrEqual(400);
+    const phone = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.mobile.wasm.br`);
+    expect(phone.headers()["content-encoding"]).toBe("br");
+    expect(phone.headers()["content-type"]).toBe("application/wasm");
   });
 });

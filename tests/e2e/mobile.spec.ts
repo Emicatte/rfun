@@ -32,6 +32,11 @@ test("a game that supports phones can be played from a phone", async ({ page }) 
 
 test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
   test.setTimeout(240_000);
+  // Phones get the module whose heap starts at its full size (no growth steps on Start).
+  const modules: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes(".wasm")) modules.push(new URL(r.url()).pathname);
+  });
   await page.goto("/games/pizza-panic");
   await page.getByTestId("play-pizza-panic").first().click();
   await expect(page).toHaveURL(/\/arcade\/pizza-panic$/);
@@ -48,4 +53,43 @@ test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
   await page.touchscreen.tap(c.x + c.width * 0.5, c.y + c.height * 0.6);
   await page.waitForTimeout(4000);
   expect(Buffer.compare(before, await frame.screenshot())).not.toBe(0);
+
+  expect(modules).toEqual(["/pizza-panic/Build/PizzaPanicWebGL.mobile.wasm.br"]);
+  const player = page.frameLocator('[data-testid="arcade-frame"]');
+  await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
+  // Rendered at 1.5 device pixels per CSS pixel at most, not the phone's full ratio.
+  const ratio = await player.locator("#unity-canvas").evaluate((el: HTMLCanvasElement) => el.width / el.getBoundingClientRect().width);
+  expect(ratio).toBeLessThanOrEqual(1.51);
+});
+
+test("a game goes full screen on a phone and comes back", async ({ page }) => {
+  await page.goto("/arcade/ring-shift");
+  const stage = page.getByTestId("arcade-stage");
+  await page.getByTestId("arcade-fullscreen").click();
+  await expect(stage).not.toHaveAttribute("data-full", "off");
+  // Whichever mode the browser allowed, the game covers the whole screen, header included.
+  const box = (await stage.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(box.y).toBeLessThanOrEqual(0);
+  expect(box.height).toBeGreaterThanOrEqual(viewport.height - 1);
+  await page.getByTestId("arcade-exit-fullscreen").click();
+  await expect(stage).toHaveAttribute("data-full", "off");
+  await expect(page.getByTestId("arcade-fullscreen")).toBeVisible();
+});
+
+test("without the Fullscreen API (iPhone Safari) the game fills the window", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const name of ["fullscreenEnabled", "webkitFullscreenEnabled"]) Object.defineProperty(Document.prototype, name, { get: () => false });
+  });
+  await page.goto("/arcade/ring-shift");
+  const stage = page.getByTestId("arcade-stage");
+  await page.getByTestId("arcade-fullscreen").click();
+  await expect(stage).toHaveAttribute("data-full", "window");
+  const box = (await stage.boundingBox())!;
+  expect(box.y).toBe(0);
+  expect(box.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+  // Above the site header, not under it.
+  expect(await page.evaluate(() => Boolean(document.elementFromPoint(innerWidth / 2, 8)?.closest('[data-testid="arcade-stage"]')))).toBe(true);
+  await page.getByTestId("arcade-exit-fullscreen").click();
+  await expect(stage).toHaveAttribute("data-full", "off");
 });

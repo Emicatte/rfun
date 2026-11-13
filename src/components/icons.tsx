@@ -82,3 +82,18 @@ export const IconLock = ({ size, ...p }: P) => (
 
 export const DEVICE_ICON = { desktop: IconDesktop, tablet: IconTablet, mobile: IconPhone } as const;
 export const DEVICE_LABEL: Record<string, string> = { desktop: "Computer", tablet: "Tablet", mobile: "Phone" };
+export const IconExpand = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+export const IconCollapse = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+  </svg>
+);
+export const IconRestart = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" />
+  </svg>
+);

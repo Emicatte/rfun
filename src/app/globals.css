@@ -248,6 +248,15 @@
   .btn-on-media:hover {
     background: var(--color-accent-soft);
   }
+  /* Light text button for the dark full-screen bar. */
+  .btn-ghost-media {
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    color: var(--color-on-media);
+  }
+  .btn-ghost-media:hover {
+    background: var(--color-media-2);
+  }
   .btn-danger {
     background: var(--color-surface);
     color: var(--color-danger);

@@ -1,10 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { IconArrow } from "@/components/icons";
+import { IconArrow, IconCollapse, IconExpand, IconRestart } from "@/components/icons";
 
 type Mode = "embed" | "frame";
 type GameState = "loading" | "ready" | "error";
+/** off; native: the browser's full screen; window: the game fills the browser window (iPhone). */
+type Full = "off" | "native" | "window";
+
+// The Fullscreen API, with the WebKit names older Safari still uses (Mac, iPad). Safari on iPhone
+// has neither for page elements, only for video: there the game fills the window instead.
+type FsDocument = Document & {
+  webkitFullscreenEnabled?: boolean;
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => Promise<void> | void;
+};
+type FsElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void };
+const fullscreenElement = () => {
+  const d = document as FsDocument;
+  return d.fullscreenElement ?? d.webkitFullscreenElement ?? null;
+};
 
 /**
  * Two kinds of in-portal games:
@@ -32,6 +47,7 @@ export function ArcadePlayer({
   const [best, setBest] = useState<number | null>(null);
   const [state, setState] = useState<GameState>("loading");
   const [aspect, setAspect] = useState<number | null>(null);
+  const [full, setFull] = useState<Full>("off");
   const key = `rworld:best:${slug}`;
   const frameOrigin = mode === "frame" ? new URL(src).origin : null;
 
@@ -112,38 +128,126 @@ export function ArcadePlayer({
     frame.current.src = src;
   };
 
+  const enterFull = async () => {
+    const el = wrap.current as FsElement | null;
+    if (!el) return;
+    const d = document as FsDocument;
+    try {
+      if (d.fullscreenEnabled && el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: "hide" });
+        setFull("native");
+        return;
+      }
+      if (d.webkitFullscreenEnabled && el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+        setFull("native");
+        // The old WebKit call returns nothing: if it was refused, fill the window instead.
+        setTimeout(() => setFull((f) => (f === "native" && !fullscreenElement() ? "window" : f)), 400);
+        return;
+      }
+    } catch {
+      /* refused (no user gesture, policy): fill the window instead */
+    }
+    setFull("window");
+  };
+
+  const exitFull = () => {
+    const d = document as FsDocument;
+    if (d.fullscreenElement) void d.exitFullscreen().catch(() => {});
+    else if (d.webkitFullscreenElement) void d.webkitExitFullscreen?.();
+    setFull("off");
+    frame.current?.focus();
+  };
+
+  // Leaving the browser's full screen with Esc or a system gesture.
+  useEffect(() => {
+    const onChange = () => {
+      if (!fullscreenElement()) setFull((f) => (f === "native" ? "off" : f));
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    document.addEventListener("webkitfullscreenchange", onChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      document.removeEventListener("webkitfullscreenchange", onChange);
+    };
+  }, []);
+
+  // Filling the window: nothing scrolls behind the game, and Esc (on our page) leaves.
+  useEffect(() => {
+    if (full !== "window") return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFull("off");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      html.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [full]);
+
+  const isFull = full !== "off";
   const controlText = controls.map((c) => `${c.input}: ${c.action}`).join(" · ");
 
   return (
     <div
       ref={wrap}
-      className={`flex h-[calc(100dvh-var(--header-h))] flex-col ${mode === "frame" ? "bg-surface-2" : "bg-media"}`}
+      className={`flex flex-col ${
+        isFull
+          ? "fixed inset-0 z-[70] h-[100dvh] w-full bg-media"
+          : `h-[calc(100dvh-var(--header-h))] ${mode === "frame" ? "bg-surface-2" : "bg-media"}`
+      }`}
       data-testid="arcade-stage"
       data-mode={mode}
+      data-full={full}
       data-game-state={mode === "frame" ? state : undefined}
     >
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-[var(--gutter)] sm:gap-3">
-        {/* A full navigation on purpose: leaving unloads the game at once instead of waiting for a
-            client-side transition to get main-thread time next to a running WebGL game. */}
-        <a href={`/games/${slug}`} className="btn btn-text text-body-sm">
-          <IconArrow size={16} className="rotate-180" /> <span className="max-sm:sr-only">Back to</span> <span className="max-w-[45vw] truncate">{name}</span>
-        </a>
-        {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
-        <span className="ml-auto text-body-sm text-ink-2" aria-live="polite">
-          {mode === "embed" && best ? `Your best: ${best}` : mode === "frame" && state === "loading" ? "Loading…" : ""}
-        </span>
-        {mode === "frame" ? (
-          <button type="button" className="btn btn-text btn-sm" onClick={reload}>
-            Restart
+      {isFull ? (
+        // Full screen keeps one slim bar: the way out has to be visible on touch screens (no Esc).
+        <div className="flex h-11 shrink-0 items-center gap-1 bg-media pl-4 pr-1 text-on-media">
+          <span className="min-w-0 truncate text-body-sm font-semibold">{name}</span>
+          {mode === "frame" ? (
+            <button type="button" className="btn btn-ghost-media btn-sm ml-auto" onClick={reload} aria-label="Restart game">
+              <IconRestart size={18} />
+            </button>
+          ) : (
+            <span className="ml-auto" />
+          )}
+          <button type="button" className="btn btn-ghost-media btn-sm" onClick={exitFull} data-testid="arcade-exit-fullscreen">
+            <IconCollapse size={18} /> Exit full screen
           </button>
-        ) : null}
-        {/* Phones already give the game the whole width, and iOS cannot full-screen a page element. */}
-        <button type="button" className="btn btn-secondary btn-sm max-sm:hidden" onClick={() => void wrap.current?.requestFullscreen?.().catch(() => {})}>
-          Full screen
-        </button>
-      </div>
+        </div>
+      ) : (
+        <div className="flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-[var(--gutter)] sm:gap-3">
+          {/* A full navigation on purpose: leaving unloads the game at once instead of waiting for a
+              client-side transition to get main-thread time next to a running WebGL game. */}
+          <a href={`/games/${slug}`} className="btn btn-text min-w-0 text-body-sm">
+            <IconArrow size={16} className="shrink-0 rotate-180" /> <span className="max-sm:sr-only">Back to</span>{" "}
+            <span className="truncate">{name}</span>
+          </a>
+          {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
+          <span className="ml-auto shrink-0 text-body-sm text-ink-2 max-sm:hidden" aria-live="polite">
+            {mode === "embed" && best ? `Your best: ${best}` : mode === "frame" && state === "loading" ? "Loading…" : ""}
+          </span>
+          {mode === "frame" ? (
+            <button type="button" className="btn btn-text btn-sm shrink-0 max-sm:ml-auto" onClick={reload} aria-label="Restart game">
+              <IconRestart size={18} /> <span className="max-sm:hidden">Restart</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={`btn btn-secondary btn-sm shrink-0 ${mode === "frame" ? "" : "max-sm:ml-auto"}`}
+            onClick={() => void enterFull()}
+            data-testid="arcade-fullscreen"
+          >
+            <IconExpand size={18} /> Full screen
+          </button>
+        </div>
+      )}
       {mode === "frame" ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center sm:p-5">
+        <div className={`flex min-h-0 flex-1 items-center justify-center ${isFull ? "" : "sm:p-5"}`}>
           <iframe
             ref={frame}
             src={src}
@@ -152,7 +256,7 @@ export function ArcadePlayer({
             allow="fullscreen; autoplay; gamepad"
             referrerPolicy="no-referrer"
             onLoad={onLoad}
-            className="block h-full max-w-full border-0 bg-media sm:rounded-[var(--radius-lg)] sm:shadow-[var(--shadow-lift)]"
+            className={`block h-full max-w-full border-0 bg-media ${isFull ? "" : "sm:rounded-[var(--radius-lg)] sm:shadow-[var(--shadow-lift)]"}`}
             style={aspect ? { aspectRatio: String(aspect) } : { width: "100%" }}
             data-testid="arcade-frame"
           />

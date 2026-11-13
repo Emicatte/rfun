@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain ESM module without types
 import { commonHeaders, contentSecurityPolicy, typeFor } from "../../games-host/headers.mjs";
@@ -35,6 +36,49 @@ describe("player config", () => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
+    const end = block.indexOf("},");
+    const phone = /phoneCodeUrl: "([^"]+)"/.exec(block.slice(0, end));
+    if (phone) files.push(phone[1]!);
     for (const f of files) expect(existsSync(join(root, dir, f)), `${dir}/${f}`).toBe(true);
+  });
+});
+
+/** Sections of a WebAssembly module: [id, bytes]. */
+function sections(wasm: Buffer) {
+  const out: [number, Buffer][] = [];
+  let pos = 8;
+  while (pos < wasm.length) {
+    const id = wasm[pos]!;
+    let size = 0;
+    let shift = 0;
+    let p = pos + 1;
+    let byte: number;
+    do {
+      byte = wasm[p++]!;
+      size += (byte & 0x7f) * 2 ** shift;
+      shift += 7;
+    } while (byte & 0x80);
+    out.push([id, wasm.subarray(p, p + size)]);
+    pos = p + size;
+  }
+  return out;
+}
+
+describe("Pizza Panic's phone module", () => {
+  it("is the same code with a 512 MB starting heap", () => {
+    const dir = join(root, "pizza-panic", "Build");
+    const original = sections(brotliDecompressSync(readFileSync(join(dir, "PizzaPanicWebGL.wasm.br"))));
+    const phone = sections(brotliDecompressSync(readFileSync(join(dir, "PizzaPanicWebGL.mobile.wasm.br"))));
+    expect(phone.map(([id]) => id)).toEqual(original.map(([id]) => id));
+    for (let i = 0; i < original.length; i++) {
+      const [id, body] = original[i]!;
+      if (id === 5) continue;
+      expect(Buffer.compare(phone[i]![1], body), `section ${i} (id ${id})`).toBe(0);
+    }
+    // count 1, flags 1 (has a maximum), initial pages, maximum pages, in LEB128: 512 pages (32 MB)
+    // become 8192 pages (512 MB); the 2 GB maximum stays.
+    const max = [0xff, 0xff, 0x01]; // 32767 pages
+    expect([...original.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x04, ...max]);
+    expect([...phone.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x40, ...max]);
   });
 });

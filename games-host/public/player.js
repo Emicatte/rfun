@@ -23,6 +23,10 @@ const GAMES = {
     dataUrl: "Build/PizzaPanicWebGL.data.br",
     frameworkUrl: "Build/PizzaPanicWebGL.framework.js.br",
     codeUrl: "Build/PizzaPanicWebGL.wasm.br",
+    // Same module with a 512 MB starting heap (games-host/tools/presize-heap.mjs): on phones the
+    // kitchen scene behind Start otherwise grows the heap to ~500 MB in steps, and iOS Safari
+    // reloads the page at one of them.
+    phoneCodeUrl: "Build/PizzaPanicWebGL.mobile.wasm.br",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Pizza Panic",
@@ -64,6 +68,11 @@ const text = document.getElementById("loading-text");
 
 let aspect = null;
 
+// Phones and tablets: less memory than a computer, and iOS Safari reloads a page that goes over
+// its limit without any error. iPadOS reports itself as a Mac, hence the pointer check.
+const phone = matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const params = new URLSearchParams(location.search);
+
 // Tell the page that shows us (the RWorld portal) our load state and aspect ratio, so it can
 // size the frame. Nothing else is shared; the payload is not sensitive, hence "*".
 function setState(state) {
@@ -104,7 +113,7 @@ function fit(game) {
 }
 
 function start() {
-  const id = new URLSearchParams(location.search).get("game");
+  const id = params.get("game");
   const game = Object.prototype.hasOwnProperty.call(GAMES, id) ? GAMES[id] : null;
   if (!game) return fail("Unknown game.");
 
@@ -115,11 +124,18 @@ function start() {
   fit(game);
   window.addEventListener("resize", () => fit(game));
 
+  // On a phone: the presized module when the game has one (unless it already failed there), and
+  // at most 1.5 device pixels per CSS pixel. Unity otherwise renders at the full ratio (3 on an
+  // iPhone, nine times the pixels of 1), and every render target, post-processing ones included,
+  // grows with it. 1.5 still draws these games above their design resolution on a phone.
+  const presized = phone && game.phoneCodeUrl && params.get("heap") !== "standard";
+  root.dataset.profile = phone ? "phone" : "computer";
   const config = {
     arguments: [],
     dataUrl: game.dir + game.dataUrl,
     frameworkUrl: game.dir + game.frameworkUrl,
-    codeUrl: game.dir + game.codeUrl,
+    codeUrl: game.dir + (presized ? game.phoneCodeUrl : game.codeUrl),
+    ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) } : {}),
     streamingAssetsUrl: game.dir + game.streamingAssetsUrl,
     companyName: game.companyName,
     productName: game.productName,
@@ -145,7 +161,16 @@ function start() {
         setState("ready");
         canvas.focus();
       })
-      .catch((message) => fail(message));
+      .catch((message) => {
+        // A phone that cannot reserve the bigger heap at once gets the standard module (once).
+        if (presized) {
+          const retry = new URL(location.href);
+          retry.searchParams.set("heap", "standard");
+          location.replace(retry.href);
+          return;
+        }
+        fail(message);
+      });
   };
   document.body.appendChild(script);
 }

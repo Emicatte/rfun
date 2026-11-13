@@ -1,7 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["fra1"],
-  "buildCommand": "npm run db:migrate && npm run build",
+  "regions": [
+    "fra1"
+  ],
+  "buildCommand": "npm run db:migrate && npm run db:snapshot && npm run build",
   "crons": []
 }

@@ -12,6 +12,9 @@ const security = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  // Showcase deployments load their catalog database from this build-time snapshot (see
+  // SHOWCASE_SNAPSHOT in src/server/db/index.ts); it is read at run time, so trace it explicitly.
+  outputFileTracingIncludes: { "/*": ["./var/showcase-db.tar.gz"], "/**/*": ["./var/showcase-db.tar.gz"] },
   images: {
     localPatterns: [{ pathname: "/media/**" }],
     formats: ["image/avif", "image/webp"],

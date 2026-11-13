@@ -87,6 +87,14 @@ messages are `rworld:frame {state, aspect}` (game → portal, origin-checked) an
 frame to the game's shape and show its load state. Why not the opaque `/embed/` sandbox: the
 Unity saves would not persist, and the Brotli build needs `Content-Encoding` headers.
 
+Full screen (both in-portal modes): the arcade toolbar's "Full screen" asks the browser for real
+full screen on the stage (with the `webkit` names for Safari on Mac and iPad); where that does not
+exist or is refused, as in Safari on iPhone, the stage fills the window instead, above the site
+header. Either way a slim bar stays with the game's name, Restart and "Exit full screen", because
+touch screens have no Esc. The frame is not reloaded: the game keeps running. On phones the games
+host's player renders at most 1.5 device pixels per CSS pixel and gives Pizza Panic a presized heap
+(see `games-host/README.md`, "Phones").
+
 Return to the portal: products opened by redirect are their own sites; the user returns with the
 back button. A "Back to RWorld" link inside each product is a small change in each product
 (next milestone), not done here.

@@ -166,3 +166,27 @@ Fixes after the first live check (reported from the browser console):
   at start (same with Unity's own template), `DontDestroyOnLoad` warnings, Unity info logs. Fixing
   them needs the Unity projects. Console errors from browser extensions (wallet extensions injecting
   scripts) are not from the site.
+
+## Phones, full screen and loading speed (2026-11-13, night)
+
+Reported from a phone: Pizza Panic and DominoBreak load, then tapping Start reloads the page, again
+and again; pages are slow to open; no full screen.
+
+- Reloads on phones: that is iOS Safari's memory watchdog (it reloads the page with no error).
+  Measured in Chrome with an iPhone profile: Pizza Panic's heap grows from 32 MB to ~500 MB in steps
+  when Start loads its scene (~140 MB for DominoBreak), and both builds use desktop texture
+  compression that iPhones decode to full size. Now, on phones only, the player renders at 1.5 device
+  pixels per CSS pixel at most (was 3 on iPhones) and Pizza Panic loads the same module with a 512 MB
+  starting heap, so Start no longer grows it (`games-host/README.md`, "Phones"). Checked in Chrome
+  with phone emulation: heap stays at 512 MB through Start, both games play. NOT VERIFIED on a real
+  iPhone or Android phone: the remaining fixes (ASTC textures, smaller heap) need the Unity projects.
+- Full screen: the button is now on every screen size, phones included. Real full screen where the
+  browser allows it; on iPhone, where Safari cannot full-screen a page element, the game fills the
+  window above the site header. A slim bar keeps Restart and "Exit full screen". The game keeps
+  running when entering and leaving.
+- Slow pages: the live site took ~7 s for the first page after a pause (a cold server creating its
+  in-memory Postgres: initdb, migrations, seed; ~6 s on `/api/health`), ~150 ms after that. The
+  build now saves that database (`npm run db:snapshot`) and a cold server loads it: locally the first
+  request went from 3.0 s to 1.1 s. Home and catalog also show a placeholder at once (not the pages
+  that can answer 404: a loading state starts the response with 200). With a real
+  Postgres (`DATABASE_URL`) the snapshot is skipped and cold starts only open a connection.

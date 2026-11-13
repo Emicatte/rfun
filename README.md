@@ -84,14 +84,17 @@ No homepage code changes: the home page, catalog, categories and featured hero r
 
 Showcase mode: no Postgres and no identity provider yet. The portal runs with
 `RWORLD_ALLOW_PGLITE=1` and `RWORLD_DB=memory`, so each server instance builds its own in-memory
-catalog from the seed; sign-in, admin and recharges stay off. Other portal variables:
+catalog; sign-in, admin and recharges stay off. The build (`npm run db:snapshot`) saves that
+catalog database to `var/showcase-db.tar.gz`, so a cold server loads it in about a second instead of
+creating it from nothing (about 6 s on Vercel); home and catalog show a placeholder at once while
+they render. Other portal variables:
 `APP_ORIGIN=https://rworld-portal.vercel.app`, `GAMES_HOST_URL=https://rworld-games.vercel.app`.
 The games host's `vercel.json` allows framing only by the portal's origin (regenerate it with
 `PORTAL_ORIGINS=… npm run games:vercel-json` if the portal's domain changes).
 
 To go from showcase to the full product:
 1. PostgreSQL (e.g. Neon from the Vercel Marketplace): set `DATABASE_URL`, remove `RWORLD_ALLOW_PGLITE`
-   and `RWORLD_DB`; migrations then run before each build.
+   and `RWORLD_DB`; migrations then run before each build and the snapshot step does nothing.
 2. Identity provider: register `https://<domain>/auth/callback`, set `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
    `OIDC_CLIENT_SECRET`, `ADMIN_EMAILS`.
 3. Upstash Redis for shared rate limits (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).

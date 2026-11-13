@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as drizzlePg, type NodePgDatabase } from "drizzle-orm/node-postgres";
@@ -16,6 +16,16 @@ const g = globalThis as unknown as { __rworldDb?: Holder };
 const holder: Holder = (g.__rworldDb ??= {});
 
 const MIGRATIONS = path.join(process.cwd(), "drizzle");
+
+/**
+ * Showcase deployments (RWORLD_DB=memory, no Postgres) start every server instance with its own
+ * in-memory database. Creating it from nothing (initdb, migrations, seed) took about 6 s on a cold
+ * Vercel function, and the first visitor waited for all of it. `npm run db:snapshot` does that work
+ * once at build time and saves the result here; a production instance loads it in well under a
+ * second. Development and tests never use it, so a snapshot left over from older migrations cannot
+ * leak into them.
+ */
+export const SHOWCASE_SNAPSHOT = path.join(process.cwd(), "var", "showcase-db.tar.gz");
 
 /**
  * Production: PostgreSQL from DATABASE_URL (Neon or any Postgres 15+); migrations run with
@@ -43,6 +53,14 @@ async function open(): Promise<Db> {
     throw new Error("DATABASE_URL is required in production");
   }
   const memory = process.env.RWORLD_DB === "memory";
+  if (memory && process.env.NODE_ENV === "production" && existsSync(SHOWCASE_SNAPSHOT)) {
+    const pglite = new PGlite({ loadDataDir: new Blob([readFileSync(SHOWCASE_SNAPSHOT)]) });
+    holder.pglite = pglite;
+    const db = drizzlePglite(pglite, { schema }) as unknown as Db;
+    // Built from these same migrations moments before; this only confirms it (one query).
+    await migratePglite(db as never, { migrationsFolder: MIGRATIONS });
+    return db;
+  }
   const dir = path.join(process.cwd(), "var", "pglite");
   if (!memory) mkdirSync(dir, { recursive: true });
   const pglite = new PGlite(memory ? undefined : dir);
