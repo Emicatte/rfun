@@ -22,7 +22,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   if (!user) {
     return (
       <div className="page max-w-2xl pb-[var(--section-y)] pt-14">
-        <h1 className="text-h1 font-display">Your account</h1>
+        <h1 className="text-h1">Your account</h1>
         <p className="mt-3 text-body-lg text-ink-2">Sign in to see your profile, your linked products and your recharges.</p>
         <a href="/auth/login?returnTo=/profile" className="btn btn-primary mt-8">
           Sign in
@@ -42,7 +42,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   return (
     <div className="page max-w-4xl pb-[var(--section-y)] pt-10 md:pt-14">
       <p className="eyebrow">Your account</p>
-      <h1 className="mt-3 text-h1 font-display">{user.displayName || user.email || "Player"}</h1>
+      <h1 className="mt-3 text-h1">{user.displayName || user.email || "Player"}</h1>
 
       <section className="card mt-10 p-6" aria-labelledby="acct">
         <h2 id="acct" className="text-h4">
@@ -81,6 +81,10 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
             <span className="font-semibold">Ring Shift</span>
             <span className="text-ink-2">No account needed. Your best score is kept in this browser.</span>
+          </li>
+          <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
+            <span className="font-semibold">Pizza Panic, DominoBreak</span>
+            <span className="text-ink-2">No account needed. The games keep their own progress in this browser, separate from your {process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"} account.</span>
           </li>
         </ul>
       </section>

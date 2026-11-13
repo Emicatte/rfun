@@ -15,10 +15,11 @@ Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 (light de
 npm install
 cp .env.example .env.local          # dev identity provider + optional sandbox recharges
 npm run dev:idp                     # terminal 1: DEVELOPMENT-ONLY OpenID provider on :4400
-npm run dev                         # terminal 2: portal on http://localhost:3000
+npm run dev:games                   # terminal 2: games host (Unity builds) on :3400
+npm run dev                         # terminal 3: portal on http://localhost:3000
 ```
 
-The database is created in `var/pglite` and seeded on first request (categories and the three
+The database is created in `var/pglite` and seeded on first request (categories and the five
 real products). Sign in with any username; `admin@dev.rworld.test` is an admin (see
 `ADMIN_EMAILS`). To try the recharge boundary locally, add `RECHARGE_PROVIDER=sandbox` and a
 32+ character `RECHARGE_WEBHOOK_SECRET`: a page labelled SANDBOX stands in for the payment
@@ -28,11 +29,12 @@ service and sends signed webhooks to the real endpoint. Delete `var/pglite` to r
 
 | Command | What it does |
 |---|---|
-| `npm run dev` / `npm run dev:idp` | Portal / development identity provider |
+| `npm run dev` / `npm run dev:idp` / `npm run dev:games` | Portal / development identity provider / games host |
+| `npm run games:vercel-json` | Regenerate `games-host/vercel.json` from `games-host/headers.mjs` (set `PORTAL_ORIGINS`) |
 | `npm run build` / `npm start` | Production build / server |
 | `npm run typecheck` | TypeScript strict |
 | `npm test` | Unit tests (Vitest): launch policy, catalog, webhook signatures, recharge state machine |
-| `npm run test:e2e` | Browser tests (Playwright) against `next dev` + the dev IdP + the sandbox. Uses Playwright's Chromium, or set `PW_CHROME_PATH` |
+| `npm run test:e2e` | Browser tests (Playwright) against `next dev` + the dev IdP + the sandbox + the games host, WebGL through SwiftShader. Uses Playwright's Chromium, or set `PW_CHROME_PATH` |
 | `npm run db:generate` | New SQL migration from `src/server/db/schema.ts` |
 | `npm run db:migrate` / `npm run db:seed` | Apply migrations / insert missing catalog rows on `DATABASE_URL` |
 
@@ -52,6 +54,7 @@ src/app/                 pages and route handlers
   api/recharge/*         recharge sessions, signed webhook, reconciliation
 src/server/              database, catalog, launch policy, auth, recharge, rate limits, audit
 public/arcade/ring-shift a small original game that validates the embedded mode
+games-host/              separate origin serving the Unity WebGL builds (DominoBreak, Pizza Panic)
 public/media/            real product media (labelled; see docs/ARCHITECTURE.md)
 drizzle/                 SQL migrations
 docs/                    architecture, recharge contract, acquirer summary, status
@@ -61,8 +64,10 @@ docs/                    architecture, recharge contract, acquirer summary, stat
 
 1. Put its media in `public/media/<slug>/` (real screenshots only; say how they were captured).
 2. Admin → Products → Add product: name, slug, categories, media, devices, controls.
-3. Launch: its own site (`https://…`, origin added to `TRUSTED_LAUNCH_ORIGINS`) or embedded
-   (`/arcade/<slug>/index.html`, static files that work under the arcade CSP).
+3. Launch: its own site (`https://…`, origin added to `TRUSTED_LAUNCH_ORIGINS`), embedded
+   (`/arcade/<slug>/index.html`, static files that work under the arcade CSP), or, for builds
+   that need storage or special headers such as Unity WebGL, played here from the games host
+   (`<GAMES_HOST_URL>/player.html?game=<id>`; see games-host/README.md).
 4. Operator, seller of record, countries and age rating: fill in what is confirmed; leave the rest empty.
 5. Optional: health URL, recharge packages (only once prices are decided).
 6. Check it on a phone and a computer, then set Status = Live and Visibility = Published.
@@ -78,6 +83,9 @@ No homepage code changes: the home page, catalog, categories and featured hero r
    set `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `ADMIN_EMAILS`, `APP_ORIGIN`.
 4. Upstash Redis for shared rate limits (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`).
 5. Leave `RECHARGE_PROVIDER` unset until the payments team delivers the API (`http` mode).
+6. Games host: deploy `games-host/` as its own project after regenerating its `vercel.json` with the
+   portal's origin (`PORTAL_ORIGINS=https://<domain> npm run games:vercel-json`), then set
+   `GAMES_HOST_URL` on the portal. Until then the two Unity games only play locally.
 
 Docs: [architecture](docs/ARCHITECTURE.md) · [recharge contract](docs/RECHARGE_CONTRACT.md) ·
 [acquirer technical summary](docs/ACQUIRER_SUMMARY.md) · [status and test results](docs/STATUS.md) · [design system](docs/DESIGN_SYSTEM.md)

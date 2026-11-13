@@ -36,9 +36,11 @@ export default async function GamesPage({ searchParams }: { searchParams: SP }) 
   };
   const filtered = Boolean(q || activeCategory || type || device);
 
-  // A featured title leads the unfiltered catalog; a single result also gets the wide card.
-  const lead = (!filtered && products.length >= 3) || products.length === 1 ? products[0] : undefined;
-  const rest = lead ? products.slice(1) : products;
+  // Unfiltered, the two first titles (featured order) lead in a larger row; the rest follow in a
+  // grid that stays the same whether there are three titles or thirty.
+  const leadCount = !filtered && products.length >= 4 ? 2 : 0;
+  const lead = products.slice(0, leadCount);
+  const rest = products.slice(leadCount);
   const cols = rest.length <= 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
 
   const title = activeCategory ? activeCategory.name : type === "ai-tool" ? "Creative tools" : type === "game" ? "Games" : "Games and creative tools";
@@ -51,7 +53,7 @@ export default async function GamesPage({ searchParams }: { searchParams: SP }) 
       <header className="flex flex-col gap-6 border-b border-line pb-8 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
           <p className="eyebrow">Catalog</p>
-          <h1 className="mt-3 text-h1 font-display">{title}</h1>
+          <h1 className="mt-3 text-h1">{title}</h1>
           <p className="mt-3 text-body-lg text-ink-2">{lede}</p>
         </div>
         <CatalogSearch initial={q} />
@@ -100,18 +102,20 @@ export default async function GamesPage({ searchParams }: { searchParams: SP }) 
         </div>
       ) : (
         <div className="mt-6 grid gap-6" data-testid="catalog-grid">
-          {lead && (
-            <div className="enter">
-              <ProductCard p={lead} names={names} wide priority />
-            </div>
+          {lead.length > 0 && (
+            <ul className="grid gap-6 md:grid-cols-2">
+              {lead.map((p) => (
+                <li key={p.slug} className="enter flex">
+                  <ProductCard p={p} names={names} size="lg" priority />
+                </li>
+              ))}
+            </ul>
           )}
           {rest.length > 0 && (
             <ul className={`grid gap-6 ${cols}`}>
               {rest.map((p) => (
                 <li key={p.slug} className="flex">
-                  <div className="flex w-full">
-                    <ProductCard p={p} names={names} />
-                  </div>
+                  <ProductCard p={p} names={names} />
                 </li>
               ))}
             </ul>

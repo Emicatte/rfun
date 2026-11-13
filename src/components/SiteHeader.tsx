@@ -15,7 +15,7 @@ export async function SiteHeader() {
   const user = await currentUser();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
-      <div className="page flex h-[var(--header-h)] items-center gap-8">
+      <div className="page flex h-[var(--header-h)] items-center gap-10">
         <Link href="/" aria-label={`${process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"} home`} className="rounded-md">
           <Logo />
         </Link>

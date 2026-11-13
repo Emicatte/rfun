@@ -42,7 +42,7 @@ export function SiteFooter() {
         </div>
         {COLUMNS.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="text-label text-ink" style={{ fontStretch: "100%" }}>
+            <h2 className="text-label text-ink">
               {col.title}
             </h2>
             <ul className="mt-3 space-y-1">

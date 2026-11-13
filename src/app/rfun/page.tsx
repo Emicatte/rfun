@@ -32,10 +32,10 @@ export default async function RfunPage() {
       <header className="page grid items-center gap-10 pb-[var(--section-y)] pt-10 md:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-14">
         <div className="enter">
           <p className="eyebrow">Creative tool · an independent product</p>
-          <h1 className="mt-3 text-h1 font-display">Rfun</h1>
+          <h1 className="mt-3 text-h1">Rfun</h1>
           <p className="mt-4 max-w-lg text-body-lg text-ink-2">{rfun.tagline}</p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
-            <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external />
+            <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external size="lg" />
             <Link href="/games/rfun" className="btn btn-secondary">
               Details
             </Link>
@@ -48,7 +48,7 @@ export default async function RfunPage() {
           </p>
         </div>
         {video && (
-          <figure className="media on-media rounded-[var(--radius-xl)] shadow-[var(--shadow-pop)]">
+          <figure className="media rounded-[var(--radius-xl)] shadow-[var(--shadow-media)]">
             <div className="relative aspect-[16/9]">
               <Image src={video.poster} alt={rfun.cover?.alt ?? ""} fill priority sizes="(min-width:1024px) 56vw, 100vw" className="object-cover" />
               <HoverVideo src={video.src} poster={video.poster} alt={rfun.cover?.alt ?? ""} autoPlay className="absolute inset-0 size-full object-cover" />

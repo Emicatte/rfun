@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { IconArrow } from "@/components/icons";
 
@@ -73,6 +72,8 @@ export function ArcadePlayer({
       });
     };
     window.addEventListener("message", onMessage);
+    // A cached game can be ready before we listen: ask the frame to report again.
+    if (frameOrigin) frame.current?.contentWindow?.postMessage({ type: "rworld:frame-ping" }, frameOrigin);
     return () => window.removeEventListener("message", onMessage);
   }, [key, slug, mode, frameOrigin]);
 
@@ -86,6 +87,8 @@ export function ArcadePlayer({
         /* storage blocked */
       }
       frame.current?.contentWindow?.postMessage({ type: "rworld:init", best: stored }, "*");
+    } else if (frameOrigin) {
+      frame.current?.contentWindow?.postMessage({ type: "rworld:frame-ping" }, frameOrigin);
     }
     frame.current?.focus();
   };
@@ -107,9 +110,11 @@ export function ArcadePlayer({
       data-game-state={mode === "frame" ? state : undefined}
     >
       <div className="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-[var(--gutter)]">
-        <Link href={`/games/${slug}`} className="btn btn-text text-body-sm">
+        {/* A full navigation on purpose: leaving unloads the game at once instead of waiting for a
+            client-side transition to get main-thread time next to a running WebGL game. */}
+        <a href={`/games/${slug}`} className="btn btn-text text-body-sm">
           <IconArrow size={16} className="rotate-180" /> <span className="max-sm:sr-only">Back to</span> {name}
-        </Link>
+        </a>
         {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
         <span className="ml-auto text-body-sm text-ink-2" aria-live="polite">
           {mode === "embed" && best ? `Your best: ${best}` : mode === "frame" && state === "loading" ? "Loading…" : ""}

@@ -1,4 +1,4 @@
-import "@fontsource-variable/archivo/standard.css";
+import "@fontsource-variable/onest/wght.css";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
@@ -12,12 +12,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_ORIGIN || "http://localhost:3000"),
 };
 
-export const viewport: Viewport = { themeColor: "#f7f8f6", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#f7f6f2", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
+      <body className="flex flex-col">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[60] focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2.5 focus:text-white"
@@ -27,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={<div className="h-16 border-b border-line bg-bg" />}>
           <SiteHeader />
         </Suspense>
-        <main id="main">{children}</main>
+        <main id="main" className="flex-1">{children}</main>
         <SiteFooter />
       </body>
     </html>

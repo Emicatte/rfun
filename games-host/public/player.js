@@ -47,6 +47,12 @@ function setState(state) {
   if (window.parent !== window) window.parent.postMessage({ type: "rworld:frame", state, aspect }, "*");
 }
 
+// The portal may attach its listener after we have already reported (it hydrates later than a
+// cached game starts), so it can ask again.
+window.addEventListener("message", (e) => {
+  if (e.source === window.parent && e.data && e.data.type === "rworld:frame-ping") setState(root.dataset.state);
+});
+
 function showBanner(message, type) {
   const div = document.createElement("div");
   div.textContent = String(message);

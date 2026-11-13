@@ -90,3 +90,48 @@ was reduced to a gateway and still launches `https://rframe.vercel.app/` through
   edit, mobile menu open, keyboard focus, card hover, empty search. No horizontal overflow at any width.
 - Not verified: real phones and Safari, Lighthouse scores, colour contrast of the in-game media
   (owned by the games).
+
+## Visual refinement and two Unity games (2026-11-13, second pass)
+
+Design: forest-green accent and warm light palette, Onest, rebuilt home (five sections with one job
+each), curated catalog cards with a direct Play, title pages with a large Play and phone-shaped
+screenshots, lighter Rfun page; no magenta left in the portal UI. See docs/DESIGN_SYSTEM.md.
+Backend unchanged except the new **frame** launch mode (no migration: `launch_mode` is text) and
+"New on RWorld" ordering by `createdAt`. Rfun's repository and deployment were not touched.
+
+| Item | State | Evidence / gap |
+|---|---|---|
+| DominoBreak (Unity 6000.0.59f2, v1.0) | COMPLETE locally | Loads, menu → gameplay (score counting, chain falls), pause menu, audio context running and sounds started, best score kept across a reload (IndexedDB on the games host origin); e2e desktop launch → play → back |
+| Pizza Panic (Unity 6000.0.59f2, v1.4, Brotli) | COMPLETE locally | Loads, Start → order card → sauce, cheese, topping by drag → Cook → Serve → "Order correct, +10$, +15 s" → next order; timer run-out → Game Over; e2e desktop and phone (touch) |
+| Games host | PARTIAL | `games-host/` serves the builds unchanged with the right headers; tested locally. Not deployed: needs its own deployment and `PORTAL_ORIGINS` (committed `vercel.json` uses the placeholder `https://rworld.example`, so framing is refused until regenerated) |
+| Frame launch mode | COMPLETE | `checkLaunch` frame rules (trusted frame origins, https outside dev, never the portal's origin) with unit tests; CSP `frame-src` lists the games host; in production an http games host is refused (verified: 502 `launch_refused`) |
+
+Test results (this pass):
+- `npm run typecheck`: clean. `npm test`: **64/64** (6 files; new: frame-mode policy, games host
+  headers and CSP, build files referenced by the player exist, seed launchability with an https host).
+- `npm run test:e2e`: **27/27** (desktop 1440×900 + Pixel 7), including both Unity games loaded
+  from the games host, played past their menus, frame shape and fit, games host headers, Pizza
+  Panic by touch on the phone profile, no overflow on 9 pages at phone width.
+- `next build` compiles; `next start` against a Postgres-protocol stand-in: all public pages 200,
+  no console errors, search hydrates under the nonce CSP, Onest served.
+- Visual QA (screenshots reviewed): home, catalog, SCRAPLINE, Pizza Panic, DominoBreak and Rfun
+  pages at 1440 / 1280 / 768 / 390, no horizontal overflow and no clipped headings at any width;
+  keyboard focus on the shelf and buttons, card hover, reduced motion (animations 1 ms); support,
+  legal, profile (signed in and out), 404, sign-in error, admin overview and products.
+
+Found while integrating (left as they are; they are in the builds):
+- Pizza Panic calls Unity Analytics (`config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`) on
+  start; the games host CSP blocks it and the game works without it. It also logs an
+  `ArgumentNullException` from `Activator.CreateInstance` at start, the same with Unity's own
+  template and no CSP. The build includes Unity Purchasing 5.1.2; no store appeared in testing.
+- DominoBreak includes the Facebook and GameAnalytics SDKs; no outside requests were seen.
+- DominoBreak shows an FPS counter in its HUD; the screenshots read 1–4 FPS because they were taken
+  with software rendering.
+
+NOT VERIFIED: real phones and tablets (Chrome emulation only), Safari and Firefox, performance on
+real GPUs (only SwiftShader), how DominoBreak is steered beyond tapping to start (no documentation
+in the build; the title page only lists verified controls), the games host on Vercel.
+
+Decisions for the business: confirm the right to distribute DominoBreak (the build names
+StareOutGames) and Pizza Panic (company field left at Unity's "DefaultCompany"), age ratings, and
+whether Pizza Panic's analytics should ever be allowed (needs a privacy notice and consent).

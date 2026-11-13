@@ -55,6 +55,8 @@ admin action, not a code change. Seeds insert missing rows and never overwrite a
 Multi-merchant readiness: each product has `operator.productOwner`, `serviceOperator`,
 `merchantOfRecord`, `supportedCountries`, `commercialTermsUrl`. They are **empty** for all three
 titles: the UI says "Not yet specified" rather than assuming a company.
+`createdAt` is when a title joined RWorld and drives "New on RWorld"; `releasedAt` is the title's
+own release date and stays null when unknown (both Unity games).
 
 ## 4. Launching
 
@@ -67,6 +69,22 @@ Embedded games run in `<iframe sandbox="allow-scripts">` (opaque origin: no cook
 of the portal) under their own strict CSP. The contract is two messages, checked on both sides
 (source window and type): `rworld:init {best}` (portal → game) and `rworld:score {game, best}`
 (game → portal).
+
+Frame mode (the two Unity WebGL games, DominoBreak and Pizza Panic): the builds are served
+unchanged by a **separate games host** (`games-host/`, its own origin; locally
+`npm run dev:games` on :3400, in production its own deployment). The launch URL must be on an
+origin in `TRUSTED_FRAME_ORIGINS` (defaults to `GAMES_HOST_URL`), https outside local
+development, and is refused if it equals the portal's own origin. The portal frames it with
+`sandbox="allow-scripts allow-same-origin allow-pointer-lock"` and `allow="fullscreen; autoplay;
+gamepad"`: `allow-same-origin` gives the game *its own* origin (so Unity's IndexedDB saves and
+asset cache work), never the portal's, whose cookies are `__Host-` and whose APIs require them.
+The portal CSP lists the games host in `frame-src`; the games host's CSP lists the portal in
+`frame-ancestors`, allows `'wasm-unsafe-eval'` for Unity and nothing else external
+(`connect-src 'self'`), so Pizza Panic's built-in Unity Analytics calls are blocked. The only
+messages are `rworld:frame {state, aspect}` (game → portal, origin-checked) and
+`rworld:frame-ping` (portal → game, sent to the games origin only) so the portal can size the
+frame to the game's shape and show its load state. Why not the opaque `/arcade/` sandbox: the
+Unity saves would not persist, and the Brotli build needs `Content-Encoding` headers.
 
 Return to the portal: products opened by redirect are their own sites; the user returns with the
 back button. A "Back to RWorld" link inside each product is a small change in each product

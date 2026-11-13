@@ -35,7 +35,7 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
         key={it.href}
         href={it.href}
         aria-current={active ? "page" : undefined}
-        className={`relative flex h-[var(--header-h)] items-center px-3 text-[0.9375rem] font-medium transition-colors duration-150 ${
+        className={`relative flex h-[var(--header-h)] items-center px-3.5 text-[1rem] font-medium transition-colors duration-150 ${
           active ? "text-ink" : "text-ink-2 hover:text-ink"
         }`}
       >

@@ -20,6 +20,11 @@ sign in once, and open each product. Each product is a separate application with
 | SCRAPLINE | Multiplayer top-down arena shooter in the browser (also co-op and party modes) | Live, free to play | None (callsign on device) | Computer |
 | Rfun | AI image and video creation studio | Live; paid plans built but switched off | Own Rfun account | All |
 | Ring Shift | One-button arcade game, runs inside the portal | Live, free | None | All |
+| Pizza Panic | Pizza-making game against the clock (Unity WebGL build, v1.4), runs inside the portal from a separate games host | Live, free | None | All (tested with phone emulation) |
+| DominoBreak | 3D domino-toppling arcade game (Unity WebGL build, v1.0, studio named in the build: StareOutGames), runs inside the portal from the games host | Live, free | None | All (tested with phone emulation) |
+
+The two Unity games were supplied as compiled builds without source. Their authorship and
+distribution rights must be confirmed by the business before they are offered publicly.
 
 ## Business model (planned)
 
@@ -60,6 +65,9 @@ Planned: delivery of entitlements into each product's own balance.
 - Rfun: user prompts produce AI images and video; Rfun applies a prompt policy server-side before
   generation (per its architecture docs). Moderation policy documentation is Rfun's.
 - Ring Shift: no violence, chat or purchases.
+- Pizza Panic and DominoBreak: no violence or chat seen in testing. Pizza Panic's build includes
+  Unity's in-app purchasing package; no store appeared and nothing can be bought through the
+  portal (the games host blocks payment APIs and all outside connections).
 - No gambling mechanics, no paid random rewards, no cash-out.
 
 ## Data protection and security

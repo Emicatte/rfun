@@ -161,7 +161,7 @@ export function ProductForm({ action, initial, categories }: { action: (s: FormS
 function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <fieldset className="grid gap-5 rounded-[var(--radius-lg)] border border-line p-6">
-      <legend className="px-2 font-display text-h4">{title}</legend>
+      <legend className="px-2 text-h4">{title}</legend>
       {note && <p className="-mt-2 text-body-sm text-ink-2">{note}</p>}
       {children}
     </fieldset>

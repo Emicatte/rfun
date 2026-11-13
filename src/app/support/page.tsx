@@ -22,6 +22,8 @@ export default function SupportPage() {
       <ul>
         <li>Check the devices listed on the title&apos;s page. SCRAPLINE needs a computer with a keyboard and mouse.</li>
         <li>Games that open on their own site (SCRAPLINE, Rfun) run there; use the back button to return to {BRAND.name}.</li>
+        <li>Games that play inside {BRAND.name} (Pizza Panic, DominoBreak, Ring Shift) keep scores and progress in the browser you play in. Clearing site data removes them.</li>
+        <li>If a game inside {BRAND.name} stays on its loading screen, use Restart above the game, or try a browser with WebGL turned on.</li>
         <li>SCRAPLINE matches are hosted by the browser of the player who created the arena. If that player leaves, the match ends.</li>
       </ul>
 

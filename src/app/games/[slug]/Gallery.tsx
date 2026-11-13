@@ -17,9 +17,26 @@ export function Gallery({ items }: { items: Item[] }) {
 
   const move = (d: number) => setIndex((i) => (i === null ? i : (i + d + items.length) % items.length));
   const current = index === null ? null : items[index]!;
+  // Phone-shaped games (portrait captures) get a row of screens at their own shape; landscape
+  // and mixed sets keep the large-first grid.
+  const portrait = items.every((it) => (it.height ?? 9) > (it.width ?? 16));
 
   return (
     <>
+      {portrait ? (
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 md:gap-4">
+          {items.map((it, i) => (
+            <li key={it.src}>
+              <button type="button" onClick={() => setIndex(i)} className="group block w-full text-left" aria-label={`Open larger: ${it.caption ?? it.alt}`}>
+                <span className="media block rounded-[12px] shadow-[var(--shadow-card)]" style={{ aspectRatio: `${it.width ?? 9} / ${it.height ?? 16}` }}>
+                  <Image src={it.src} alt={it.alt} fill sizes="(min-width:1024px) 15vw, (min-width:640px) 30vw, 45vw" className="media-zoom object-cover" />
+                </span>
+                {it.caption && <span className="mt-2 block truncate text-caption text-ink-2 group-hover:text-ink">{it.caption}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((it, i) => (
           <li key={it.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
@@ -32,6 +49,7 @@ export function Gallery({ items }: { items: Item[] }) {
           </li>
         ))}
       </ul>
+      )}
       <dialog
         ref={dialog}
         onClose={() => setIndex(null)}

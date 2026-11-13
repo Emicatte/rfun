@@ -5,12 +5,12 @@ test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
 test("home → games → multiplayer → detail → launch SCRAPLINE → back", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Play together\.\s*Create anything\./);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Play together\.\s*Make something new\./);
   await expect(page.getByRole("heading", { level: 2, name: "Drop into the arena." })).toBeVisible();
-  await expect(page.getByRole("tab")).toHaveCount(3);
+  await expect(page.getByRole("list", { name: "On RWorld now" }).getByRole("listitem")).toHaveCount(4);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Games", exact: true }).click();
-  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(3);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(5);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Multiplayer" }).click();
   await expect(page).toHaveURL(/category=multiplayer/);
@@ -39,13 +39,17 @@ test("Rfun stays its own product: the portal sends people to Rfun's site", async
   await expect(page.getByRole("heading", { name: "Rfun stub" })).toBeVisible();
 });
 
-test("hero switches featured titles with the keyboard", async ({ page }) => {
+test("home sections each lead somewhere real", async ({ page }) => {
   await page.goto("/");
-  const tabs = page.getByRole("tab");
-  await tabs.first().focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("heading", { level: 2, name: "Prompt it. Refine it. Animate it." })).toBeVisible();
+  const shelf = page.getByRole("list", { name: "On RWorld now" });
+  await expect(shelf.getByRole("link")).toHaveCount(4);
+  await expect(page.getByTestId("quick-pizza-panic")).toBeVisible();
+  await expect(page.getByTestId("quick-dominobreak")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "New on RWorld" })).toBeVisible();
+  // Keyboard: the shelf's first title is reachable and opens its page.
+  await shelf.getByRole("link").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/games\/scrapline$/);
 });
 
 test("catalog search and empty state", async ({ page }) => {
@@ -135,4 +139,5 @@ test("pages carry a nonce CSP and no inline script without it", async ({ page })
   const csp = res!.headers()["content-security-policy"] ?? "";
   expect(csp).toContain("script-src 'self' 'nonce-");
   expect(csp).toContain("frame-ancestors 'self'");
+  expect(csp).toContain("frame-src 'self' http://localhost:3400");
 });

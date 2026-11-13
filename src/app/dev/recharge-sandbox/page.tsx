@@ -19,7 +19,7 @@ export default async function SandboxPay({ searchParams }: { searchParams: Promi
   return (
     <div className="page max-w-xl pt-16">
       <div className="rounded-[var(--radius-lg)] border-2 border-dashed border-warning/60 p-8">
-        <p className="font-display text-body-sm font-semibold text-warning">SANDBOX · NO MONEY MOVES</p>
+        <p className="text-body-sm font-semibold text-warning">SANDBOX · NO MONEY MOVES</p>
         <h1 className="mt-3 text-h2">Test recharge</h1>
         <p className="mt-3 text-ink-2">
           This page stands in for the external recharge service. Choosing an outcome sends a signed webhook to this app, exactly as the real service will.

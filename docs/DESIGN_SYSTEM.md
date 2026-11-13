@@ -1,77 +1,88 @@
-# Design system — "Daylight Editorial" (2026-11-13)
+# Design system — "Field Notes" (2026-11-13, second pass)
 
-Replaces "Night Orbit" (near-black stage, fluorescent volt accent, Unbounded + Hanken Grotesk).
-Tokens live in `src/app/globals.css` (`@theme`); there are no other colour or type definitions.
+Replaces "Daylight Editorial" (crimson accent, Archivo with an expanded width axis, dark media
+panels). Tokens live in `src/app/globals.css` (`@theme`); there are no other colour or type
+definitions. Homepage art direction (which picture and tint represents each title) lives in
+`src/content/showcase.ts`.
 
-## Why it changed (audit of Night Orbit)
+## What changed and why
 
-| Problem | Where | Fix |
-|---|---|---|
-| Wide display face (Unbounded) on every heading read as a gaming template | all pages | One family, Archivo; headings slightly expanded via its width axis |
-| Black + volt everywhere; no contrast budget left for media | globals, every component | Light surfaces; dark only for media windows and one spotlight band |
-| Full-viewport hero with heavy scrims | `FeaturedHero` | Split hero: platform statement left, contained media panel right (~600px tall) |
-| Same three products in four near-identical sections | home | "Choose how you want to play" by experience type, one spotlight, Rfun gateway, browse + release log |
-| Ad-hoc sizes (`text-[clamp(…)]`, `text-3xl`) | ~30 places | Named type scale |
-| Pill buttons and chips everywhere | buttons, filters | 10px-radius buttons, 8px segmented filters |
-| `/rfun` rebuilt Rfun's own marketing (four-step flow, eleven-image gallery) | `rfun/page.tsx` | Gateway: what it is, verified capabilities, six samples, "Open Rfun" |
+| Feedback / problem | Fix |
+|---|---|
+| Magenta-crimson accent felt loud and unrelated to the content | One accent, deep forest green `#285A4A`; no magenta anywhere in the portal UI (logo, favicon, focus, selection included) |
+| Hero was a text block next to a large dark "dashboard" screenshot | Statement row on top, then a shelf of four titles at a shared height, each as wide as its own artwork (landscape SCRAPLINE, phone-shaped Pizza Panic and DominoBreak, a portrait Rfun sample) |
+| Large dark containers around media | Media sits on the page with a soft shadow; titles get a light tint taken from their artwork (`ProductArt`). Dark is left for the game stage and the screenshot viewer |
+| Featured titles all looked alike | Each title has its own tint and art; portrait games stand up like a phone, landscape art sits inset |
+| Repeated sections | Home has five sections with one job each: everything at a glance, multiplayer, games that play right here (+ categories), creative tools, new on RWorld |
+| Width-axis headings (Archivo 108–115%) read as a template | Onest, normal width, weight and size carry the hierarchy |
 
 ## Colour
 
 | Token | Value | Use |
 |---|---|---|
-| `bg` / `surface` / `surface-2` | `#F7F8F6` / `#FFFFFF` / `#EFF1F3` | page, cards and bands, wells |
-| `line` / `line-strong` | `#E0E4E8` / `#CBD1D7` | dividers / control borders |
-| `ink` / `ink-2` | `#19212A` / `#5F6975` | text (15.3:1) / secondary text (5.2:1 on bg) |
-| `ink-3` | `#8A939D` | non-text only (inactive icons) |
-| `accent` / `accent-hover` | `#C8264F` / `#A81F42` | primary action, active nav, links, logo orbit (white on accent 5.5:1) |
-| `success` / `warning` / `danger` (+ `-soft`) | `#17805A` / `#9A5A00` / `#C22B2B` | status, notices, destructive actions |
-| `media` / `media-2` / `on-media` / `on-media-2` | `#171B23` / `#222834` / `#F2F3F5` / `#AEB6C1` | dark windows for gameplay, video, the arcade stage |
+| `bg` / `surface` / `surface-2` / `surface-3` | `#F7F6F2` / `#FFFFFF` / `#EFEFEA` / `#E6E7E1` | page, cards and bands, wells, image placeholders |
+| `line` / `line-strong` | `#DEE3DC` / `#C8CFC7` | dividers / emphasised dividers |
+| `field` | `#8D978F` | input and control boundaries (3:1 on white) |
+| `ink` | `#202824` | text, 14:1 on bg |
+| `ink-2` | `#616C66` | secondary text: 5.0:1 on bg, 4.7:1 on surface-2 (the brief's `#68736D` measured 4.27:1 on surface-2, so it was darkened one step) |
+| `ink-3` | `#7A847E` | large text, icons, decoration only |
+| `accent` / `accent-hover` / `accent-soft` | `#285A4A` / `#1F463A` / `#E7EEE8` | primary action, active nav and filters, links, logo ring; white on accent 7.9:1; accent on soft 6.7:1 |
+| `warm` / `warm-ink` / `warm-soft` | `#CDA77C` / `#8A6A44` / `#F3EBDF` | sparingly: the logo's dot, the "Latest" marker. `warm` is never text |
+| `success` / `warning` / `danger` (+ `-soft`) | `#1F7A50` / `#8A5300` / `#B3261E` | status, notices, destructive actions (all ≥ 5.3:1) |
+| `media` / `media-2` / `on-media` / `on-media-2` | `#191D1B` / `#232825` / `#F2F4F1` / `#B9C4BE` | arcade stage and screenshot viewer only |
 
-Crimson was chosen after rendering cobalt, jade, violet and coral side by side: it is the only one that is
-clearly distinct from Rfun (ultramarine `#2F3CFF`) and SCRAPLINE (orange `#FF7A2E`), so the umbrella
-never looks like one of its products. Status never uses the accent; it uses a dot plus a word.
+Title tints (homepage, catalog, product pages): SCRAPLINE `#E3E7E2`, Pizza Panic `#F4E4C9`,
+Rfun `#ECE5D8`, DominoBreak `#DDE7F5`, Ring Shift `#E5E3EE`; titles without one use `#EFEFEA`.
 
-## Type (Archivo variable, wght 100–900, wdth 62–125)
+## Type (Onest variable, OFL, wght 100–900)
 
-| Role | Class | Size | Notes |
+Chosen by rendering the same hero, nav, buttons and catalog card in Archivo, Geist, Inter Tight,
+Onest and Manrope on the new palette. Geist read as stock developer tooling; Inter Tight was
+cramped at display sizes and narrow in body copy; Manrope looked light at heading weights; Archivo
+needed its width axis to have a voice. Onest keeps a friendly, contemporary character at display
+sizes and stays plain and legible at 13–16px.
+
+| Role | Class | Size | Line height / tracking / weight |
 |---|---|---|---|
-| Display | `text-display font-display` | 40 → 62px | home hero only, wdth 112 |
-| H1 | `text-h1 font-display` | 34 → 52px | one per page |
-| H2 | `text-h2` | 26 → 34px | section titles |
-| H3 / H4 | `text-h3` / `text-h4` | 22 / 18px | card and sub-section titles |
-| Body L / Body / Body S | `text-body-lg` / `text-body` / `text-body-sm` | 18 / 16 / 14px | line-height 1.6 / 1.6 / 1.5 |
-| Label / Caption | `text-label` / `text-caption` | 13px | label 600, sentence case (no uppercase) |
+| Display | `text-display` | 33 → 72px | 1.0 / −3.8% / 650 (home only) |
+| H1 | `text-h1` | 36 → 54px | 1.04 / −3.3% / 650 |
+| H2 | `text-h2` | 27 → 38px | 1.1 / −2.8% / 640 |
+| H3 / H4 | `text-h3` / `text-h4` | 21 → 24 / 18px | 1.2 / 1.3, 620 / 600 |
+| Body L / Body / Body S | `text-body-lg` / `text-body` / `text-body-sm` | 17 → 19 / 16 / 14px | 1.6 / 1.6 / 1.5 |
+| Label / Caption | `text-label` / `text-caption` | 13px | label 600, sentence case |
 
-Headings get `font-stretch: 108%` globally; text measure is capped (`max-w-[68ch]` for long copy).
-Archivo was picked from six rendered candidates (Archivo, Onest, Inter Tight, Manrope, Schibsted
-Grotesk, Familjen Grotesk); Geist/Inter Tight read as stock SaaS, and Rfun already uses Bricolage +
-Instrument Sans.
+Nav links 16px / 500. Long copy is capped at `max-w-[68ch]`.
 
 ## Layout and spacing
 
-4px base. Page container `.page`: max 1280px content, gutters 20 / 32 / 48px. Section rhythm
-`--section-y` 56 → 104px. Header 64px, sticky, translucent. Radii 8 / 10 / 16 / 20px. Shadows:
-`--shadow-card`, `--shadow-lift` (hover), `--shadow-pop` (media panels, menus).
+4px base. `.page`: max 1280px content, gutters 20 / 32 / 48px; 12-column grids on large screens.
+Section rhythm `--section-y` 56 → 104px; bands alternate page and white surface. Header 68px,
+sticky, translucent. Radii 8 / 10 / 16 / 20px (12px for phone-shaped screens). Shadows:
+`--shadow-card`, `--shadow-lift` (hover), `--shadow-media` (artwork), `--shadow-pop` (menus).
 
 ## Components
 
-`.btn` + `btn-primary | btn-secondary | btn-text | btn-on-media | btn-danger` (44px; `btn-sm` 36px),
-`.filter`, `.card` + `.card-interactive`, `.media` + `.media-zoom` + `.media-tag`, `.field`,
-`.notice-*`, `.table-plain`, `.eyebrow`. React: `Logo`/`RingMark`, `SectionHeader`, `EmptyState`,
-`ProductCard` (regular and wide), `FeaturedPanel`, `PlayButton` (device-aware, marks external sites),
-`StatusBadge`, `DeviceList`.
+`.btn` + `btn-primary | btn-secondary | btn-soft | btn-text | btn-on-media | btn-danger`
+(44px; `btn-sm` 36px; `btn-lg` 52px for the main Play on title pages), `.filter` (active = accent),
+`.card` + `.card-interactive`, `.media` (+ `.media-dark`, `.media-zoom`, `.media-tag`), `.field`,
+`.notice-*`, `.table-plain`, `.eyebrow`, `.shelf`. React: `Logo`/`RingMark`, `SectionHeader`,
+`EmptyState`, `ProductArt` (art on its tint), `ProductCard` (`size="md" | "lg"`, with a direct
+Play/Open), `PlayButton` (device-aware, marks external sites), `StatusBadge`, `DeviceList`.
+
+Catalog: unfiltered, the first two titles (featured order) lead in a larger row and the rest follow
+in a three-column grid, so it reads as curated with five titles and still works with fifty.
 
 ## Logo
 
-Ring with an orbiting body cut out of it (the gap makes it read as motion). The ring takes the text
-colour; the orbit is the only accent. Wordmark: Archivo 760, wdth 115, tracking −3.5%.
-Files: `src/components/Logo.tsx` (`tone="ink" | "light"`), `public/brand/rworld-mark-{light,dark}.svg`,
-`src/app/icon.svg` (favicon on an ink tile). The wordmark is live text in Archivo; an outlined SVG
-wordmark is not produced yet.
+Ring with an orbiting body cut out of it. On light surfaces the ring is the forest-green accent and
+the dot the warm sand; on dark ones the ring turns white. Wordmark: Onest 700, tracking −4%.
+Files: `src/components/Logo.tsx`, `public/brand/rworld-mark-{light,dark}.svg`, `src/app/icon.svg`
+(white ring and sand dot on a green tile).
 
 ## Motion
 
-Durations 140 / 220 / 380ms, ease-out `cubic-bezier(.2,.8,.2,1)`, transform and opacity only:
-nav underline scales in, cards lift 2px, media zooms 3% on hover, hero content fades up on switch,
-mobile menu slides down, dialogs fade up. Everything collapses under `prefers-reduced-motion`; clips
-never autoplay then.
+Durations 140 / 220 / 380ms, ease-out `cubic-bezier(.2,.8,.2,1)`, transform and opacity only.
+Page openers fade up 8px, the shelf staggers by 70ms (`--d`), artwork rises 4–6px on hover or
+focus, cards lift 2px, media zooms 3%, nav underline scales in, the mobile menu slides down, dialogs
+fade up. Under `prefers-reduced-motion` every animation and transition collapses to 1ms and the
+hover transforms are removed; clips never autoplay then.
