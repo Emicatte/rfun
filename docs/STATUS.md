@@ -190,3 +190,9 @@ and again; pages are slow to open; no full screen.
   request went from 3.0 s to 1.1 s. Home and catalog also show a placeholder at once (not the pages
   that can answer 404: a loading state starts the response with 200). With a real
   Postgres (`DATABASE_URL`) the snapshot is skipped and cold starts only open a connection.
+
+Follow-up (2026-11-14): the iPhone still showed "A problem repeatedly occurred" on Pizza Panic. The
+real weight was the textures (387 MB uncompressed in Pizza Panic). Phones now get ASTC copies of
+both data files and Pizza Panic a 256 MB starting heap instead of 512 MB (games-host/README.md,
+"Phones"). Checked in Chrome with phone emulation: both games render correctly, heap 240 MB and
+115 MB after Start. Still NOT VERIFIED on a real iPhone.

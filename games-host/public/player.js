@@ -8,6 +8,9 @@ const GAMES = {
     dir: "/dominobreak/",
     loader: "Build/Dominos.loader.js",
     dataUrl: "Build/Dominos.data",
+    // Same data with the textures in ASTC (games-host/tools/phone-textures.py): its DXT textures
+    // would otherwise be expanded to full size on an iPhone.
+    phoneDataUrl: "Build/Dominos.phone.data",
     frameworkUrl: "Build/Dominos.framework.js",
     codeUrl: "Build/Dominos.wasm",
     streamingAssetsUrl: "StreamingAssets",
@@ -23,10 +26,12 @@ const GAMES = {
     dataUrl: "Build/PizzaPanicWebGL.data.br",
     frameworkUrl: "Build/PizzaPanicWebGL.framework.js.br",
     codeUrl: "Build/PizzaPanicWebGL.wasm.br",
-    // Same module with a 512 MB starting heap (games-host/tools/presize-heap.mjs): on phones the
-    // kitchen scene behind Start otherwise grows the heap to ~500 MB in steps, and iOS Safari
-    // reloads the page at one of them.
-    phoneCodeUrl: "Build/PizzaPanicWebGL.mobile.wasm.br",
+    // Same data with the textures in ASTC (games-host/tools/phone-textures.py): the build keeps
+    // 387 MB of them uncompressed, which alone is more than iOS Safari lets a page use.
+    phoneDataUrl: "Build/PizzaPanicWebGL.phone.data.br",
+    // ...and the module with a 256 MB starting heap (games-host/tools/presize-heap.mjs), what the
+    // game uses after Start with those textures, so the heap never grows in steps on a phone.
+    phoneCodeUrl: "Build/PizzaPanicWebGL.phone.wasm.br",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Pizza Panic",
@@ -70,8 +75,12 @@ let aspect = null;
 
 // Phones and tablets: less memory than a computer, and iOS Safari reloads a page that goes over
 // its limit without any error. iPadOS reports itself as a Mac, hence the pointer check.
-const phone = matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+// ?device=phone|computer overrides the guess (for testing a phone build on a computer).
 const params = new URLSearchParams(location.search);
+const phone =
+  params.get("device") === "phone" ||
+  (params.get("device") !== "computer" &&
+    (matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)));
 
 // Tell the page that shows us (the RWorld portal) our load state and aspect ratio, so it can
 // size the frame. Nothing else is shared; the payload is not sensitive, hence "*".
@@ -124,17 +133,18 @@ function start() {
   fit(game);
   window.addEventListener("resize", () => fit(game));
 
-  // On a phone: the presized module when the game has one (unless it already failed there), and
-  // at most 1.5 device pixels per CSS pixel. Unity otherwise renders at the full ratio (3 on an
-  // iPhone, nine times the pixels of 1), and every render target, post-processing ones included,
-  // grows with it. 1.5 still draws these games above their design resolution on a phone.
-  const presized = phone && game.phoneCodeUrl && params.get("heap") !== "standard";
+  // On a phone: the data file with ASTC textures when the game has one (Unity's own way to ship a
+  // mobile variant: same engine, other data), and at most 1.5 device pixels per CSS pixel. Unity
+  // otherwise renders at the full ratio (3 on an iPhone, nine times the pixels of 1), and every
+  // render target, post-processing ones included, grows with it. 1.5 still draws these games above
+  // their design resolution on a phone.
   root.dataset.profile = phone ? "phone" : "computer";
+  const dataUrl = game.dir + (phone && game.phoneDataUrl ? game.phoneDataUrl : game.dataUrl);
   const config = {
     arguments: [],
-    dataUrl: game.dir + game.dataUrl,
+    dataUrl,
     frameworkUrl: game.dir + game.frameworkUrl,
-    codeUrl: game.dir + (presized ? game.phoneCodeUrl : game.codeUrl),
+    codeUrl: game.dir + (phone && game.phoneCodeUrl ? game.phoneCodeUrl : game.codeUrl),
     ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) } : {}),
     streamingAssetsUrl: game.dir + game.streamingAssetsUrl,
     companyName: game.companyName,
@@ -157,22 +167,37 @@ function start() {
         fill.style.width = pct + "%";
         text.textContent = pct < 100 ? `Loading… ${pct}%` : "Starting…";
       })
-      .then(() => {
+      .then((instance) => {
         setState("ready");
         canvas.focus();
+        watchHeap(instance, dataUrl);
       })
-      .catch((message) => {
-        // A phone that cannot reserve the bigger heap at once gets the standard module (once).
-        if (presized) {
-          const retry = new URL(location.href);
-          retry.searchParams.set("heap", "standard");
-          location.replace(retry.href);
-          return;
-        }
-        fail(message);
-      });
+      .catch((message) => fail(message));
   };
   document.body.appendChild(script);
+}
+
+// The game's memory (the WebAssembly heap) in MB, on the page for tests; with ?debug=1 also on
+// screen, with what the device supports, to diagnose a phone that still runs out of memory.
+function watchHeap(instance, dataUrl) {
+  let note = null;
+  if (params.get("debug") === "1") {
+    note = document.createElement("div");
+    note.className = "debug";
+    document.body.appendChild(note);
+  }
+  const gl = note ? document.createElement("canvas").getContext("webgl2") : null;
+  const astc = gl ? Boolean(gl.getExtension("WEBGL_compressed_texture_astc")) : null;
+  const update = () => {
+    const heap = instance.Module && instance.Module.HEAPU8;
+    if (!heap) return;
+    root.dataset.heap = String(Math.round(heap.buffer.byteLength / 1048576));
+    if (note) {
+      note.textContent = `${root.dataset.profile} · heap ${root.dataset.heap} MB · ratio ${(canvas.width / canvas.clientWidth).toFixed(2)} · ASTC ${astc} · ${dataUrl.split("/").pop()}`;
+    }
+  };
+  update();
+  setInterval(update, 2000);
 }
 
 start();

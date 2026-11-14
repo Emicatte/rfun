@@ -25,24 +25,22 @@ keeps the game's aspect ratio (Unity's template fixes it at 450x800 px and adds 
 
 ## Phones
 
-iOS Safari reloads a page that goes over its memory limit, with no error (on screen: the game
-loads, Start is tapped, the page reloads, and again). Measured in Chrome with an iPhone profile:
-Pizza Panic's heap grows from 32 MB to about 500 MB when Start loads its kitchen scene, in steps,
-and each step briefly needs the old and the new block together; DominoBreak's grows to about
-140 MB. Both builds also use desktop texture compression (DXT), which iPhones decode to
-uncompressed textures. On a phone (coarse pointer, or an iPhone/iPad/Android user agent) the player:
+iOS Safari reloads a page that goes over its memory limit, with no error ("A problem repeatedly
+occurred"). The cause is in the builds: Pizza Panic keeps 387 MB of textures uncompressed (RGBA32,
+mostly customer animation frames) and its heap reaches ~500 MB after Start; DominoBreak uses DXT,
+which phones expand to full size. On a phone (coarse pointer, or an iPhone/iPad/Android user agent;
+`?device=phone|computer` overrides) the player loads:
 
-- renders at most 1.5 device pixels per CSS pixel (`devicePixelRatio`; Unity otherwise uses the
-  phone's 3, nine times the pixels, and every render target grows with it);
-- loads Pizza Panic's `PizzaPanicWebGL.mobile.wasm.br`: the same module with the heap starting at
-  512 MB, so Start does not grow it (Unity's own advice for mobile browsers is an initial heap
-  equal to the game's typical use). Made with
-  `node games-host/tools/presize-heap.mjs Build/PizzaPanicWebGL.wasm.br Build/PizzaPanicWebGL.mobile.wasm.br 512`;
-  a unit test checks that every other section of the module is byte-identical. If a phone cannot
-  reserve 512 MB at once, the player reloads itself once with the standard module (`?heap=standard`).
+- `*.phone.data[.br]`: the same data file with those textures re-encoded as ASTC 4x4, the format
+  phones decode in hardware (Unity's own way to ship mobile textures: same engine, other data file).
+  Made with `python games-host/tools/phone-textures.py <in.data[.br]> <out.data[.br]>` (needs
+  UnityPy and brotli). Pizza Panic: textures 387 -> 105 MB, heap after Start 504 -> 240 MB;
+  DominoBreak: 70 -> 30 MB, heap 138 -> 115 MB. Texture quality ~45-60 dB PSNR.
+- Pizza Panic's `PizzaPanicWebGL.phone.wasm.br`: the same module with the heap starting at 256 MB
+  (`node games-host/tools/presize-heap.mjs <in> <out> 256`), so it never grows in steps.
+- at most 1.5 device pixels per CSS pixel (Unity would use 3 on an iPhone).
 
-What only the Unity projects can fix: texture compression for phones (ASTC, Player Settings > Web),
-Initial Memory Size and a smaller heap. Until then older iPhones may still run out of memory.
+`?debug=1` shows profile, heap, pixel ratio, ASTC support and the data file in a corner.
 
 ## Local
 

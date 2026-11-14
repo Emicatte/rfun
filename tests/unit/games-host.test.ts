@@ -37,8 +37,10 @@ describe("player config", () => {
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
     const end = block.indexOf("},");
-    const phone = /phoneCodeUrl: "([^"]+)"/.exec(block.slice(0, end));
-    if (phone) files.push(phone[1]!);
+    for (const key of ["phoneCodeUrl", "phoneDataUrl"]) {
+      const phone = new RegExp(`${key}: "([^"]+)"`).exec(block.slice(0, end));
+      if (phone) files.push(phone[1]!);
+    }
     for (const f of files) expect(existsSync(join(root, dir, f)), `${dir}/${f}`).toBe(true);
   });
 });
@@ -65,10 +67,10 @@ function sections(wasm: Buffer) {
 }
 
 describe("Pizza Panic's phone module", () => {
-  it("is the same code with a 512 MB starting heap", () => {
+  it("is the same code with a 256 MB starting heap", () => {
     const dir = join(root, "pizza-panic", "Build");
     const original = sections(brotliDecompressSync(readFileSync(join(dir, "PizzaPanicWebGL.wasm.br"))));
-    const phone = sections(brotliDecompressSync(readFileSync(join(dir, "PizzaPanicWebGL.mobile.wasm.br"))));
+    const phone = sections(brotliDecompressSync(readFileSync(join(dir, "PizzaPanicWebGL.phone.wasm.br"))));
     expect(phone.map(([id]) => id)).toEqual(original.map(([id]) => id));
     for (let i = 0; i < original.length; i++) {
       const [id, body] = original[i]!;
@@ -76,9 +78,9 @@ describe("Pizza Panic's phone module", () => {
       expect(Buffer.compare(phone[i]![1], body), `section ${i} (id ${id})`).toBe(0);
     }
     // count 1, flags 1 (has a maximum), initial pages, maximum pages, in LEB128: 512 pages (32 MB)
-    // become 8192 pages (512 MB); the 2 GB maximum stays.
+    // become 4096 pages (256 MB); the 2 GB maximum stays.
     const max = [0xff, 0xff, 0x01]; // 32767 pages
     expect([...original.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x04, ...max]);
-    expect([...phone.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x40, ...max]);
+    expect([...phone.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x20, ...max]);
   });
 });

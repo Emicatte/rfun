@@ -32,10 +32,11 @@ test("a game that supports phones can be played from a phone", async ({ page }) 
 
 test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
   test.setTimeout(240_000);
-  // Phones get the module whose heap starts at its full size (no growth steps on Start).
+  // Phones get the ASTC data file and the module whose heap starts at its full size.
+  const player = page.frameLocator('[data-testid="arcade-frame"]');
   const modules: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes(".wasm")) modules.push(new URL(r.url()).pathname);
+    if (/\.(wasm|data)/.test(r.url())) modules.push(new URL(r.url()).pathname);
   });
   await page.goto("/games/pizza-panic");
   await page.getByTestId("play-pizza-panic").first().click();
@@ -54,8 +55,9 @@ test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
   await page.waitForTimeout(4000);
   expect(Buffer.compare(before, await frame.screenshot())).not.toBe(0);
 
-  expect(modules).toEqual(["/pizza-panic/Build/PizzaPanicWebGL.mobile.wasm.br"]);
-  const player = page.frameLocator('[data-testid="arcade-frame"]');
+  expect(modules.sort()).toEqual(["/pizza-panic/Build/PizzaPanicWebGL.phone.data.br", "/pizza-panic/Build/PizzaPanicWebGL.phone.wasm.br"]);
+  // ASTC textures: the heap stays within the 256 MB it starts with.
+  expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
   await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
   // Rendered at 1.5 device pixels per CSS pixel at most, not the phone's full ratio.
   const ratio = await player.locator("#unity-canvas").evaluate((el: HTMLCanvasElement) => el.width / el.getBoundingClientRect().width);

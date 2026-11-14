@@ -96,7 +96,7 @@ test.describe("Unity games", () => {
     expect(csp).toContain("connect-src 'self' data: blob:");
     expect(csp).toContain("frame-ancestors 'self' http://localhost:3100");
     expect((await request.get(`${GAMES}/..%2f..%2fpackage.json`)).status()).toBeGreaterThanOrEqual(400);
-    const phone = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.mobile.wasm.br`);
+    const phone = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.phone.wasm.br`);
     expect(phone.headers()["content-encoding"]).toBe("br");
     expect(phone.headers()["content-type"]).toBe("application/wasm");
   });
