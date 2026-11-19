@@ -14,6 +14,8 @@ describe("games host headers", () => {
     ["Build/x.data.br", "application/octet-stream", "br"],
     ["Build/x.wasm", "application/wasm", undefined],
     ["Build/x.data", "application/octet-stream", undefined],
+    ["Build/GSS-0001 JellyMerge.wasm.gz", "application/wasm", "gzip"],
+    ["Build/x.framework.js.gz", "text/javascript; charset=utf-8", "gzip"],
     ["player.html", "text/html; charset=utf-8", undefined],
   ])("%s", (path, type, encoding) => {
     expect(typeFor(path)).toEqual({ type, encoding });
@@ -32,7 +34,7 @@ describe("games host headers", () => {
 
 describe("player config", () => {
   const player = readFileSync(join(root, "player.js"), "utf8");
-  it.each(["dominobreak", "pizza-panic"])("every build file %s needs is present", (id) => {
+  it.each(["dominobreak", "pizza-panic", "jellymerge"])("every build file %s needs is present", (id) => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);

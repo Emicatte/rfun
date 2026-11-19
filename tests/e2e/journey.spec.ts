@@ -10,7 +10,7 @@ test("home → games → multiplayer → detail → launch SCRAPLINE → back", 
   await expect(page.getByRole("list", { name: "On RWorld now" }).getByRole("listitem")).toHaveCount(4);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Games", exact: true }).click();
-  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(5);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(6);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Multiplayer" }).click();
   await expect(page).toHaveURL(/category=multiplayer/);

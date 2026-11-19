@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic) from **their own origin**. The portal
+Serves the Unity WebGL games (DominoBreak, Pizza Panic, JellyMerge) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -14,6 +14,8 @@ public/
   dominobreak/                         Dominos.zip, unchanged (Unity 6000.0.59f2, uncompressed build)
   pizza-panic/                         PizzaPanicWebGL.zip, unchanged (Brotli build), plus
                                        Build/PizzaPanicWebGL.mobile.wasm.br for phones (below)
+  jellymerge/                          GSS-0001_JellyMerge.zip, unchanged (Unity, gzip build; file
+                                       names keep Unity's space, requested as %20)
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -64,6 +66,16 @@ The portal finds it through `GAMES_HOST_URL` (default `http://localhost:3400`).
 `connect-src 'self'` blocks Pizza Panic's built-in Unity Analytics calls
 (`config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`). The game works without them. Allowing them
 is a decision for the game's owner and needs a privacy notice and consent first.
+
+JellyMerge polls its developer's Firebase Realtime Database every second or two
+(`panelstatus-default-rtdb.firebaseio.com/Games/JellyMerge/ServiceStatus.json` and
+`.../Players/<device id>/GameplayTime.json`, a device id the build generates). `player.js` fails
+those requests as a network error, exactly what the CSP would do, so nothing leaves the browser and
+the console only shows the game's own "Firebase ... Error" lines. The game plays on regardless
+(checked to Level 3). Same rule as above: allowing them needs the owner's decision and a notice.
+
+JellyMerge does not keep its level across a reload, with Unity's own `index.html` too: that is the
+build's behaviour, not the player's.
 
 ## Production
 

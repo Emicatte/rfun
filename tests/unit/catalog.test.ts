@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 describe("catalog", () => {
   it("seeds only real products, all launchable under the launch policy", () => {
-    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "pizza-panic", "dominobreak"]);
+    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "pizza-panic", "dominobreak", "jellymerge"]);
     // Framed games point at GAMES_HOST_URL (localhost here); in production that is an https games host.
     const games = "https://games.example";
     const production = { production: true, frameOrigins: new Set([games]), appOrigin: "https://portal.example" };
@@ -24,13 +24,15 @@ describe("catalog", () => {
     expect(SEED_PRODUCTS.filter((p) => p.launchMode === "frame").map((p) => p.launchUrl)).toEqual([
       "http://localhost:3400/player.html?game=pizza-panic",
       "http://localhost:3400/player.html?game=dominobreak",
+      "http://localhost:3400/player.html?game=jellymerge",
     ]);
   });
   it("filters by category, type, device and search", async () => {
     expect((await listProducts(db, { category: "multiplayer" })).map((p) => p.slug)).toEqual(["scrapline"]);
     expect((await listProducts(db, { type: "ai-tool" })).map((p) => p.slug)).toEqual(["rfun"]);
-    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["dominobreak", "pizza-panic", "rfun", "ring-shift"]);
+    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["dominobreak", "jellymerge", "pizza-panic", "rfun", "ring-shift"]);
     expect((await listProducts(db, { q: "pizza" })).map((p) => p.slug)).toEqual(["pizza-panic"]);
+    expect((await listProducts(db, { q: "jelly" })).map((p) => p.slug)).toEqual(["jellymerge"]);
     expect((await listProducts(db, { q: "orbit" })).map((p) => p.slug)).toEqual(["ring-shift"]);
     expect(await listProducts(db, { q: "%" })).toHaveLength(0);
   });
@@ -45,10 +47,10 @@ describe("catalog", () => {
   });
   it("shows only categories that have products", async () => {
     const cats = await listCategoriesWithCounts(db);
-    expect(cats.map((c) => c.slug)).toEqual(["multiplayer", "action", "arcade", "casual", "ai-creativity"]);
+    expect(cats.map((c) => c.slug)).toEqual(["multiplayer", "action", "arcade", "casual", "puzzle", "ai-creativity"]);
   });
   it("orders recently added by when titles joined the catalog", async () => {
-    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["dominobreak", "pizza-panic", "ring-shift", "rfun", "scrapline"]);
+    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["jellymerge", "dominobreak", "pizza-panic", "ring-shift", "rfun", "scrapline"]);
   });
   it("public JSON launches through the portal, never exposes internal URLs", async () => {
     const p = toPublic((await getProduct(db, "scrapline"))!);

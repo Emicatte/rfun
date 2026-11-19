@@ -39,6 +39,20 @@ const GAMES = {
     width: 480,
     height: 848,
   },
+  jellymerge: {
+    dir: "/jellymerge/",
+    // File names as Unity exported them (with a space); the browser encodes it as %20.
+    loader: "Build/GSS-0001 JellyMerge.loader.js",
+    dataUrl: "Build/GSS-0001 JellyMerge.data.gz",
+    frameworkUrl: "Build/GSS-0001 JellyMerge.framework.js.gz",
+    codeUrl: "Build/GSS-0001 JellyMerge.wasm.gz",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "gamesurgestudio",
+    productName: "JellyMerge",
+    productVersion: "1.0.0",
+    width: 480,
+    height: 848,
+  },
 };
 
 // Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)
@@ -53,6 +67,13 @@ window.fetch = function (input, init) {
     url = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
   } catch {
     return realFetch(input, init);
+  }
+  // JellyMerge polls its developer's Firebase database every few seconds (a "ServiceStatus" and
+  // the play time of each device). Not covered by any notice either: it fails the way the CSP
+  // would make it fail, as a network error, which the game already handles (it keeps playing),
+  // but without the two CSP console errors per attempt.
+  if (url.origin !== location.origin && /(^|\.)firebaseio\.com$/.test(url.hostname)) {
+    return Promise.reject(new TypeError("Failed to fetch"));
   }
   if (url.origin !== location.origin && /(^|\.)unity3d\.com$/.test(url.hostname)) {
     const isConfig = url.hostname.startsWith("config.");

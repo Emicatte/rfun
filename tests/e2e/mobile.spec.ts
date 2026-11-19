@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -62,6 +62,38 @@ test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
   // Rendered at 1.5 device pixels per CSS pixel at most, not the phone's full ratio.
   const ratio = await player.locator("#unity-canvas").evaluate((el: HTMLCanvasElement) => el.width / el.getBoundingClientRect().width);
   expect(ratio).toBeLessThanOrEqual(1.51);
+});
+
+test("JellyMerge plays by touch on a phone, inside the portal", async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto("/games/jellymerge");
+  await page.getByTestId("play-jellymerge").first().click();
+  await expect(page).toHaveURL(/\/arcade\/jellymerge$/);
+  await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });
+  const player = page.frameLocator('[data-testid="arcade-frame"]');
+  const frame = page.getByTestId("arcade-frame");
+  await page.waitForTimeout(3000);
+  const before = await frame.screenshot();
+  const c = (await player.locator("#unity-canvas").boundingBox())!;
+  // Playwright's touchscreen only taps; a swipe is a touch moved through the browser protocol.
+  const cdp = await page.context().newCDPSession(page);
+  const swipe = async (dx: number, dy: number) => {
+    const x = c.x + c.width * 0.5;
+    const y = c.y + c.height * 0.7;
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+    for (let i = 1; i <= 8; i++) {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + c.width * dx * (i / 8), y: y + c.height * dy * (i / 8) }] });
+      await page.waitForTimeout(25);
+    }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(2500);
+  };
+  await swipe(0.25, 0);
+  await swipe(0, 0.2);
+  expect(Buffer.compare(before, await frame.screenshot())).not.toBe(0);
+  await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
+  // A small build: well within what a phone allows, without a phone variant.
+  expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
 });
 
 test("a game goes full screen on a phone and comes back", async ({ page }) => {

@@ -37,6 +37,10 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#dde7f5",
     art: { src: "/media/dominobreak/domino-field.webp", alt: "DominoBreak: a field of yellow dominoes, a few red and blue, the ball rolling between them.", width: 450, height: 800 },
   },
+  jellymerge: {
+    tint: "#e7e0f6",
+    art: { src: "/media/jellymerge/title-screen.webp", alt: "JellyMerge: two cyan jellies on a C-shaped track, Swipe to start.", width: 480, height: 848 },
+  },
   "ring-shift": {
     tint: "#e5e3ee",
     art: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },

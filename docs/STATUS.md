@@ -196,3 +196,18 @@ real weight was the textures (387 MB uncompressed in Pizza Panic). Phones now ge
 both data files and Pizza Panic a 256 MB starting heap instead of 512 MB (games-host/README.md,
 "Phones"). Checked in Chrome with phone emulation: both games render correctly, heap 240 MB and
 115 MB after Start. Still NOT VERIFIED on a real iPhone.
+
+## JellyMerge (2026-11-19)
+
+Third Unity game, from GSS-0001_JellyMerge.zip (Unity 6, gzip build, company "gamesurgestudio",
+v1.0.0), added the same way as the other two: build unchanged in `games-host/public/jellymerge/`,
+an entry in `player.js`, a catalog entry (`puzzle`, `casual`; desktop, tablet, phone; featured
+rank 35). No change to the portal's logic or architecture, and none to the game.
+
+- Plays: swipe to start, swipe to slide both jellies; levels 1 and 2 completed in tests, level 3
+  reached. Heap about 96 MB, so no phone variant is needed (texture formats not changed).
+- The build polls its developer's Firebase (service status and play time per device): failed in
+  the player as a network error, never sent (games-host/README.md).
+- Progress is not kept across a reload, also with Unity's own page; the catalog says so.
+- Media: five screenshots and a cover captured from the build in headless Chrome.
+- Open: distribution rights for JellyMerge (gamesurgestudio), as for the other two Unity games.
