@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { stubExternalProducts } from "./helpers";
+import { STUDIO_PANEL, stubExternalProducts } from "./helpers";
 
 /**
  * The two Unity WebGL games run from the separate games host (games-host/serve.mjs on :3400),
@@ -47,11 +47,15 @@ test.describe("Unity games", () => {
   test.setTimeout(240_000);
 
   for (const g of [
-    { slug: "pizza-panic", name: "Pizza Panic", steps: [[0.5, 0.6]], swipes: [] },
+    { slug: "pizza-panic", name: "Pizza Panic", steps: [[0.5, 0.6]], swipes: [], panel: false },
     // Play on the menu, then a tap on the track starts the ball.
-    { slug: "dominobreak", name: "DominoBreak", steps: [[0.5, 0.6], [0.5, 0.6]], swipes: [] },
+    { slug: "dominobreak", name: "DominoBreak", steps: [[0.5, 0.6], [0.5, 0.6]], swipes: [], panel: false },
     // "Swipe to start", then a swipe down slides the top jelly onto the bottom one: Level 1 complete.
-    { slug: "jellymerge", name: "JellyMerge", steps: [], swipes: [[0.25, 0], [0, 0.2]] },
+    { slug: "jellymerge", name: "JellyMerge", steps: [], swipes: [[0.25, 0], [0, 0.2]], panel: true },
+    // "Tap to start", then a hop down to the left and one to the right.
+    { slug: "emoji-down-the-hill", name: "Emoji Down The Hill", steps: [[0.5, 0.5], [0.25, 0.7], [0.75, 0.7]], swipes: [], panel: true },
+    // Endless, then Shoot.
+    { slug: "shootyclocks", name: "ShootyClocks", steps: [[0.5, 0.59], [0.5, 0.95]], swipes: [], panel: true },
   ] as const) {
     test(`${g.name} loads from the games host, starts from its menu and comes back`, async ({ page }) => {
       const errors: string[] = [];
@@ -61,6 +65,11 @@ test.describe("Unity games", () => {
       const blocked: string[] = [];
       page.on("console", (m) => {
         if (m.text().includes("Content Security Policy")) blocked.push(m.text());
+      });
+      // Game Surge Studios' games read their studio's panel (stand-in in helpers.ts); no other game does.
+      const panel: string[] = [];
+      page.on("request", (r) => {
+        if (r.url().startsWith(STUDIO_PANEL)) panel.push(new URL(r.url()).pathname);
       });
       const { frame, canvas } = await launch(page, g.slug);
       const outer = page.frameLocator('[data-testid="arcade-frame"]').locator("html");
@@ -79,6 +88,8 @@ test.describe("Unity games", () => {
       expect(Buffer.compare(menu, after), "the screen changed after input").not.toBe(0);
       expect(errors).toEqual([]);
       expect(blocked).toEqual([]);
+      if (g.panel) expect(panel.some((p) => p.endsWith("/ServiceStatus.json"))).toBe(true);
+      else expect(panel).toEqual([]);
 
       await page.getByRole("link", { name: new RegExp(`Back to\\s+${g.name}`) }).click();
       await expect(page).toHaveURL(new RegExp(`/games/${g.slug}$`));
@@ -120,13 +131,18 @@ test.describe("Unity games", () => {
     const player = await request.get(`${GAMES}/player.html?game=dominobreak`);
     const csp = player.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
-    expect(csp).toContain("connect-src 'self' data: blob:");
+    expect(csp).toContain(`connect-src 'self' data: blob: ${STUDIO_PANEL};`);
     expect(csp).toContain("frame-ancestors 'self' http://localhost:3100");
     expect((await request.get(`${GAMES}/..%2f..%2fpackage.json`)).status()).toBeGreaterThanOrEqual(400);
     const gz = await request.head(`${GAMES}/jellymerge/Build/GSS-0001%20JellyMerge.wasm.gz`);
     expect(gz.status()).toBe(200);
     expect(gz.headers()["content-encoding"]).toBe("gzip");
     expect(gz.headers()["content-type"]).toBe("application/wasm");
+    for (const path of ["emoji-down-the-hill/Build/EmojiDownToHill_Webgl.wasm.gz", "shootyclocks/Build/ShootyClocks_Webgl.wasm.gz"]) {
+      const res = await request.head(`${GAMES}/${path}`);
+      expect(res.status(), path).toBe(200);
+      expect(res.headers()["content-encoding"], path).toBe("gzip");
+    }
     const phone = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.phone.wasm.br`);
     expect(phone.headers()["content-encoding"]).toBe("br");
     expect(phone.headers()["content-type"]).toBe("application/wasm");

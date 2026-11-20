@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Unity Web Player | ShootyClocks</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css?v=blackbg">
+  </head>
+  <body>
+    <div id="unity-page">
+      <div id="unity-container" class="unity-desktop">
+        <canvas id="unity-canvas" width=448 height=848 tabindex="-1"></canvas>
+        <div id="unity-loading-bar">
+          <div id="unity-logo"></div>
+          <div id="unity-progress-bar-empty">
+            <div id="unity-progress-bar-full"></div>
+          </div>
+        </div>
+        <div id="unity-warning"> </div>
+        <div id="unity-footer">
+          <div id="unity-logo-title-footer"></div>
+          <div id="unity-build-title">ShootyClocks</div>
+          <div id="unity-fullscreen-button" title="Wide screen"></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      var page = document.querySelector("#unity-page");
+      var canvas = document.querySelector("#unity-canvas");
+      var container = document.querySelector("#unity-container");
+      var footer = document.querySelector("#unity-footer");
+      var wideButton = document.querySelector("#unity-fullscreen-button");
+      var gameAspect = 448 / 848;
+      var baseWidth = 448;
+      var baseHeight = 848;
+      var footerSize = 38;
+      var isWide = false;
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      function getFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement;
+      }
+
+      function requestWideFullscreen() {
+        var target = page;
+        if (target.requestFullscreen) return target.requestFullscreen();
+        if (target.webkitRequestFullscreen) return target.webkitRequestFullscreen();
+        if (target.mozRequestFullScreen) return target.mozRequestFullScreen();
+        if (target.msRequestFullscreen) return target.msRequestFullscreen();
+        return Promise.resolve();
+      }
+
+      function exitWideFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.mozCancelFullScreen) return document.mozCancelFullScreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+        return Promise.resolve();
+      }
+
+      function getViewSize() {
+        var vv = window.visualViewport;
+        return {
+          width: Math.floor((vv && vv.width) || page.clientWidth || window.innerWidth || baseWidth),
+          height: Math.floor((vv && vv.height) || page.clientHeight || window.innerHeight || baseHeight)
+        };
+      }
+
+      function snapSize(value) {
+        var dpr = window.devicePixelRatio || 1;
+        return Math.max(1, Math.floor(value * dpr) / dpr);
+      }
+
+      function fitPortraitCanvas() {
+        var view = getViewSize();
+        var reservedFooter = 0;
+
+        if (isMobile) {
+          // Keep designed portrait aspect on mobile so clocks/UI match editor.
+          footer.style.display = "none";
+          container.className = "unity-mobile";
+          reservedFooter = 0;
+        } else {
+          footer.style.display = "block";
+          reservedFooter = Math.max(footerSize, footer.offsetHeight || footerSize);
+        }
+
+        var availableWidth = view.width;
+        var availableHeight = Math.max(120, view.height - reservedFooter);
+
+        // Desktop normal = designed size. Mobile + wide = fill screen but keep aspect.
+        if (!isMobile && !isWide) {
+          availableWidth = Math.min(baseWidth, view.width);
+          availableHeight = Math.min(baseHeight, availableHeight);
+        }
+
+        var width = availableWidth;
+        var height = width / gameAspect;
+
+        if (height > availableHeight) {
+          height = availableHeight;
+          width = height * gameAspect;
+        }
+
+        width = snapSize(width);
+        height = snapSize(height);
+
+        // Clip 1px WebGL/DPR edge gaps that show as black side lines.
+        container.style.overflow = "hidden";
+        container.style.width = width + "px";
+        container.style.height = "auto";
+        canvas.style.width = (width + 2) + "px";
+        canvas.style.height = (height + 2) + "px";
+        canvas.style.margin = "-1px";
+      }
+
+      function setWideMode(enabled) {
+        if (isMobile) return;
+        isWide = !!enabled;
+        container.className = isWide ? "unity-wide" : "unity-desktop";
+        fitPortraitCanvas();
+      }
+
+      function toggleWideMode() {
+        if (isMobile) return;
+
+        if (isWide || getFullscreenElement()) {
+          var exitResult = exitWideFullscreen();
+          if (exitResult && typeof exitResult.then === "function") {
+            exitResult.catch(function () {});
+          }
+          setWideMode(false);
+          return;
+        }
+
+        setWideMode(true);
+        var enterResult = requestWideFullscreen();
+        if (enterResult && typeof enterResult.then === "function") {
+          enterResult.catch(function () {
+            setWideMode(true);
+          });
+        }
+      }
+
+      function onFullscreenChanged() {
+        if (isMobile) return;
+        setWideMode(!!getFullscreenElement());
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/ShootyClocks_Webgl.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/ShootyClocks_Webgl.data.gz",
+        frameworkUrl: buildUrl + "/ShootyClocks_Webgl.framework.js.gz",
+        codeUrl: buildUrl + "/ShootyClocks_Webgl.wasm.gz",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "ShootyClocks",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      container.className = isMobile ? "unity-mobile" : "unity-desktop";
+      page.style.background = "#000000";
+      container.style.background = "#000000";
+      canvas.style.background = "#000000";
+      document.body.style.background = "#000000";
+      document.querySelector("#unity-loading-bar").style.display = "block";
+      fitPortraitCanvas();
+
+      wideButton.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleWideMode();
+      });
+
+      window.addEventListener("resize", fitPortraitCanvas);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(fitPortraitCanvas, 100);
+      });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", fitPortraitCanvas);
+      }
+
+      document.addEventListener("fullscreenchange", onFullscreenChanged);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChanged);
+      document.addEventListener("mozfullscreenchange", onFullscreenChanged);
+      document.addEventListener("MSFullscreenChange", onFullscreenChanged);
+
+      window.addEventListener("keydown", function (event) {
+        if (isMobile) return;
+        if (event.key === "Escape" || event.keyCode === 27) {
+          if (isWide || getFullscreenElement()) {
+            var exitResult = exitWideFullscreen();
+            if (exitResult && typeof exitResult.then === "function") {
+              exitResult.catch(function () {});
+            }
+            setWideMode(false);
+          }
+        }
+      }, true);
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then(function (unityInstance) {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          fitPortraitCanvas();
+          setTimeout(fitPortraitCanvas, 50);
+          setTimeout(fitPortraitCanvas, 300);
+        }).catch(function (message) {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

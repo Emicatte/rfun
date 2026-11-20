@@ -26,7 +26,9 @@ describe("games host headers", () => {
     expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
     expect(csp).not.toContain("'unsafe-eval'");
     expect(csp).not.toContain("'unsafe-inline'");
-    expect(csp).toContain("connect-src 'self' data: blob:");
+    // One outside address only: Game Surge Studios' control panel, exactly that host.
+    expect(csp).toContain("connect-src 'self' data: blob: https://panelstatus-default-rtdb.firebaseio.com;");
+    expect(csp).not.toMatch(/\*\.firebaseio|https:\s|https:;/);
     expect(csp).toContain("frame-ancestors 'self' https://portal.example");
     expect(commonHeaders(["https://portal.example"])["Permissions-Policy"]).toContain("payment=()");
   });
@@ -34,7 +36,7 @@ describe("games host headers", () => {
 
 describe("player config", () => {
   const player = readFileSync(join(root, "player.js"), "utf8");
-  it.each(["dominobreak", "pizza-panic", "jellymerge"])("every build file %s needs is present", (id) => {
+  it.each(["dominobreak", "pizza-panic", "jellymerge", "emoji-down-the-hill", "shootyclocks"])("every build file %s needs is present", (id) => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
@@ -44,6 +46,13 @@ describe("player config", () => {
       if (phone) files.push(phone[1]!);
     }
     for (const f of files) expect(existsSync(join(root, dir, f)), `${dir}/${f}`).toBe(true);
+  });
+  it("lets only Game Surge Studios' games reach their studio panel", () => {
+    const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
+    const withPanel = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
+    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks"]);
+    // The exact origin, checked as an origin (not a suffix), and only for a game that has the flag.
+    expect(player).toContain('currentGame?.studioPanel && url.origin === "https://panelstatus-default-rtdb.firebaseio.com"');
   });
 });
 

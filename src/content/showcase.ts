@@ -41,6 +41,14 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#e7e0f6",
     art: { src: "/media/jellymerge/title-screen.webp", alt: "JellyMerge: two cyan jellies on a C-shaped track, Swipe to start.", width: 480, height: 848 },
   },
+  "emoji-down-the-hill": {
+    tint: "#dff0fb",
+    art: { src: "/media/emoji-down-the-hill/title-screen.webp", alt: "Emoji Down The Hill: an emoji on top of a hill of green blocks.", width: 480, height: 848 },
+  },
+  shootyclocks: {
+    tint: "#fff1d6",
+    art: { src: "/media/shootyclocks/title-screen.webp", alt: "ShootyClocks title screen.", width: 448, height: 848 },
+  },
   "ring-shift": {
     tint: "#e5e3ee",
     art: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },

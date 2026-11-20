@@ -40,6 +40,8 @@ const GAMES = {
     height: 848,
   },
   jellymerge: {
+    // Game Surge Studios: reads its control panel (STUDIO_PANEL in headers.mjs).
+    studioPanel: true,
     dir: "/jellymerge/",
     // File names as Unity exported them (with a space); the browser encodes it as %20.
     loader: "Build/GSS-0001 JellyMerge.loader.js",
@@ -53,6 +55,36 @@ const GAMES = {
     width: 480,
     height: 848,
   },
+  "emoji-down-the-hill": {
+    // Game Surge Studios: reads its control panel (STUDIO_PANEL in headers.mjs).
+    studioPanel: true,
+    dir: "/emoji-down-the-hill/",
+    loader: "Build/EmojiDownToHill_Webgl.loader.js",
+    dataUrl: "Build/EmojiDownToHill_Webgl.data.gz",
+    frameworkUrl: "Build/EmojiDownToHill_Webgl.framework.js.gz",
+    codeUrl: "Build/EmojiDownToHill_Webgl.wasm.gz",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "gamesurgestudio",
+    productName: "EmojiDownTheHill",
+    productVersion: "1.0",
+    width: 440,
+    height: 777,
+  },
+  shootyclocks: {
+    // Game Surge Studios: reads its control panel (STUDIO_PANEL in headers.mjs).
+    studioPanel: true,
+    dir: "/shootyclocks/",
+    loader: "Build/ShootyClocks_Webgl.loader.js",
+    dataUrl: "Build/ShootyClocks_Webgl.data.gz",
+    frameworkUrl: "Build/ShootyClocks_Webgl.framework.js.gz",
+    codeUrl: "Build/ShootyClocks_Webgl.wasm.gz",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "ShootyClocks",
+    productVersion: "1.0",
+    width: 448,
+    height: 848,
+  },
 };
 
 // Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)
@@ -61,6 +93,8 @@ const GAMES = {
 // here with an empty response instead: the game carries on, nothing is sent, the console stays
 // readable. Everything else goes to the real fetch (and the CSP still applies).
 const realFetch = window.fetch.bind(window);
+/** The game this page runs, set by start(); read by the fetch rules below. */
+let currentGame = null;
 window.fetch = function (input, init) {
   let url;
   try {
@@ -68,11 +102,14 @@ window.fetch = function (input, init) {
   } catch {
     return realFetch(input, init);
   }
-  // JellyMerge polls its developer's Firebase database every few seconds (a "ServiceStatus" and
-  // the play time of each device). Not covered by any notice either: it fails the way the CSP
-  // would make it fail, as a network error, which the game already handles (it keeps playing),
-  // but without the two CSP console errors per attempt.
+  // Firebase: only Game Surge Studios' games may reach their studio's control panel (they read a
+  // ServiceStatus before starting and send play time per device; allowed by the owner, and the
+  // only outside address in the CSP). Any other Firebase call, or a call from another game, fails
+  // the way the CSP would make it fail, as a network error, without the CSP's console errors.
   if (url.origin !== location.origin && /(^|\.)firebaseio\.com$/.test(url.hostname)) {
+    if (currentGame?.studioPanel && url.origin === "https://panelstatus-default-rtdb.firebaseio.com") {
+      return realFetch(input, init);
+    }
     return Promise.reject(new TypeError("Failed to fetch"));
   }
   if (url.origin !== location.origin && /(^|\.)unity3d\.com$/.test(url.hostname)) {
@@ -146,6 +183,7 @@ function start() {
   const id = params.get("game");
   const game = Object.prototype.hasOwnProperty.call(GAMES, id) ? GAMES[id] : null;
   if (!game) return fail("Unknown game.");
+  currentGame = game;
 
   aspect = game.width / game.height;
   setState("loading");

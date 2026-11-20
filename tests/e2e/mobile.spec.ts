@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -94,6 +94,30 @@ test("JellyMerge plays by touch on a phone, inside the portal", async ({ page })
   await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
   // A small build: well within what a phone allows, without a phone variant.
   expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
+});
+
+test("Emoji Down The Hill and ShootyClocks play by touch on a phone", async ({ page }) => {
+  test.setTimeout(300_000);
+  // The studio panel stand-in comes with stubExternalProducts (beforeEach).
+  for (const [slug, taps] of [
+    ["emoji-down-the-hill", [[0.5, 0.5], [0.25, 0.7], [0.75, 0.7]]],
+    ["shootyclocks", [[0.5, 0.59], [0.5, 0.95]]],
+  ] as const) {
+    await page.goto(`/arcade/${slug}`);
+    await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });
+    const player = page.frameLocator('[data-testid="arcade-frame"]');
+    const frame = page.getByTestId("arcade-frame");
+    await page.waitForTimeout(6000);
+    const before = await frame.screenshot();
+    const c = (await player.locator("#unity-canvas").boundingBox())!;
+    for (const [fx, fy] of taps) {
+      await page.touchscreen.tap(c.x + c.width * fx, c.y + c.height * fy);
+      await page.waitForTimeout(2500);
+    }
+    expect(Buffer.compare(before, await frame.screenshot()), slug).not.toBe(0);
+    await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
+    expect(Number(await player.locator("html").getAttribute("data-heap")), slug).toBeLessThanOrEqual(256);
+  }
 });
 
 test("a game goes full screen on a phone and comes back", async ({ page }) => {

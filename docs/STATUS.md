@@ -211,3 +211,19 @@ rank 35). No change to the portal's logic or architecture, and none to the game.
 - Progress is not kept across a reload, also with Unity's own page; the catalog says so.
 - Media: five screenshots and a cover captured from the build in headless Chrome.
 - Open: distribution rights for JellyMerge (gamesurgestudio), as for the other two Unity games.
+
+## Emoji Down The Hill and ShootyClocks (2026-11-20)
+
+GSS-0002 and GSS-0003 from Game Surge Studios (Unity 6, gzip builds), added like JellyMerge: builds
+unchanged in `games-host/public/`, entries in `player.js`, catalog entries (Emoji Down The Hill:
+arcade, casual; ShootyClocks: arcade, puzzle; desktop, tablet, phone; featured 45 and 55).
+
+- Both refuse to start without their studio's control panel (Firebase ServiceStatus). The owner
+  allowed it: one origin added to the games host's `connect-src`, usable only by the three Game
+  Surge games (games-host/README.md). JellyMerge now reaches it too and reports play time.
+- Played in tests with a stand-in panel answering like the live one (0 = available): Emoji Down
+  The Hill hops and ends a run; ShootyClocks Endless scores and Quest shows its 20 levels.
+- Heap about 67 MB each: no phone variant needed.
+- ShootyClocks' build names "DefaultCompany"; its loading screen shows Game Surge Studios.
+- Open: distribution rights from Game Surge Studios; mention the play-time reporting in the
+  privacy notice.

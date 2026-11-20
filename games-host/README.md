@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic, JellyMerge) from **their own origin**. The portal
+Serves the Unity WebGL games (DominoBreak, Pizza Panic, JellyMerge, Emoji Down The Hill, ShootyClocks) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -14,6 +14,8 @@ public/
   dominobreak/                         Dominos.zip, unchanged (Unity 6000.0.59f2, uncompressed build)
   pizza-panic/                         PizzaPanicWebGL.zip, unchanged (Brotli build), plus
                                        Build/PizzaPanicWebGL.mobile.wasm.br for phones (below)
+  emoji-down-the-hill/                 GSS-0002_EmojiDownTheHill.zip, unchanged (Unity 6, gzip build)
+  shootyclocks/                        GSS-0003_ShootyClocks.zip, unchanged (Unity 6, gzip build)
   jellymerge/                          GSS-0001_JellyMerge.zip, unchanged (Unity, gzip build; file
                                        names keep Unity's space, requested as %20)
 headers.mjs                            the response headers, shared by:
@@ -67,12 +69,24 @@ The portal finds it through `GAMES_HOST_URL` (default `http://localhost:3400`).
 (`config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`). The game works without them. Allowing them
 is a decision for the game's owner and needs a privacy notice and consent first.
 
-JellyMerge polls its developer's Firebase Realtime Database every second or two
-(`panelstatus-default-rtdb.firebaseio.com/Games/JellyMerge/ServiceStatus.json` and
-`.../Players/<device id>/GameplayTime.json`, a device id the build generates). `player.js` fails
-those requests as a network error, exactly what the CSP would do, so nothing leaves the browser and
-the console only shows the game's own "Firebase ... Error" lines. The game plays on regardless
-(checked to Level 3). Same rule as above: allowing them needs the owner's decision and a notice.
+### Game Surge Studios' control panel (the one outside address)
+
+The three Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
+ShootyClocks) talk to their studio's Firebase Realtime Database,
+`https://panelstatus-default-rtdb.firebaseio.com`:
+
+- `Games/<game>/ServiceStatus.json`, read before the game starts and then every second or two.
+  `0` = available, `1` = the game shows "The service is currently unavailable!" (the studio's
+  switch). Missing or unreadable at start: Emoji Down The Hill and ShootyClocks stay on their
+  loading screen with Retry; JellyMerge starts anyway.
+- `Games/<game>/Players/<device id>/GameplayTime.json`: play time, under a random device id the
+  build generates and keeps in the browser.
+
+The owner allowed this on 2026-11-20. So `connect-src` (headers.mjs, `STUDIO_PANEL`) has that one
+origin, and `player.js` lets only games flagged `studioPanel: true` use it; any other Firebase
+call, or one from another game, fails as a network error. The games' catalog pages say that play
+time goes to the studio. On 2026-11-20 the live panel answered `0` for all three games. Tests
+never reach it: `tests/e2e/helpers.ts` stands in for it with the same answer.
 
 JellyMerge does not keep its level across a reload, with Unity's own `index.html` too: that is the
 build's behaviour, not the player's.

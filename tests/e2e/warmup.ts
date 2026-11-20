@@ -2,7 +2,7 @@
  *  builds), so compile every route once before the first test to avoid reload-on-compile. */
 export default async function warmup() {
   const base = "http://localhost:3100";
-  for (const p of ["/", "/games", "/games/scrapline", "/games/rfun", "/games/ring-shift", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/rfun", "/arcade/ring-shift", "/arcade/pizza-panic", "/arcade/dominobreak", "/arcade/jellymerge", "/profile", "/support", "/admin", "/admin/products", "/admin/audit", "/recharge/return", "/dev/recharge-sandbox", "/signin-unavailable", "/legal/privacy"]) {
+  for (const p of ["/", "/games", "/games/scrapline", "/games/rfun", "/games/ring-shift", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/rfun", "/arcade/ring-shift", "/arcade/pizza-panic", "/arcade/dominobreak", "/arcade/jellymerge", "/arcade/emoji-down-the-hill", "/arcade/shootyclocks", "/profile", "/support", "/admin", "/admin/products", "/admin/audit", "/recharge/return", "/dev/recharge-sandbox", "/signin-unavailable", "/legal/privacy"]) {
     await fetch(base + p, { redirect: "manual" }).catch(() => {});
   }
 }

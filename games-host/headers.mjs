@@ -21,6 +21,9 @@ export const TYPES = {
 
 const ENCODINGS = { ".br": "br", ".gz": "gzip" };
 
+/** Game Surge Studios' Firebase control panel (see connect-src below). */
+export const STUDIO_PANEL = "https://panelstatus-default-rtdb.firebaseio.com";
+
 /** Portal origins allowed to embed the games (CSP frame-ancestors). */
 export function portalOrigins(env = process.env) {
   const raw = env.PORTAL_ORIGINS ?? "http://localhost:3000 http://localhost:3100 http://localhost:3200";
@@ -36,9 +39,12 @@ export function contentSecurityPolicy(origins) {
     "img-src 'self' data: blob:",
     "media-src 'self' data: blob:",
     "font-src 'self' data:",
-    // The loader fetches its own build files and caches them in IndexedDB.
+    // The loader fetches its own build files and caches them in IndexedDB. One outside address:
+    // the control panel of Game Surge Studios (JellyMerge, Emoji Down The Hill, ShootyClocks),
+    // which their games read before starting (ServiceStatus) and send play time per device to.
+    // Allowed by the owner on 2026-11-20; player.js lets only those games use it.
     // Nothing else: no analytics, no store, no remote config.
-    "connect-src 'self' data: blob:",
+    `connect-src 'self' data: blob: ${STUDIO_PANEL}`,
     "worker-src 'self' blob:",
     `frame-ancestors 'self' ${origins.join(" ")}`,
     "base-uri 'none'",

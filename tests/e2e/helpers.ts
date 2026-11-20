@@ -3,8 +3,29 @@ import type { Page } from "@playwright/test";
 export const SCRAPLINE = "https://2dgame-8ds5.vercel.app";
 export const RFUN = "https://rframe.vercel.app";
 
+export const STUDIO_PANEL = "https://panelstatus-default-rtdb.firebaseio.com";
+
+/**
+ * Stand-in for Game Surge Studios' control panel, answering as the live one does (ServiceStatus 0:
+ * the game is available; checked on 2026-11-20) and taking play-time saves, so tests neither
+ * depend on it nor write to it. The real panel is allowed in production (games-host/headers.mjs).
+ */
+export async function stubStudioPanel(page: Page) {
+  await page.route(`${STUDIO_PANEL}/**`, (route) => {
+    const request = route.request();
+    const status = new URL(request.url()).pathname.endsWith("/ServiceStatus.json");
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" },
+      body: status ? "0" : request.method() === "GET" ? "null" : (request.postData() ?? "null"),
+    });
+  });
+}
+
 /** Stand-in pages for the external products, so tests never depend on their uptime. */
 export async function stubExternalProducts(page: Page) {
+  await stubStudioPanel(page);
   for (const [origin, name] of [
     [SCRAPLINE, "SCRAPLINE"],
     [RFUN, "Rfun"],
