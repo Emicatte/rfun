@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Passwords: your sign-in provider handles them.</li>
         <li>Payment card or bank details.</li>
-        <li>Your activity inside products. SCRAPLINE and Rfun keep their own data under their own policies.</li>
+        <li>Your activity inside products. SCRAPLINE and Rfun Studio keep their own data under their own policies.</li>
       </ul>
       <h2>Cookies</h2>
       <ul>

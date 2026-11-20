@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -74,7 +75,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
           {p.status === "active" && (
             <p className="mt-3 text-caption text-ink-2">
-              {external ? `Opens ${p.name}'s own site (${hostOf(p.launchUrl)}). Use your browser's back button to return here.` : `Plays right here, in ${process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"}. Nothing to install.`}
+              {external ? `Opens ${p.name}'s own site (${hostOf(p.launchUrl)}). Use your browser's back button to return here.` : `Plays right here, in ${BRAND.name}. Nothing to install.`}
             </p>
           )}
           <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-3">
@@ -85,7 +86,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               v={
                 <span className="inline-flex items-center gap-1.5">
                   {p.authenticationRequired && <IconLock size={15} />}
-                  {p.authenticationRequired ? (p.slug === "rfun" ? "Rfun account" : "Required") : "Not needed"}
+                  {p.authenticationRequired ? (p.slug === "rfun" ? "Rfun Studio account" : "Required") : "Not needed"}
                 </span>
               }
             />
@@ -169,9 +170,9 @@ export default async function ProductPage({ params }: { params: Params }) {
                 {cats && <Row k="Categories" v={cats} />}
                 <Row k="Age rating" v={p.ageRating ?? "Not yet rated"} />
                 {p.contentNotes && <Row k="Content" v={p.contentNotes} />}
-                <Row k="Runs" v={external ? `On its own site, ${hostOf(p.launchUrl)}` : "Inside RWorld"} />
+                <Row k="Runs" v={external ? `On its own site, ${hostOf(p.launchUrl)}` : `Inside ${BRAND.name}`} />
                 <Row k="Released" v={p.releasedAt ? formatDate(p.releasedAt) : "Not listed"} />
-                <Row k="On RWorld since" v={formatDate(new Date(p.createdAt))} />
+                <Row k={`On ${BRAND.name} since`} v={formatDate(new Date(p.createdAt))} />
                 <Row k="Developer" v={p.developer ?? NOT_SET} />
               </dl>
               <h3 className="mt-6 text-label text-ink">

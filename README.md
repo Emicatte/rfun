@@ -1,10 +1,13 @@
-# RWorld portal (working name)
+# Rfun portal (rfun.io; called RWorld until 2026-11-20)
 
-The central discovery, identity and access layer for an entertainment ecosystem. It does not
-replace any product: **Rfun** and **SCRAPLINE** stay independent apps on their own sites; the
-portal catalogs them, launches them safely, gives users one account, and prepares the boundary
-with an external recharge service. The brand name is provisional and configurable
-(`NEXT_PUBLIC_BRAND_NAME`).
+The central discovery, identity and access layer for an entertainment ecosystem, published as
+**Rfun** at https://www.rfun.io (rfun.io redirects there). It does not replace any product:
+**Rfun Studio** (the AI image and video studio, whose own site still calls itself Rfun) and
+**SCRAPLINE** stay independent apps on their own sites; the portal catalogs them, launches them
+safely, gives users one account, and prepares the boundary with an external recharge service.
+The name comes from `src/lib/brand.ts` (`NEXT_PUBLIC_BRAND_NAME`, default "Rfun"). Internal
+identifiers keep the old name (`rworld:*` message types and storage keys, the Vercel projects
+`rworld-portal` and `rworld-games`), so saved scores and deployments are untouched.
 
 Stack: Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 (light design system, Archivo) · PostgreSQL via Drizzle
 (PGlite locally, no Docker) · OpenID Connect (openid-client) · Vitest · Playwright.
@@ -88,9 +91,11 @@ catalog; sign-in, admin and recharges stay off. The build (`npm run db:snapshot`
 catalog database to `var/showcase-db.tar.gz`, so a cold server loads it in about a second instead of
 creating it from nothing (about 6 s on Vercel); home and catalog show a placeholder at once while
 they render. Other portal variables:
-`APP_ORIGIN=https://rworld-portal.vercel.app`, `GAMES_HOST_URL=https://rworld-games.vercel.app`.
-The games host's `vercel.json` allows framing only by the portal's origin (regenerate it with
-`PORTAL_ORIGINS=… npm run games:vercel-json` if the portal's domain changes).
+`APP_ORIGIN=https://www.rfun.io` (the domain since 2026-11-20; it was
+`https://rworld-portal.vercel.app`), `GAMES_HOST_URL=https://rworld-games.vercel.app`.
+The games host's `vercel.json` allows framing only by the portal's origins (regenerate it with
+`PORTAL_ORIGINS="https://www.rfun.io https://rfun.io https://rworld-portal.vercel.app" npm run games:vercel-json`
+if the portal's domain changes).
 
 To go from showcase to the full product:
 1. PostgreSQL (e.g. Neon from the Vercel Marketplace): set `DATABASE_URL`, remove `RWORLD_ALLOW_PGLITE`

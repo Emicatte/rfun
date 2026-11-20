@@ -11,6 +11,7 @@ import { ProductArt } from "@/components/ProductArt";
 import { showcaseFor as showcase } from "@/content/showcase";
 import { listCategoriesWithCounts, listFeatured, listProducts, listRecentlyAdded, type Product } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
+import { BRAND } from "@/lib/brand";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,11 @@ const day = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * Home, five sections with one job each:
- *  1. what RWorld is: every kind of experience at a glance (the shelf);
+ *  1. what the platform is: every kind of experience at a glance (the shelf);
  *  2. multiplayer: the flagship arena;
  *  3. game discovery: games that play right here, and the categories;
- *  4. creative tools: Rfun, presented, not rebuilt;
- *  5. what is new on RWorld.
+ *  4. creative tools: Rfun Studio, presented, not rebuilt;
+ *  5. what is new here.
  */
 export default async function HomePage() {
   const db = await getDb();
@@ -51,7 +52,7 @@ export default async function HomePage() {
           </div>
           <div className="enter lg:col-span-5 lg:pb-2" style={{ "--d": "80ms" } as CSSProperties}>
             <p className="max-w-[30rem] text-body-lg text-ink-2">
-              Multiplayer arenas, quick games that play right here, and Rfun, an AI studio for images and video. Nothing to install.
+              Multiplayer arenas, quick games that play right here, and Rfun Studio, an AI studio for images and video. Nothing to install.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link href="/games" className="btn btn-primary">
@@ -59,7 +60,7 @@ export default async function HomePage() {
               </Link>
               {rfun && (
                 <Link href="/rfun" className="btn btn-secondary">
-                  Discover Rfun
+                  Discover Rfun Studio
                 </Link>
               )}
             </div>
@@ -67,7 +68,7 @@ export default async function HomePage() {
         </div>
 
         {shelf.length > 0 && (
-          <ul className="shelf mt-12 lg:mt-14" aria-label="On RWorld now">
+          <ul className="shelf mt-12 lg:mt-14" aria-label={`On ${BRAND.name} now`}>
             {shelf.map((p, i) => {
               const s = showcase(p);
               const ar = s.art.width / s.art.height;
@@ -110,7 +111,7 @@ export default async function HomePage() {
             id="here-title"
             eyebrow="Quick games"
             title="Games that play right here"
-            lead="No install, no account. They open inside RWorld and keep your progress in this browser."
+            lead={`No install, no account. They open inside ${BRAND.name} and keep your progress in this browser.`}
             link={{ href: "/games", label: "All games" }}
           />
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -134,10 +135,10 @@ export default async function HomePage() {
       {/* 4 · Creative tools */}
       {rfun && <RfunBand rfun={rfun} />}
 
-      {/* 5 · New on RWorld */}
+      {/* 5 · New here */}
       {recent.length > 0 && (
         <section className="page section" aria-labelledby="new-title">
-          <SectionHeader id="new-title" eyebrow="Release log" title="New on RWorld" link={{ href: "/games", label: "Full catalog" }} />
+          <SectionHeader id="new-title" eyebrow="Release log" title={`New on ${BRAND.name}`} link={{ href: "/games", label: "Full catalog" }} />
           <ol className="mt-8 border-t border-line">
             {recent.map((p) => {
               const added = new Date(p.createdAt);
@@ -284,7 +285,7 @@ function RfunBand({ rfun }: { rfun: Product }) {
         <div className="lg:col-span-5">
           <p className="eyebrow">Creative tool · an independent product</p>
           <h2 id="rfun-title" className="mt-2 text-h2">
-            Rfun makes the picture in your head.
+            Rfun Studio makes the picture in your head.
           </h2>
           <p className="mt-4 max-w-md text-body-lg text-ink-2">{rfun.tagline}</p>
           <ul className="mt-7 divide-y divide-line border-y border-line">
@@ -295,12 +296,12 @@ function RfunBand({ rfun }: { rfun: Product }) {
             ))}
           </ul>
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <PlayButton slug="rfun" name="Rfun" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external />
+            <PlayButton slug="rfun" name="Rfun Studio" status={rfun.status} devices={rfun.supportedDevices} verb="Open" external />
             <Link href="/rfun" className="btn btn-text">
-              About Rfun <IconArrow size={16} />
+              About Rfun Studio <IconArrow size={16} />
             </Link>
           </div>
-          <p className="mt-4 text-caption text-ink-2">Opens Rfun&apos;s own site, with its own account.</p>
+          <p className="mt-4 text-caption text-ink-2">Opens Rfun Studio&apos;s own site, with its own account.</p>
         </div>
         <div className="lg:col-span-7">
           <div className="grid grid-cols-6 gap-3 md:gap-4">
@@ -312,7 +313,7 @@ function RfunBand({ rfun }: { rfun: Product }) {
               </figure>
             ))}
           </div>
-          <p className="mt-3 text-caption text-ink-2">Samples generated by the Rfun team. Model and prompt are listed on the Rfun page.</p>
+          <p className="mt-3 text-caption text-ink-2">Samples generated by the Rfun Studio team. Model and prompt are listed on the Rfun Studio page.</p>
         </div>
       </div>
     </section>

@@ -227,3 +227,12 @@ arcade, casual; ShootyClocks: arcade, puzzle; desktop, tablet, phone; featured 4
 - ShootyClocks' build names "DefaultCompany"; its loading screen shows Game Surge Studios.
 - Open: distribution rights from Game Surge Studios; mention the play-time reporting in the
   privacy notice.
+
+## Rfun at rfun.io (2026-11-20)
+
+The platform is now **Rfun**, at https://www.rfun.io (domain bought on Vercel; rfun.io redirects
+to www). The AI studio that was listed as "Rfun" is shown as **Rfun Studio** (same product, slug
+`rfun`, page `/rfun`; its own site still says Rfun). Every user-facing name reads `BRAND.name`.
+The games host allows framing from www.rfun.io, rfun.io and the old rworld-portal.vercel.app.
+Production needs `APP_ORIGIN=https://www.rfun.io` on the `rworld-portal` project (set by the owner
+in Vercel; the session's Vercel access cannot change environment variables).

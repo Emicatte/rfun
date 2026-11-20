@@ -1,4 +1,4 @@
-// Ring Shift: a one-button arcade game. Original work for the RWorld catalog.
+// Ring Shift: a one-button arcade game. Original work for the Rfun catalog.
 // Runs in a sandboxed iframe (opaque origin). The only channel to the portal is postMessage:
 //   game → parent  { type: "rworld:score", game: "ring-shift", best }
 //   parent → game  { type: "rworld:init", best }

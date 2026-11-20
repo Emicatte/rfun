@@ -140,7 +140,7 @@ const phone =
   (params.get("device") !== "computer" &&
     (matchMedia("(pointer: coarse)").matches || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)));
 
-// Tell the page that shows us (the RWorld portal) our load state and aspect ratio, so it can
+// Tell the page that shows us (the Rfun portal) our load state and aspect ratio, so it can
 // size the frame. Nothing else is shared; the payload is not sensitive, hence "*".
 function setState(state) {
   root.dataset.state = state;

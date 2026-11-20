@@ -27,7 +27,7 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#ece5d8",
     art: {
       src: "/media/rfun/hero-portrait.webp",
-      alt: "An Rfun sample: portrait of a silver-haired woman in a cream coat against a sunlit wall.",
+      alt: "An Rfun Studio sample: portrait of a silver-haired woman in a cream coat against a sunlit wall.",
       width: 1120,
       height: 1400,
       label: "AI sample",

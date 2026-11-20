@@ -21,7 +21,7 @@ export default function SupportPage() {
       <h2>A game will not start</h2>
       <ul>
         <li>Check the devices listed on the title&apos;s page. SCRAPLINE needs a computer with a keyboard and mouse.</li>
-        <li>Games that open on their own site (SCRAPLINE, Rfun) run there; use the back button to return to {BRAND.name}.</li>
+        <li>Games that open on their own site (SCRAPLINE, Rfun Studio) run there; use the back button to return to {BRAND.name}.</li>
         <li>Games that play inside {BRAND.name} (Pizza Panic, DominoBreak, Ring Shift) keep scores and progress in the browser you play in. Clearing site data removes them.</li>
         <li>If a game inside {BRAND.name} stays on its loading screen, use Restart above the game, or try a browser with WebGL turned on.</li>
         <li>SCRAPLINE matches are hosted by the browser of the player who created the arena. If that player leaves, the match ends.</li>
@@ -30,7 +30,7 @@ export default function SupportPage() {
       <h2>Accounts</h2>
       <ul>
         <li>Your {BRAND.name} account is used to sign in here. Each product keeps its own data.</li>
-        <li>Rfun has its own account and is not linked to {BRAND.name} yet.</li>
+        <li>Rfun Studio has its own account and is not linked to {BRAND.name} yet.</li>
         <li>You can delete your {BRAND.name} account from <Link href="/profile">your account page</Link>.</li>
       </ul>
 

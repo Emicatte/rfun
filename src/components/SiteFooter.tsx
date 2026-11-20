@@ -11,7 +11,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ["/games?category=arcade", "Arcade"],
     ],
   },
-  { title: "Create", links: [["/rfun", "Rfun"]] },
+  { title: "Create", links: [["/rfun", "Rfun Studio"]] },
   {
     title: "Help",
     links: [

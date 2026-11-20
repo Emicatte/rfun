@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,11 +68,11 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </h2>
         <ul className="mt-4 divide-y divide-line border-t border-line text-body-sm">
           <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
-            <span className="font-semibold">Rfun</span>
+            <span className="font-semibold">Rfun Studio</span>
             <span className="text-ink-2">
               {linkedRfun
                 ? `Linked on ${formatDate(linkedRfun.linkedAt)}.`
-                : "Not linked. Rfun keeps its own account for now; linking will be offered from inside Rfun once it supports this sign-in, and only after you confirm with your Rfun password."}
+                : "Not linked. Rfun Studio keeps its own account for now; linking will be offered from inside Rfun Studio once it supports this sign-in, and only after you confirm with your Rfun Studio password."}
             </span>
           </li>
           <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
@@ -84,7 +85,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </li>
           <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
             <span className="font-semibold">Pizza Panic, DominoBreak</span>
-            <span className="text-ink-2">No account needed. The games keep their own progress in this browser, separate from your {process.env.NEXT_PUBLIC_BRAND_NAME || "RWorld"} account.</span>
+            <span className="text-ink-2">No account needed. The games keep their own progress in this browser, separate from your {BRAND.name} account.</span>
           </li>
         </ul>
       </section>
@@ -124,7 +125,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
         </h2>
         <p className="mt-2 text-body-sm text-ink-2">
           This removes your profile, sessions and product links here. Recharge records are kept for accounting without your name or e-mail. It does not delete
-          accounts you hold inside Rfun or other products.
+          accounts you hold inside Rfun Studio or other products.
         </p>
         <form action={deleteAccount} className="mt-4 flex flex-wrap items-center gap-3">
           <label className="w-full text-label text-ink" htmlFor="confirm">
