@@ -234,5 +234,6 @@ The platform is now **Rfun**, at https://www.rfun.io (domain bought on Vercel; r
 to www). The AI studio that was listed as "Rfun" is shown as **Rfun Studio** (same product, slug
 `rfun`, page `/rfun`; its own site still says Rfun). Every user-facing name reads `BRAND.name`.
 The games host allows framing from www.rfun.io, rfun.io and the old rworld-portal.vercel.app.
-Production needs `APP_ORIGIN=https://www.rfun.io` on the `rworld-portal` project (set by the owner
-in Vercel; the session's Vercel access cannot change environment variables).
+`APP_ORIGIN=https://www.rfun.io` on the `rworld-portal` project (Production and Preview), set on
+2026-11-20 from the Vercel dashboard (the session's Vercel API access cannot change environment
+variables). `NEXT_PUBLIC_BRAND_NAME` is not set there, so the code default "Rfun" applies.
