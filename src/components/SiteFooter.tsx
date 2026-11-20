@@ -59,7 +59,7 @@ export function SiteFooter() {
       </div>
       <div className="page">
         <div className="flex flex-col gap-1 border-t border-line py-5 text-caption text-ink-2 md:flex-row md:justify-between">
-          <p>{BRAND.name} is a working name. Company details appear on the company information page once confirmed.</p>
+          <p>Company details appear on the company information page once confirmed.</p>
           <p>Titles show an age rating only when one has been issued.</p>
         </div>
       </div>
