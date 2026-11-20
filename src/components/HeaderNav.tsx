@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import { IconClose, IconMenu, IconUser } from "./icons";
+import { LanguageMenu } from "./LanguageMenu";
 
 type Item = { href: string; label: string };
 
@@ -16,6 +18,7 @@ function isActive(href: string, path: string, category: string | null) {
 }
 
 export function HeaderNav({ items, account }: { items: Item[]; account: { href: string; label: string; admin: boolean } | null }) {
+  const { d, t } = useI18n();
   const path = usePathname();
   const params = useSearchParams();
   const category = params.get("category");
@@ -52,40 +55,41 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
 
   return (
     <>
-      <nav aria-label="Main" className="hidden flex-1 items-center md:flex">
+      <nav aria-label={d.nav.main} className="hidden flex-1 items-center md:flex">
         {desktopLinks}
       </nav>
-      <div className="ml-auto hidden items-center gap-2 md:flex">
+      <div className="ms-auto hidden items-center gap-2 md:flex">
+        <LanguageMenu />
         {account?.admin && (
           <Link href="/admin" className="btn btn-text btn-sm text-ink-2">
-            Admin
+            {d.nav.admin}
           </Link>
         )}
         {account ? (
-          <Link href={account.href} className="btn btn-secondary btn-sm max-w-[15rem]" aria-label={`Account: ${account.label}`}>
+          <Link href={account.href} className="btn btn-secondary btn-sm max-w-[15rem]" aria-label={t(d.nav.accountLabel, { name: account.label })}>
             <IconUser size={17} />
             <span className="truncate">{account.label}</span>
           </Link>
         ) : (
           <a href={signInHref} className="btn btn-secondary btn-sm">
-            Sign in
+            {d.common.signIn}
           </a>
         )}
       </div>
 
       <button
         type="button"
-        className="btn btn-secondary ml-auto size-11 p-0 md:hidden"
+        className="btn btn-secondary ms-auto size-11 p-0 md:hidden"
         aria-expanded={open}
         aria-controls="mobile-nav"
-        aria-label={open ? "Close menu" : "Open menu"}
+        aria-label={open ? d.nav.closeMenu : d.nav.openMenu}
         onClick={() => setOpen((v) => !v)}
       >
         {open ? <IconClose /> : <IconMenu />}
       </button>
       {open && (
         <div id="mobile-nav" className="sheet-enter fixed inset-x-0 top-[var(--header-h)] z-50 border-b border-line bg-surface shadow-[var(--shadow-pop)] md:hidden">
-          <nav aria-label="Main" className="page flex flex-col py-2">
+          <nav aria-label={d.nav.main} className="page flex flex-col py-2">
             {items.map((it) => {
               const active = isActive(it.href, path, category);
               return (
@@ -101,6 +105,9 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
               );
             })}
           </nav>
+          <div className="page border-t border-line py-2">
+            <LanguageMenu align="start" />
+          </div>
           <div className="page flex gap-3 border-t border-line py-4">
             {account ? (
               <Link href={account.href} className="btn btn-secondary flex-1">
@@ -108,12 +115,12 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
               </Link>
             ) : (
               <a href={signInHref} className="btn btn-secondary flex-1">
-                Sign in
+                {d.common.signIn}
               </a>
             )}
             {account?.admin && (
               <Link href="/admin" className="btn btn-secondary">
-                Admin
+                {d.nav.admin}
               </Link>
             )}
           </div>

@@ -18,8 +18,9 @@ export const IconPlay = ({ size, ...p }: P) => (
     <path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none" />
   </svg>
 );
-export const IconArrow = ({ size, ...p }: P) => (
-  <svg {...base(size)} {...p}>
+/** Points forward in the reading direction: right, or left in right-to-left languages. */
+export const IconArrow = ({ size, className = "", ...p }: P) => (
+  <svg {...base(size)} {...p} className={`rtl:-scale-x-100 ${className}`}>
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
@@ -81,7 +82,6 @@ export const IconLock = ({ size, ...p }: P) => (
 );
 
 export const DEVICE_ICON = { desktop: IconDesktop, tablet: IconTablet, mobile: IconPhone } as const;
-export const DEVICE_LABEL: Record<string, string> = { desktop: "Computer", tablet: "Tablet", mobile: "Phone" };
 export const IconExpand = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}>
     <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
@@ -95,5 +95,11 @@ export const IconCollapse = ({ size, ...p }: P) => (
 export const IconRestart = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}>
     <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4" />
+  </svg>
+);
+export const IconGlobe = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" />
   </svg>
 );

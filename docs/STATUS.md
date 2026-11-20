@@ -237,3 +237,24 @@ The games host allows framing from www.rfun.io, rfun.io and the old rworld-porta
 `APP_ORIGIN=https://www.rfun.io` on the `rworld-portal` project (Production and Preview), set on
 2026-11-20 from the Vercel dashboard (the session's Vercel API access cannot change environment
 variables). `NEXT_PUBLIC_BRAND_NAME` is not set there, so the code default "Rfun" applies.
+
+## Nine languages (2026-11-20)
+
+The portal speaks English, Italiano, Español (es-419), Português (pt-BR), Türkçe, Русский, Deutsch,
+Français and العربية (right to left, Noto Sans Arabic, Latin digits). Language menu in the header
+(and in the phone menu); choice kept in a `lang` cookie, else the browser's language, else English.
+Same URLs in every language. All interface texts, page titles, the 404, the legal pages and the
+whole catalog (categories, taglines, descriptions, highlights, controls, notes, captions) are
+translated; dates, numbers, plurals and prices follow the language.
+
+Debug session (`tests/e2e/i18n.spec.ts`): 21 pages × 9 languages, plus signed-in profile in all 9,
+a sandbox recharge in Italian and Arabic, language switching, Accept-Language, and a 360 px phone
+check in de/ru/ar/pt. Found and fixed during the session:
+- Russian "Конфиденциальность" ran off a phone screen (headings now wrap long words);
+- on phones the home page's "added on <date>" was cut off in German (now on its own line);
+- the homepage art labels ("In-engine capture", "AI sample") were still in English.
+
+Stays in English on purpose: image alt texts, Rfun Studio's sample prompts, map and mode names
+(Desert Outpost, Endless, Quest), product names, and the dev-only sandbox pages. The games keep
+their own in-game language. Open: a native review of the translations, above all the legal pages
+(written by Claude, not by a translator or a lawyer).

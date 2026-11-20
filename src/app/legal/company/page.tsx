@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { Prose } from "@/components/Prose";
-import { BRAND } from "@/lib/brand";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Company information" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.meta.company };
+}
 
-export default function CompanyPage() {
+export default async function CompanyPage() {
+  const { d, t } = await getI18n();
   return (
-    <Prose kicker="Legal" title="Company information">
-      <p className="rounded-xl border notice notice-warning">
-        The legal entity operating {BRAND.name}, its registered address and registration numbers have not been published yet.
-      </p>
-      <p>Each title&apos;s page lists who owns it, who operates it and who sells any recharge for it, as soon as those details are confirmed.</p>
+    <Prose kicker={d.legal.kicker} title={d.legal.companyTitle}>
+      <p className="rounded-xl border notice notice-warning">{t(d.legal.companyDraft)}</p>
+      <p>{d.legal.companyBody}</p>
     </Prose>
   );
 }

@@ -49,3 +49,17 @@ export function EmptyState({ title, body, action }: { title: string; body: strin
     </div>
   );
 }
+
+/** A sentence with one link in it: the template's {link} is replaced by the link (word order differs by language). */
+export function Linked({ template, href, label, className = "link" }: { template: string; href: string; label: string; className?: string }) {
+  const [before, after = ""] = template.split("{link}");
+  return (
+    <>
+      {before}
+      <Link href={href} className={className}>
+        {label}
+      </Link>
+      {after}
+    </>
+  );
+}

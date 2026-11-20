@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { IconArrow, IconCollapse, IconExpand, IconRestart } from "@/components/icons";
 
@@ -42,6 +43,7 @@ export function ArcadePlayer({
   src: string;
   controls: { input: string; action: string }[];
 }) {
+  const { d, t } = useI18n();
   const frame = useRef<HTMLIFrameElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [best, setBest] = useState<number | null>(null);
@@ -219,17 +221,17 @@ export function ArcadePlayer({
     >
       {isFull ? (
         // Full screen keeps one slim bar: the way out has to be visible on touch screens (no Esc).
-        <div className="flex h-11 shrink-0 items-center gap-1 bg-media pl-4 pr-1 text-on-media">
+        <div className="flex h-11 shrink-0 items-center gap-1 bg-media ps-4 pe-1 text-on-media">
           <span className="min-w-0 truncate text-body-sm font-semibold">{name}</span>
           {mode === "frame" ? (
-            <button type="button" className="btn btn-ghost-media btn-sm ml-auto" onClick={reload} aria-label="Restart game">
+            <button type="button" className="btn btn-ghost-media btn-sm ms-auto" onClick={reload} aria-label={d.arcade.restartGame}>
               <IconRestart size={18} />
             </button>
           ) : (
-            <span className="ml-auto" />
+            <span className="ms-auto" />
           )}
           <button type="button" className="btn btn-ghost-media btn-sm" onClick={exitFull} data-testid="arcade-exit-fullscreen">
-            <IconCollapse size={18} /> Exit full screen
+            <IconCollapse size={18} /> {d.arcade.exitFullscreen}
           </button>
         </div>
       ) : (
@@ -237,25 +239,25 @@ export function ArcadePlayer({
           {/* A full navigation on purpose: leaving unloads the game at once instead of waiting for a
               client-side transition to get main-thread time next to a running WebGL game. */}
           <a href={`/games/${slug}`} className="btn btn-text min-w-0 text-body-sm">
-            <IconArrow size={16} className="shrink-0 rotate-180" /> <span className="max-sm:sr-only">Back to</span>{" "}
+            <IconArrow size={16} className="shrink-0 rotate-180" /> <span className="max-sm:sr-only">{d.arcade.backTo}</span>{" "}
             <span className="truncate">{name}</span>
           </a>
           {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
-          <span className="ml-auto shrink-0 text-body-sm text-ink-2 max-sm:hidden" aria-live="polite">
-            {mode === "embed" && best ? `Your best: ${best}` : mode === "frame" && state === "loading" ? "Loading…" : ""}
+          <span className="ms-auto shrink-0 text-body-sm text-ink-2 max-sm:hidden" aria-live="polite">
+            {mode === "embed" && best ? t(d.arcade.yourBest, { n: best }) : mode === "frame" && state === "loading" ? d.arcade.loading : ""}
           </span>
           {mode === "frame" ? (
-            <button type="button" className="btn btn-text btn-sm shrink-0 max-sm:ml-auto" onClick={reload} aria-label="Restart game">
-              <IconRestart size={18} /> <span className="max-sm:hidden">Restart</span>
+            <button type="button" className="btn btn-text btn-sm shrink-0 max-sm:ms-auto" onClick={reload} aria-label={d.arcade.restartGame}>
+              <IconRestart size={18} /> <span className="max-sm:hidden">{d.arcade.restart}</span>
             </button>
           ) : null}
           <button
             type="button"
-            className={`btn btn-secondary btn-sm shrink-0 ${mode === "frame" ? "" : "max-sm:ml-auto"}`}
+            className={`btn btn-secondary btn-sm shrink-0 ${mode === "frame" ? "" : "max-sm:ms-auto"}`}
             onClick={() => void enterFull()}
             data-testid="arcade-fullscreen"
           >
-            <IconExpand size={18} /> Full screen
+            <IconExpand size={18} /> {d.arcade.fullscreen}
           </button>
         </div>
       )}
@@ -264,7 +266,7 @@ export function ArcadePlayer({
           <iframe
             ref={frame}
             src={src}
-            title={`${name} game`}
+            title={t(d.arcade.gameTitle, { name })}
             sandbox="allow-scripts allow-same-origin allow-pointer-lock"
             allow="fullscreen; autoplay; gamepad"
             referrerPolicy="no-referrer"
@@ -278,7 +280,7 @@ export function ArcadePlayer({
         <iframe
           ref={frame}
           src={src}
-          title={`${name} game`}
+          title={t(d.arcade.gameTitle, { name })}
           sandbox="allow-scripts"
           allow="fullscreen"
           referrerPolicy="no-referrer"

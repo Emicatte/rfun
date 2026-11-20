@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { Prose } from "@/components/Prose";
-import { BRAND } from "@/lib/brand";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Terms" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.meta.terms };
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { d, t } = await getI18n();
   return (
-    <Prose kicker="Legal" title="Terms of service">
-      <p className="rounded-xl border notice notice-warning">
-        Not yet published. The terms for {BRAND.name} will appear here once the operating company and its details are confirmed. Each product
-        also has its own terms, published by that product.
-      </p>
+    <Prose kicker={d.legal.kicker} title={d.legal.termsTitle}>
+      <p className="rounded-xl border notice notice-warning">{t(d.legal.termsDraft)}</p>
     </Prose>
   );
 }

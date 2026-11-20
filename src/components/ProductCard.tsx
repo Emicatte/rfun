@@ -3,13 +3,15 @@ import type { Product } from "@/server/catalog/service";
 import { DeviceList, StatusBadge } from "./Badges";
 import { PlayButton } from "./PlayButton";
 import { ProductArt } from "./ProductArt";
+import { getI18n } from "@/i18n/server";
 import { categoryList, experienceLabel, isExternal, verbFor } from "./product-view";
 
 /**
  * Catalog card: the title's art on its own tint, what kind of thing it is, its name, one line,
  * then availability, devices and a direct Play / Open. `size="lg"` for the curated top row.
  */
-export function ProductCard({ p, names, size = "md", priority = false }: { p: Product; names: Map<string, string>; size?: "md" | "lg"; priority?: boolean }) {
+export async function ProductCard({ p, names, size = "md", priority = false }: { p: Product; names: Map<string, string>; size?: "md" | "lg"; priority?: boolean }) {
+  const { d } = await getI18n();
   const cats = categoryList(p, names);
   const lg = size === "lg";
   return (
@@ -17,7 +19,7 @@ export function ProductCard({ p, names, size = "md", priority = false }: { p: Pr
       <ProductArt p={p} className={lg ? "aspect-[16/10]" : "aspect-[5/4]"} priority={priority} inset={lg ? 80 : 84} sizes={lg ? "(min-width:1024px) 40vw, 90vw" : undefined} />
       <div className={`flex flex-1 flex-col ${lg ? "p-6" : "p-5"}`}>
         <p className="truncate text-label text-ink-2">
-          {experienceLabel(p)}
+          {experienceLabel(p, d)}
           {cats && <span className="font-normal"> · {cats}</span>}
         </p>
         <h3 className={`mt-1 ${lg ? "text-h2" : "text-h3"}`}>
@@ -35,7 +37,7 @@ export function ProductCard({ p, names, size = "md", priority = false }: { p: Pr
             <DeviceList devices={p.supportedDevices} compact />
           </span>
           <span className="relative z-10 shrink-0">
-            <PlayButton slug={p.slug} name="" status={p.status} devices={p.supportedDevices} verb={verbFor(p)} size="sm" variant={lg ? "primary" : "soft"} external={isExternal(p)} />
+            <PlayButton slug={p.slug} name="" status={p.status} devices={p.supportedDevices} verb={verbFor(p, d)} size="sm" variant={lg ? "primary" : "soft"} external={isExternal(p)} />
           </span>
         </div>
       </div>

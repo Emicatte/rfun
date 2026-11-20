@@ -56,12 +56,31 @@ src/app/                 pages and route handlers
   api/catalog/*          public catalog API
   api/recharge/*         recharge sessions, signed webhook, reconciliation
 src/server/              database, catalog, launch policy, auth, recharge, rate limits, audit
+src/i18n/                languages: config, dictionaries (dict/<lang>.ts), catalog translations (catalog/<lang>.ts)
 public/embed/ring-shift  a small original game that validates the embedded mode
 games-host/              separate origin serving the Unity WebGL builds (DominoBreak, Pizza Panic)
 public/media/            real product media (labelled; see docs/ARCHITECTURE.md)
 drizzle/                 SQL migrations
 docs/                    architecture, recharge contract, acquirer summary, status
 ```
+
+## Languages
+
+English, Italian, Spanish (Latin America), Portuguese (Brazil), Turkish, Russian, German, French and
+Arabic (right to left). URLs do not change with the language: the language menu links to the same
+page with `?lang=xx`, `src/proxy.ts` stores the choice in the `lang` cookie (one year) and redirects
+to the clean URL; without a choice the browser's Accept-Language decides, then English.
+
+- Interface texts: `src/i18n/dict/en.ts` is the source; every other language has the same shape
+  (TypeScript enforces it). Placeholders such as `{name}` and `{brand}`, plurals via `plural({...})`.
+- Catalog texts stay in English in the database; `src/i18n/catalog/<lang>.ts` overlays them per
+  title (slug) and per recurring phrase (exact English text). A title added in the admin shows in
+  English until its translation is added there. Image descriptions (alt) and Rfun Studio's sample
+  prompts stay in English; the games themselves keep their own language.
+- In layouts use logical classes (`ms-`, `pe-`, `start-`, `text-start`) so Arabic mirrors.
+- Checks: `tests/unit/i18n.test.ts` (keys, placeholders, plural forms, catalog coverage) and
+  `tests/e2e/i18n.spec.ts` (every page in every language: lang/dir, no English left, no unfilled
+  placeholders, no text cut off on a 360 px phone, recharge flow in Italian and Arabic).
 
 ## Add a game
 
@@ -73,7 +92,8 @@ docs/                    architecture, recharge contract, acquirer summary, stat
    (`<GAMES_HOST_URL>/player.html?game=<id>`; see games-host/README.md).
 4. Operator, seller of record, countries and age rating: fill in what is confirmed; leave the rest empty.
 5. Optional: health URL, recharge packages (only once prices are decided).
-6. Check it on a phone and a computer, then set Status = Live and Visibility = Published.
+6. Translations: add the title to `src/i18n/catalog/<lang>.ts` for each language (the unit test lists what is missing).
+7. Check it on a phone and a computer, then set Status = Live and Visibility = Published.
 
 No homepage code changes: the home page, catalog, categories and featured hero read the catalog.
 

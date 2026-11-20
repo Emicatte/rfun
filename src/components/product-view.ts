@@ -1,9 +1,10 @@
+import type { Dict } from "@/i18n/dict/en";
 import type { Product } from "@/server/catalog/service";
 
 /** The distinction people navigate by: a game alone, a game with others, or a tool to make things. */
-export function experienceLabel(p: Pick<Product, "type" | "categories">): string {
-  if (p.type === "ai-tool") return "Creative tool";
-  return p.categories.includes("multiplayer") ? "Multiplayer game" : "Browser game";
+export function experienceLabel(p: Pick<Product, "type" | "categories">, d: Dict): string {
+  if (p.type === "ai-tool") return d.kind.creativeTool;
+  return p.categories.includes("multiplayer") ? d.kind.multiplayerGame : d.kind.browserGame;
 }
 
 export function categoryList(p: Product, categoryNames: Map<string, string>): string {
@@ -13,26 +14,15 @@ export function categoryList(p: Product, categoryNames: Map<string, string>): st
     .join(" · ");
 }
 
-/** Kept for places that want type and categories on one line. */
-export function kindLabel(p: Product, categoryNames: Map<string, string>): string {
-  const cats = categoryList(p, categoryNames);
-  return cats ? `${experienceLabel(p)} · ${cats}` : experienceLabel(p);
-}
-
-export function verbFor(p: Pick<Product, "type">): string {
-  return p.type === "ai-tool" ? "Open" : "Play";
+export function verbFor(p: Pick<Product, "type">, d: Dict): string {
+  return p.type === "ai-tool" ? d.play.open : d.play.play;
 }
 
 export function isExternal(p: Pick<Product, "launchMode">): boolean {
   return p.launchMode === "redirect";
 }
 
-export function mediaLabel(p: Product): string {
-  return p.previewVideo?.caption ?? p.cover?.caption ?? p.thumbnail.caption ?? p.mediaNote ?? "";
-}
-
-export function formatDate(d: string | Date | null): string {
-  if (!d) return "Date not set";
-  const date = typeof d === "string" ? new Date(`${d}T00:00:00Z`) : d;
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+/** Device names in the page's language, in the catalog's order. */
+export function deviceNames(devices: string[], names: Dict["devices"]): string[] {
+  return devices.map((dv) => (dv === "desktop" || dv === "tablet" || dv === "mobile" ? names[dv] : dv));
 }

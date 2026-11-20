@@ -1,5 +1,6 @@
 "use client";
 
+import { useI18n } from "@/i18n/client";
 import { IconDesktop, IconExternal, IconPlay } from "./icons";
 import { useTouchOnly } from "./useClient";
 
@@ -16,14 +17,15 @@ type Props = {
 };
 
 /** Launch button: always the real /play route, and never sends a phone to a desktop-only game. */
-export function PlayButton({ slug, name, status, devices, verb = "Play", size = "md", variant = "primary", external = false }: Props) {
+export function PlayButton({ slug, name, status, devices, verb, size = "md", variant = "primary", external = false }: Props) {
+  const { d, t } = useI18n();
   const touch = useTouchOnly();
   const sizeCls = size === "sm" ? " btn-sm" : size === "lg" ? " btn-lg" : "";
   const cls = `btn btn-${variant}${sizeCls}`;
   if (status !== "active") {
     return (
       <span className={`btn btn-secondary${sizeCls}`} aria-disabled="true">
-        {status === "coming_soon" ? "Coming soon" : "Unavailable"}
+        {status === "coming_soon" ? d.status.comingSoon : d.status.unavailable}
       </span>
     );
   }
@@ -31,17 +33,17 @@ export function PlayButton({ slug, name, status, devices, verb = "Play", size = 
   if (touch && desktopOnly) {
     return (
       <span className={`btn btn-secondary${sizeCls} cursor-default`} role="note" data-testid="desktop-only">
-        <IconDesktop size={16} /> Needs a computer
+        <IconDesktop size={16} /> {d.play.needsComputer}
       </span>
     );
   }
-  const label = `${verb}${name ? ` ${name}` : ""}`;
+  const label = `${verb ?? d.play.play}${name ? ` ${name}` : ""}`;
   return (
     <a href={`/play/${slug}`} className={cls} data-testid={`play-${slug}`}>
       {!external && <IconPlay size={size === "sm" ? 13 : size === "lg" ? 17 : 15} />}
       {label}
       {external && <IconExternal size={size === "sm" ? 14 : 16} />}
-      {external && <span className="sr-only">(opens {name || "the product"}&apos;s own site)</span>}
+      {external && <span className="sr-only">{name ? t(d.play.opensSite, { name }) : d.play.opensItsSite}</span>}
     </a>
   );
 }

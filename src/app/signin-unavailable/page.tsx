@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Prose } from "@/components/Prose";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = { title: "Sign-in" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getI18n()).d.meta.signin };
+}
 
-const MESSAGES: Record<string, string> = {
-  expired: "The sign-in took too long or was already used. Please start again.",
-  denied: "The sign-in could not be completed.",
-  provider: "The sign-in service is not responding right now.",
-  config: "Sign-in is not configured on this server.",
-};
+const REASONS = ["expired", "denied", "provider", "config"] as const;
 
 export default async function SigninUnavailable({ searchParams }: { searchParams: Promise<{ reason?: string }> }) {
-  const { reason } = await searchParams;
-  const message = (reason && MESSAGES[reason]) || "Sign-in is not available on this server yet.";
+  const [{ reason }, { d }] = await Promise.all([searchParams, getI18n()]);
+  const s = d.signin;
+  const known = REASONS.find((r) => r === reason);
+  const message = known ? s[known] : s.unavailable;
   return (
-    <Prose kicker="Sign-in" title="We couldn't sign you in">
+    <Prose kicker={s.kicker} title={s.title}>
       <p>{message}</p>
-      <p>Games and tools that don&apos;t need an account still work.</p>
+      <p>{s.stillWorks}</p>
       <div className="flex flex-wrap gap-3">
         <a href="/auth/login" className="btn btn-primary">
-          Try again
+          {s.tryAgain}
         </a>
         <Link href="/games" className="btn btn-secondary">
-          Browse games
+          {d.common.browseGames}
         </Link>
       </div>
     </Prose>

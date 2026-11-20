@@ -3,10 +3,14 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { IconArrow, IconClose } from "@/components/icons";
+import { useI18n } from "@/i18n/client";
+import { dirOf } from "@/i18n/config";
 
 type Item = { src: string; alt: string; caption?: string; width?: number; height?: number };
 
 export function Gallery({ items }: { items: Item[] }) {
+  const { d, t, locale } = useI18n();
+  const rtl = dirOf(locale) === "rtl";
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState<number | null>(null);
 
@@ -27,7 +31,7 @@ export function Gallery({ items }: { items: Item[] }) {
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 md:gap-4">
           {items.map((it, i) => (
             <li key={it.src}>
-              <button type="button" onClick={() => setIndex(i)} className="group block w-full text-left" aria-label={`Open larger: ${it.caption ?? it.alt}`}>
+              <button type="button" onClick={() => setIndex(i)} className="group block w-full text-start" aria-label={t(d.gallery.openLarger, { label: it.caption ?? it.alt })}>
                 <span className="media block rounded-[12px] shadow-[var(--shadow-card)]" style={{ aspectRatio: `${it.width ?? 9} / ${it.height ?? 16}` }}>
                   <Image src={it.src} alt={it.alt} fill sizes="(min-width:1024px) 15vw, (min-width:640px) 30vw, 45vw" className="media-zoom object-cover" />
                 </span>
@@ -40,11 +44,11 @@ export function Gallery({ items }: { items: Item[] }) {
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((it, i) => (
           <li key={it.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
-            <button type="button" onClick={() => setIndex(i)} className="group media block h-full w-full rounded-[var(--radius-md)] text-left" aria-label={`Open larger: ${it.caption ?? it.alt}`}>
+            <button type="button" onClick={() => setIndex(i)} className="group media block h-full w-full rounded-[var(--radius-md)] text-start" aria-label={t(d.gallery.openLarger, { label: it.caption ?? it.alt })}>
               <span className="relative block aspect-[16/10] h-full">
                 <Image src={it.src} alt={it.alt} fill sizes={i === 0 ? "(min-width:1024px) 45vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} className="media-zoom object-cover" />
               </span>
-              {it.caption && <span className="media-tag absolute bottom-2 left-2 max-w-[90%] truncate">{it.caption}</span>}
+              {it.caption && <span className="media-tag absolute bottom-2 start-2 max-w-[90%] truncate">{it.caption}</span>}
             </button>
           </li>
         ))}
@@ -54,11 +58,11 @@ export function Gallery({ items }: { items: Item[] }) {
         ref={dialog}
         onClose={() => setIndex(null)}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") move(1);
-          if (e.key === "ArrowLeft") move(-1);
+          if (e.key === "ArrowRight") move(rtl ? -1 : 1);
+          if (e.key === "ArrowLeft") move(rtl ? 1 : -1);
         }}
         className="on-media m-auto max-h-[92vh] w-[min(92vw,1400px)] bg-transparent p-0 text-on-media"
-        aria-label="Screenshot viewer"
+        aria-label={d.gallery.viewer}
       >
         {current && (
           <figure className="relative">
@@ -66,13 +70,13 @@ export function Gallery({ items }: { items: Item[] }) {
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-body-sm text-on-media-2">
               <span>{current.caption ?? current.alt}</span>
               <span className="flex gap-2">
-                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(-1)} aria-label="Previous">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(-1)} aria-label={d.gallery.previous}>
                   <IconArrow size={16} className="rotate-180" />
                 </button>
-                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(1)} aria-label="Next">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(1)} aria-label={d.gallery.next}>
                   <IconArrow size={16} />
                 </button>
-                <button type="button" className="btn btn-on-media btn-sm" onClick={() => setIndex(null)} aria-label="Close">
+                <button type="button" className="btn btn-on-media btn-sm" onClick={() => setIndex(null)} aria-label={d.gallery.close}>
                   <IconClose size={16} />
                 </button>
               </span>

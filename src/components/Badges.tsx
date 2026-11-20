@@ -1,8 +1,14 @@
-import { DEVICE_ICON, DEVICE_LABEL } from "./icons";
+"use client";
+
+import { useI18n } from "@/i18n/client";
+import { formatList } from "@/i18n/format";
+import { DEVICE_ICON } from "./icons";
+import { deviceNames } from "./product-view";
 
 /** Availability: a dot plus a word, never colour alone. `onMedia` for dark panels. */
 export function StatusBadge({ status, onMedia = false }: { status: "active" | "coming_soon" | "disabled"; onMedia?: boolean }) {
-  const text = status === "active" ? "Available" : status === "coming_soon" ? "Coming soon" : "Unavailable";
+  const { d } = useI18n();
+  const text = status === "active" ? d.status.active : status === "coming_soon" ? d.status.comingSoon : d.status.unavailable;
   const dot = status === "active" ? "bg-success" : status === "coming_soon" ? "bg-warning" : "bg-ink-3";
   return (
     <span className={`inline-flex items-center gap-1.5 text-label ${onMedia ? "text-on-media" : status === "active" ? "text-success" : "text-ink-2"}`}>
@@ -13,24 +19,17 @@ export function StatusBadge({ status, onMedia = false }: { status: "active" | "c
 }
 
 export function DeviceList({ devices, compact = false, onMedia = false }: { devices: string[]; compact?: boolean; onMedia?: boolean }) {
-  const label = devices.map((d) => DEVICE_LABEL[d] ?? d).join(", ");
+  const { d, t, locale } = useI18n();
+  const label = t(d.devices.playsOnList, { list: formatList(deviceNames(devices, d.devices), locale) });
   return (
-    <span className="inline-flex items-center gap-1" title={`Plays on: ${label}`}>
-      {(["desktop", "tablet", "mobile"] as const).map((d) => {
-        const Icon = DEVICE_ICON[d];
-        const on = devices.includes(d);
+    <span className="inline-flex items-center gap-1" title={label}>
+      {(["desktop", "tablet", "mobile"] as const).map((dv) => {
+        const Icon = DEVICE_ICON[dv];
+        const on = devices.includes(dv);
         const tone = onMedia ? (on ? "text-on-media" : "text-on-media/30") : on ? "text-ink" : "text-line-strong";
-        return <Icon key={d} size={compact ? 15 : 17} className={tone} />;
+        return <Icon key={dv} size={compact ? 15 : 17} className={tone} />;
       })}
-      <span className="sr-only">Plays on: {label}</span>
+      <span className="sr-only">{label}</span>
     </span>
   );
-}
-
-/** What kind of experience this is: the main distinction users navigate by. */
-export const TYPE_LABEL = { game: "Game", "ai-tool": "Creative tool" } as const;
-
-export function KindTag({ kind, multiplayer }: { kind: "game" | "ai-tool"; multiplayer?: boolean }) {
-  const label = kind === "ai-tool" ? "Creative tool" : multiplayer ? "Multiplayer game" : "Browser game";
-  return <span className="text-label text-ink-2">{label}</span>;
 }

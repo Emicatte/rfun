@@ -44,7 +44,7 @@
   --color-on-media: #f2f4f1;
   --color-on-media-2: #b9c4be;
 
-  --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest Variable", "Onest", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
 
   /* type scale: size / line-height / tracking / weight travel together */
   --text-display: clamp(2.05rem, 1.2rem + 3.6vw, 4.5rem);
@@ -135,6 +135,9 @@
   h3,
   h4 {
     text-wrap: balance;
+    /* Long single words (de "Datenschutzerklärung", ru "Конфиденциальность") must not run off a phone screen. */
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
   p {
     text-wrap: pretty;
@@ -419,17 +422,19 @@
 
   .table-plain {
     width: 100%;
-    text-align: left;
+    text-align: start;
     font-size: var(--text-body-sm);
   }
   .table-plain th {
     font-weight: 600;
     color: var(--color-ink-2);
-    padding: 0.6rem 1rem 0.6rem 0;
+    padding-block: 0.6rem;
+    padding-inline: 0 1rem;
   }
   .table-plain td,
   .table-plain tbody th {
-    padding: 0.75rem 1rem 0.75rem 0;
+    padding-block: 0.75rem;
+    padding-inline: 0 1rem;
     border-top: 1px solid var(--color-line);
     vertical-align: middle;
   }
@@ -534,4 +539,16 @@ dialog::backdrop {
   .card-interactive:focus-within {
     transform: none;
   }
+}
+
+/*
+ * Arabic: letters join, so negative tracking (or any) would pull them apart; the Arabic face
+ * also needs a little more line height than Onest's tight headings.
+ */
+:lang(ar),
+:lang(ar) * {
+  letter-spacing: normal !important;
+}
+:lang(ar) :is(h1, h2, h3, .text-display, .text-h1, .text-h2) {
+  line-height: 1.3;
 }
