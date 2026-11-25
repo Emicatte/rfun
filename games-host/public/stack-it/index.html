@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Unity Web Player | Stack It</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-stage">
+      <div id="unity-container">
+        <div id="unity-game">
+          <canvas id="unity-canvas" width=720 height=1280 tabindex="-1"></canvas>
+          <div id="unity-loading-bar">
+            <div id="unity-logo"></div>
+            <div id="unity-progress-bar-empty">
+              <div id="unity-progress-bar-full"></div>
+            </div>
+          </div>
+          <div id="unity-warning"> </div>
+        </div>
+        <div id="unity-footer">
+          <div id="unity-footer-left">
+            <div id="unity-logo-title-footer"></div>
+            <div id="unity-build-title">Stack It</div>
+          </div>
+          <div id="unity-footer-right">
+            <div id="unity-fullscreen-button" title="Fullscreen"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var container = document.querySelector("#unity-container");
+      var stage = document.querySelector("#unity-stage");
+      var gameFrame = document.querySelector("#unity-game");
+      var fullscreenButton = document.querySelector("#unity-fullscreen-button");
+      var isMobile = (function () {
+        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === "boolean")
+          return navigator.userAgentData.mobile;
+        return /Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent || "");
+      })();
+      var portraitAspect = 9 / 16;
+      var footerReserve = 46;
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
+        }
+        var div = document.createElement("div");
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == "error") div.style = "background: red; padding: 10px;";
+        else {
+          if (type == "warning") div.style = "background: yellow; padding: 10px;";
+          setTimeout(function () {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      function getViewportSize() {
+        var width = window.innerWidth || document.documentElement.clientWidth || 0;
+        var height = window.innerHeight || document.documentElement.clientHeight || 0;
+
+        if (window.visualViewport) {
+          width = Math.min(width, Math.round(window.visualViewport.width));
+          height = Math.min(height, Math.round(window.visualViewport.height));
+        }
+
+        return { width: Math.max(1, width), height: Math.max(1, height) };
+      }
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      // Desktop only: centered portrait gameplay with footer under it.
+      // Mobile keeps a normal full-viewport canvas and hides the footer.
+      function applyLayout() {
+        if (isMobile) {
+          container.style.width = "100%";
+          container.style.height = "100%";
+          gameFrame.style.width = "100%";
+          gameFrame.style.height = "100%";
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
+          return;
+        }
+
+        var size = getViewportSize();
+        var viewW = size.width;
+        var viewH = size.height;
+        var availableHeight = Math.max(1, viewH - footerReserve);
+        var width = viewW;
+        var height = Math.round(width / portraitAspect);
+
+        if (height > availableHeight) {
+          height = availableHeight;
+          width = Math.round(height * portraitAspect);
+        }
+
+        container.style.width = width + "px";
+        container.style.height = (height + footerReserve) + "px";
+        gameFrame.style.width = width + "px";
+        gameFrame.style.height = height + "px";
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+      }
+
+      function scheduleLayout() {
+        applyLayout();
+        setTimeout(applyLayout, 50);
+        setTimeout(applyLayout, 250);
+      }
+
+      function requestDesktopFullscreen() {
+        if (isMobile)
+          return;
+
+        var target = stage;
+        if (!target)
+          return;
+
+        if (isFullscreenActive()) {
+          if (document.exitFullscreen)
+            document.exitFullscreen();
+          else if (document.webkitExitFullscreen)
+            document.webkitExitFullscreen();
+          return;
+        }
+
+        if (target.requestFullscreen)
+          target.requestFullscreen();
+        else if (target.webkitRequestFullscreen)
+          target.webkitRequestFullscreen();
+
+        scheduleLayout();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/GSS-0006 StackIt.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/GSS-0006 StackIt.data",
+        frameworkUrl: buildUrl + "/GSS-0006 StackIt.framework.js",
+        codeUrl: buildUrl + "/GSS-0006 StackIt.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Stack It",
+        productVersion: "1.0",
+        showBanner: unityShowBanner,
+      };
+
+      if (isMobile) {
+        container.classList.add("unity-mobile");
+        stage.classList.add("unity-mobile");
+      } else {
+        container.classList.add("unity-desktop");
+        stage.classList.add("unity-desktop");
+      }
+
+
+      applyLayout();
+      window.addEventListener("resize", applyLayout);
+      window.addEventListener("orientationchange", scheduleLayout);
+      document.addEventListener("fullscreenchange", scheduleLayout);
+      document.addEventListener("webkitfullscreenchange", scheduleLayout);
+      if (window.visualViewport)
+        window.visualViewport.addEventListener("resize", applyLayout);
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          applyLayout();
+          if (fullscreenButton) {
+            fullscreenButton.onclick = () => {
+              requestDesktopFullscreen();
+            };
+          }
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
