@@ -64,6 +64,19 @@ export const CATALOG_IT: CatalogText = {
     "StareOutGames, as named in the build": "StareOutGames, come indicato nella build",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio nella build)",
     "Game Surge Studios (shown on its loading screen)": "Game Surge Studios (indicato nella schermata di caricamento)",
+    "First corner": "Primo angolo",
+    "Gems on the way": "Gemme lungo la strada",
+    "A new board": "Una nuova griglia",
+    "Counting mines": "Contare le mine",
+    "Stacking": "Si impila",
+    "Tower over": "Torre finita",
+    "How to play": "Come si gioca",
+    "On the highway": "In autostrada",
+    "New best": "Nuovo record",
+    "Captured from the unmodified Unity build: menus in headless Chrome, play screens in Chrome on a computer.": "Catturate dalla build Unity originale: i menu in Chrome senza interfaccia, le schermate di gioco in Chrome su un computer.",
+    "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (consegnato da loro; la build indica DefaultCompany)",
+    "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio nella build)",
+    "Cartoon traffic crashes. No chat.": "Incidenti stradali in stile cartone. Niente chat.",
   },
   products: {
     scrapline: {
@@ -202,6 +215,75 @@ export const CATALOG_IT: CatalogText = {
       ],
       featuredHeadline: "Aspetta il momento. Spara.",
       featuredBlurb: "Una lancetta che gira, una fila di orologi e un solo tasto. Colpisci l'orologio successivo o la partita finisce.",
+    },
+    "endless-turns": {
+      tagline: "Tocca per far girare la pallina a ogni angolo di un muro infinito.",
+      description:
+        "Una pallina rotola sulla cima di un muro che continua a piegare a destra e a sinistra. Tocca per farle girare ogni angolo: se tocchi nel momento sbagliato cade giù e la partita finisce. Ogni curva vale un punto, le gemme lungo la strada vengono contate e la tua partita migliore resta sullo schermo. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un solo tocco, tutto sta nel tempismo",
+        "Un punto per ogni angolo",
+        "Gemme da raccogliere lungo la strada",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Fai girare la pallina all'angolo" },
+        { input: "Tasto Replay", action: "Inizia una nuova partita" },
+      ],
+      featuredHeadline: "Tocca all'angolo.",
+      featuredBlurb: "Una pallina su un muro infinito che cambia direzione. Falla girare a ogni angolo, o la vedrai cadere.",
+    },
+    "minesweeping": {
+      tagline: "Ripulisci la griglia senza toccare una mina.",
+      description:
+        "Il classico campo minato. Scegli Easy, Medium o Hard, poi tocca le caselle blu per scoprirle: un numero indica quante mine toccano quella casella e le zone vuote si aprono da sole. Se scopri una mina è game over, con Restart e Menu. Mentre giochi scorre un timer. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Tre livelli di difficoltà: Easy, Medium, Hard",
+        "I numeri indicano le mine intorno a ogni casella",
+        "Le zone vuote si aprono da sole",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca una casella", action: "Scoprila" },
+        { input: "Tasto ×", action: "Esci dalla griglia" },
+      ],
+      featuredHeadline: "Leggi i numeri.",
+      featuredBlurb: "Il classico campo minato in tre misure. Ogni numero è un indizio; un tocco sbagliato e finisce.",
+    },
+    "stack-it": {
+      tagline: "Lascia cadere ogni blocco sulla torre. Quello che sporge viene tagliato.",
+      description:
+        "Un blocco scorre sopra la torre: tocca per lasciarlo cadere. La parte che sporge oltre il bordo viene tagliata, quindi il blocco successivo è più piccolo, e un blocco che manca la torre la fa finire. Ogni blocco posato vale un punto, il tuo record resta salvato e i colori cambiano da una torre all'altra. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un tocco per ogni blocco",
+        "Quello che sporge viene tagliato: conta la precisione",
+        "Record salvato",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Lascia cadere il blocco in movimento" },
+        { input: "Tocca dopo un errore", action: "Inizia una nuova torre" },
+      ],
+      featuredHeadline: "Tocca. Lascia. Più in alto.",
+      featuredBlurb: "Fai cadere blocchi scorrevoli su una torre. Se manchi il bordo, il blocco dopo è più piccolo.",
+    },
+    "bicycles-race": {
+      tagline: "Pedala lungo un'autostrada trafficata e schiva il traffico.",
+      description:
+        "Vai in bicicletta su un'autostrada piena di auto e camion. Scorri a sinistra o a destra per cambiare corsia e scorri in su per accelerare; raccogli i cubi verdi sulla strada e stai lontano dal traffico, perché un incidente chiude la corsa. Il punteggio sale mentre avanzi e il tuo record resta sullo schermo. Nella schermata iniziale si chiama Highway Hustle. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Scorri per cambiare corsia, scorri in su per accelerare",
+        "Cubi da raccogliere sulla strada",
+        "Più biciclette tra cui scegliere",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Scorri o trascina a sinistra / destra", action: "Cambia corsia" },
+        { input: "Scorri o trascina in su", action: "Accelera" },
+        { input: "Tasto clacson", action: "Suona il clacson" },
+      ],
+      featuredHeadline: "Occhio al traffico.",
+      featuredBlurb: "Una bici, un'autostrada trafficata e una sola regola: non farti investire. Scorri per schivare, in su per andare più veloce.",
     },
   },
 };

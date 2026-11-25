@@ -64,6 +64,19 @@ export const CATALOG_TR: CatalogText = {
     "StareOutGames, as named in the build": "StareOutGames, derlemede belirtildiği gibi",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (derlemede gamesurgestudio)",
     "Game Surge Studios (shown on its loading screen)": "Game Surge Studios (yükleme ekranında görünür)",
+    "First corner": "İlk köşe",
+    "Gems on the way": "Yoldaki mücevherler",
+    "A new board": "Yeni bir tahta",
+    "Counting mines": "Mayınları saymak",
+    "Stacking": "Üst üste",
+    "Tower over": "Kule bitti",
+    "How to play": "Nasıl oynanır",
+    "On the highway": "Otoyolda",
+    "New best": "Yeni rekor",
+    "Captured from the unmodified Unity build: menus in headless Chrome, play screens in Chrome on a computer.": "Değiştirilmemiş Unity derlemesinden alındı: menüler arayüzsüz Chrome'da, oyun ekranları bir bilgisayardaki Chrome'da.",
+    "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (stüdyonun teslimi; derlemede DefaultCompany yazar)",
+    "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (derlemede GameSurgeStudio)",
+    "Cartoon traffic crashes. No chat.": "Çizgi film tarzı trafik kazaları. Sohbet yok.",
   },
   products: {
     scrapline: {
@@ -202,6 +215,75 @@ export const CATALOG_TR: CatalogText = {
       ],
       featuredHeadline: "Anı bekle. Ateş et.",
       featuredBlurb: "Dönen bir ibre, bir sıra saat ve tek bir tuş. Bir sonraki saati vur ya da oyun biter.",
+    },
+    "endless-turns": {
+      tagline: "Sonsuz bir duvarın her köşesinde topu döndürmek için dokun.",
+      description:
+        "Bir top, sürekli sağa sola kıvrılan bir duvarın üstünde yuvarlanır. Her köşede dönmesi için dokun: yanlış anda dokunursan düşer ve oyun biter. Her dönüş bir puandır, yoldaki mücevherler sayılır ve en iyi oyunun ekranda kalır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Tek dokunuş, her şey zamanlamada",
+        "Her köşe için bir puan",
+        "Yolda toplanacak mücevherler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Topu köşede döndür" },
+        { input: "Tekrar düğmesi", action: "Yeni oyun başlat" },
+      ],
+      featuredHeadline: "Köşede dokun.",
+      featuredBlurb: "Yön değiştiren sonsuz bir duvarda bir top. Her köşede döndür, yoksa düşer.",
+    },
+    "minesweeping": {
+      tagline: "Hiçbir mayına dokunmadan tahtayı temizle.",
+      description:
+        "Klasik mayın tarlası. Easy, Medium ya da Hard'ı seç, sonra mavi karelere dokunarak aç: bir sayı o kareye kaç mayının değdiğini gösterir, boş alanlar kendiliğinden açılır. Bir mayın açarsan oyun biter; Restart ve Menu çıkar. Oynarken bir sayaç işler. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Üç zorluk: Easy, Medium, Hard",
+        "Sayılar her karenin çevresindeki mayınları gösterir",
+        "Boş alanlar kendiliğinden açılır",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir kareye dokun veya tıkla", action: "Kareyi aç" },
+        { input: "× düğmesi", action: "Tahtadan çık" },
+      ],
+      featuredHeadline: "Sayıları oku.",
+      featuredBlurb: "Üç boyutta klasik mayın tarlası. Her sayı bir ipucu; tek yanlış dokunuş oyunu bitirir.",
+    },
+    "stack-it": {
+      tagline: "Her bloğu kulenin üstüne bırak. Taşan kısım kesilir.",
+      description:
+        "Bir blok kulenin üstünde kayar: bırakmak için dokun. Kenardan taşan kısım kesilir, bu yüzden sonraki blok daha küçüktür; kuleyi ıskalayan bir blok da kuleyi bitirir. Yerleştirdiğin her blok bir puandır, rekorun saklanır ve renkler bir kuleden diğerine değişir. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Her blok için bir dokunuş",
+        "Taşan kısım kesilir: hassasiyet önemli",
+        "Rekor saklanır",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Kayan bloğu bırak" },
+        { input: "Iskaladıktan sonra dokun", action: "Yeni bir kule başlat" },
+      ],
+      featuredHeadline: "Dokun. Bırak. Daha yükseğe.",
+      featuredBlurb: "Kayan blokları bir kulenin üstüne bırak. Kenarı kaçırırsan sonraki blok küçülür.",
+    },
+    "bicycles-race": {
+      tagline: "Kalabalık bir otoyolda bisiklet sür, trafiğin arasından geç.",
+      description:
+        "Arabalar ve kamyonlarla dolu bir otoyolda bisiklet sürüyorsun. Şerit değiştirmek için sola ya da sağa, hızlanmak için yukarı kaydır; yoldaki yeşil küpleri topla ve trafikten uzak dur, çünkü bir çarpışma yolculuğu bitirir. İlerledikçe puan artar ve rekorun ekranda kalır. Başlık ekranında adı Highway Hustle'dır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Şerit değiştirmek için kaydır, hızlanmak için yukarı kaydır",
+        "Yolda toplanacak küpler",
+        "Seçilebilecek birkaç bisiklet",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sola / sağa kaydır veya sürükle", action: "Şerit değiştir" },
+        { input: "Yukarı kaydır veya sürükle", action: "Hızlan" },
+        { input: "Korna düğmesi", action: "Korna çal" },
+      ],
+      featuredHeadline: "Trafiğe dikkat.",
+      featuredBlurb: "Bir bisiklet, kalabalık bir otoyol ve tek bir kural: çarpılma. Kaçmak için kaydır, hızlanmak için yukarı.",
     },
   },
 };

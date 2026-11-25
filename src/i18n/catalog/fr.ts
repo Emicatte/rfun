@@ -64,6 +64,19 @@ export const CATALOG_FR: CatalogText = {
     "StareOutGames, as named in the build": "StareOutGames, tel qu'indiqué dans la build",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio dans la build)",
     "Game Surge Studios (shown on its loading screen)": "Game Surge Studios (indiqué sur son écran de chargement)",
+    "First corner": "Premier virage",
+    "Gems on the way": "Des gemmes en chemin",
+    "A new board": "Une nouvelle grille",
+    "Counting mines": "Compter les mines",
+    "Stacking": "On empile",
+    "Tower over": "Fin de la tour",
+    "How to play": "Comment jouer",
+    "On the highway": "Sur l'autoroute",
+    "New best": "Nouveau record",
+    "Captured from the unmodified Unity build: menus in headless Chrome, play screens in Chrome on a computer.": "Capturées depuis la build Unity d'origine : les menus dans Chrome sans interface, les écrans de jeu dans Chrome sur un ordinateur.",
+    "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (livré par le studio ; la build indique DefaultCompany)",
+    "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio dans la build)",
+    "Cartoon traffic crashes. No chat.": "Accidents de la route façon dessin animé. Pas de chat.",
   },
   products: {
     scrapline: {
@@ -202,6 +215,75 @@ export const CATALOG_FR: CatalogText = {
       ],
       featuredHeadline: "Attendez le bon moment. Tirez.",
       featuredBlurb: "Une aiguille qui tourne, une rangée d'horloges et un seul bouton. Touchez l'horloge suivante ou la partie est finie.",
+    },
+    "endless-turns": {
+      tagline: "Touchez pour faire tourner la bille à chaque angle d'un mur sans fin.",
+      description:
+        "Une bille roule sur le haut d'un mur qui tourne sans cesse à gauche et à droite. Touchez pour lui faire prendre chaque angle : touchez au mauvais moment et elle tombe, la partie est finie. Chaque virage rapporte un point, les gemmes en chemin sont comptées et votre meilleure partie reste à l'écran. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une seule touche, tout est dans le timing",
+        "Un point par angle",
+        "Des gemmes à ramasser en chemin",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Faire tourner la bille à l'angle" },
+        { input: "Bouton Rejouer", action: "Lancer une nouvelle partie" },
+      ],
+      featuredHeadline: "Touchez à l'angle.",
+      featuredBlurb: "Une bille sur un mur sans fin qui change de direction. Tournez à chaque angle, sinon elle tombe.",
+    },
+    "minesweeping": {
+      tagline: "Videz la grille sans toucher une seule mine.",
+      description:
+        "Le démineur classique. Choisissez Easy, Medium ou Hard, puis touchez les cases bleues pour les découvrir : un chiffre indique combien de mines touchent cette case, et les zones vides s'ouvrent d'elles-mêmes. Découvrez une mine et c'est game over, avec Restart et Menu. Un chronomètre tourne pendant la partie. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Trois difficultés : Easy, Medium, Hard",
+        "Les chiffres indiquent les mines autour de chaque case",
+        "Les zones vides s'ouvrent toutes seules",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer une case", action: "La découvrir" },
+        { input: "Bouton ×", action: "Quitter la grille" },
+      ],
+      featuredHeadline: "Lisez les chiffres.",
+      featuredBlurb: "Le démineur classique en trois tailles. Chaque chiffre est un indice ; une erreur et c'est fini.",
+    },
+    "stack-it": {
+      tagline: "Lâchez chaque bloc sur la tour. Ce qui dépasse est coupé.",
+      description:
+        "Un bloc glisse au-dessus de la tour : touchez pour le lâcher. La partie qui dépasse du bord est coupée, le bloc suivant est donc plus petit, et un bloc qui rate la tour y met fin. Chaque bloc posé rapporte un point, votre record est gardé et les couleurs changent d'une tour à l'autre. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une touche par bloc",
+        "Ce qui dépasse est coupé : la précision compte",
+        "Record conservé",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Lâcher le bloc en mouvement" },
+        { input: "Toucher après un raté", action: "Commencer une nouvelle tour" },
+      ],
+      featuredHeadline: "Touchez. Lâchez. Plus haut.",
+      featuredBlurb: "Lâchez des blocs glissants sur une tour. Ratez le bord et le bloc suivant rétrécit.",
+    },
+    "bicycles-race": {
+      tagline: "Roulez à vélo sur une autoroute chargée et faufilez-vous dans la circulation.",
+      description:
+        "Vous roulez à vélo sur une autoroute pleine de voitures et de camions. Balayez à gauche ou à droite pour changer de voie et vers le haut pour accélérer ; ramassez les cubes verts sur la route et gardez vos distances, car un accident met fin à la course. Le score grimpe à mesure que vous avancez et votre record reste à l'écran. Son écran titre l'appelle Highway Hustle. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Balayer pour changer de voie, vers le haut pour accélérer",
+        "Des cubes à ramasser sur la route",
+        "Plusieurs vélos au choix",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Balayer ou glisser à gauche / droite", action: "Changer de voie" },
+        { input: "Balayer ou glisser vers le haut", action: "Accélérer" },
+        { input: "Bouton klaxon", action: "Klaxonner" },
+      ],
+      featuredHeadline: "Attention à la circulation.",
+      featuredBlurb: "Un vélo, une autoroute chargée et une seule règle : ne pas se faire renverser. Balayez pour esquiver, vers le haut pour aller plus vite.",
     },
   },
 };

@@ -56,6 +56,14 @@ test.describe("Unity games", () => {
     { slug: "emoji-down-the-hill", name: "Emoji Down The Hill", steps: [[0.5, 0.5], [0.25, 0.7], [0.75, 0.7]], swipes: [], panel: true },
     // Endless, then Shoot.
     { slug: "shootyclocks", name: "ShootyClocks", steps: [[0.5, 0.59], [0.5, 0.95]], swipes: [], panel: true },
+    // A tap starts the ball rolling, the next one turns it at the corner.
+    { slug: "endless-turns", name: "EndlessTurns", steps: [[0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
+    // Easy on the menu opens an 8 x 8 board.
+    { slug: "minesweeping", name: "Minesweeping", steps: [[0.5, 0.42]], swipes: [], panel: true },
+    // Tap to start, then drop two blocks.
+    { slug: "stack-it", name: "Stack It", steps: [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
+    // A tap moves on from the how-to-play screens.
+    { slug: "bicycles-race", name: "Bicycles Race", steps: [[0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
   ] as const) {
     test(`${g.name} loads from the games host, starts from its menu and comes back`, async ({ page }) => {
       const errors: string[] = [];
@@ -134,6 +142,12 @@ test.describe("Unity games", () => {
     expect(csp).toContain(`connect-src 'self' data: blob: ${STUDIO_PANEL};`);
     expect(csp).toContain("frame-ancestors 'self' http://localhost:3100");
     expect((await request.get(`${GAMES}/..%2f..%2fpackage.json`)).status()).toBeGreaterThanOrEqual(400);
+    // Stored Brotli-compressed by us (came uncompressed): served as br with Unity's own type.
+    for (const path of ["minesweeping/Build/GSS-0005%20Minesweeping.wasm.br", "bicycles-race/Build/GSS-0008%20BicyclesRace.data.br"]) {
+      const br = await request.head(`${GAMES}/${path}`);
+      expect(br.status(), path).toBe(200);
+      expect(br.headers()["content-encoding"], path).toBe("br");
+    }
     const gz = await request.head(`${GAMES}/jellymerge/Build/GSS-0001%20JellyMerge.wasm.gz`);
     expect(gz.status()).toBe(200);
     expect(gz.headers()["content-encoding"]).toBe("gzip");

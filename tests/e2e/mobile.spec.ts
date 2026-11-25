@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -96,12 +96,15 @@ test("JellyMerge plays by touch on a phone, inside the portal", async ({ page })
   expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
 });
 
-test("Emoji Down The Hill and ShootyClocks play by touch on a phone", async ({ page }) => {
-  test.setTimeout(300_000);
+test("Game Surge Studios' games play by touch on a phone", async ({ page }) => {
+  test.setTimeout(600_000);
   // The studio panel stand-in comes with stubExternalProducts (beforeEach).
   for (const [slug, taps] of [
     ["emoji-down-the-hill", [[0.5, 0.5], [0.25, 0.7], [0.75, 0.7]]],
     ["shootyclocks", [[0.5, 0.59], [0.5, 0.95]]],
+    ["endless-turns", [[0.5, 0.5], [0.5, 0.5]]],
+    ["stack-it", [[0.5, 0.5], [0.5, 0.5]]],
+    ["bicycles-race", [[0.5, 0.5], [0.5, 0.5]]],
   ] as const) {
     await page.goto(`/arcade/${slug}`);
     await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });

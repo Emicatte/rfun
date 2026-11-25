@@ -36,7 +36,7 @@ describe("games host headers", () => {
 
 describe("player config", () => {
   const player = readFileSync(join(root, "player.js"), "utf8");
-  it.each(["dominobreak", "pizza-panic", "jellymerge", "emoji-down-the-hill", "shootyclocks"])("every build file %s needs is present", (id) => {
+  it.each(["dominobreak", "pizza-panic", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race"])("every build file %s needs is present", (id) => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
@@ -50,7 +50,7 @@ describe("player config", () => {
   it("lets only Game Surge Studios' games reach their studio panel", () => {
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const withPanel = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
-    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks"]);
+    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race"]);
     // The exact origin, checked as an origin (not a suffix), and only for a game that has the flag.
     expect(player).toContain('currentGame?.studioPanel && url.origin === "https://panelstatus-default-rtdb.firebaseio.com"');
   });
@@ -76,6 +76,23 @@ function sections(wasm: Buffer) {
   }
   return out;
 }
+
+describe("builds stored Brotli-compressed by us", () => {
+  // Minesweeping, Stack It and Bicycles Race came uncompressed; tools/brotli.mjs stores them as .br.
+  // The browser undoes Content-Encoding: br, so the game must get valid Unity files back.
+  it.each([
+    ["minesweeping", "GSS-0005 Minesweeping"],
+    ["stack-it", "GSS-0006 StackIt"],
+    ["bicycles-race", "GSS-0008 BicyclesRace"],
+  ])("%s decompresses to a WebAssembly module and Unity data", (dir, name) => {
+    const build = join(root, dir, "Build");
+    const wasm = brotliDecompressSync(readFileSync(join(build, `${name}.wasm.br`)));
+    expect([...wasm.subarray(0, 4)]).toEqual([0x00, 0x61, 0x73, 0x6d]);
+    const data = brotliDecompressSync(readFileSync(join(build, `${name}.data.br`)));
+    expect(data.subarray(0, 16).toString("latin1")).toContain("UnityWebData");
+    expect(brotliDecompressSync(readFileSync(join(build, `${name}.framework.js.br`))).toString("utf8", 0, 200)).toMatch(/function|var|unityFramework/);
+  });
+});
 
 describe("Pizza Panic's phone module", () => {
   it("is the same code with a 256 MB starting heap", () => {

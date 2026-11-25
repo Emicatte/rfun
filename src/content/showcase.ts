@@ -49,6 +49,22 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#fff1d6",
     art: { src: "/media/shootyclocks/title-screen.webp", alt: "ShootyClocks title screen.", width: 448, height: 848 },
   },
+  "endless-turns": {
+    tint: "#fbeec2",
+    art: { src: "/media/endless-turns/first-turn.webp", alt: "EndlessTurns: a ball turning the corner of a dark blue wall, on yellow.", width: 480, height: 848 },
+  },
+  minesweeping: {
+    tint: "#dfe4f0",
+    art: { src: "/media/minesweeping/numbers.webp", alt: "Minesweeping: a board with numbers uncovered among blue tiles.", width: 480, height: 853 },
+  },
+  "stack-it": {
+    tint: "#dcecf2",
+    art: { src: "/media/stack-it/stacking.webp", alt: "Stack It: a small tower of blue blocks.", width: 480, height: 853 },
+  },
+  "bicycles-race": {
+    tint: "#e4f3df",
+    art: { src: "/media/bicycles-race/riding.webp", alt: "Bicycles Race: a cyclist on a highway among cars.", width: 480, height: 848 },
+  },
   "ring-shift": {
     tint: "#e5e3ee",
     art: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },

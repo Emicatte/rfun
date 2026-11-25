@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic, JellyMerge, Emoji Down The Hill, ShootyClocks) from **their own origin**. The portal
+Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -18,6 +18,10 @@ public/
   shootyclocks/                        GSS-0003_ShootyClocks.zip, unchanged (Unity 6, gzip build)
   jellymerge/                          GSS-0001_JellyMerge.zip, unchanged (Unity, gzip build; file
                                        names keep Unity's space, requested as %20)
+  endless-turns/                       GSS-0004_EndlessTurns.zip, unchanged (Unity 6, gzip build)
+  minesweeping/                        GSS-0005_Minesweeping.zip   } came uncompressed: stored as
+  stack-it/                            GSS-0006_StackIt.zip        } .br by tools/brotli.mjs (same
+  bicycles-race/                       GSS-0008_BicyclesRace.zip   } bytes once the browser decodes)
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -71,8 +75,9 @@ is a decision for the game's owner and needs a privacy notice and consent first.
 
 ### Game Surge Studios' control panel (the one outside address)
 
-The three Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
-ShootyClocks) talk to their studio's Firebase Realtime Database,
+The Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
+ShootyClocks, GSS-0004 EndlessTurns, GSS-0005 Minesweeping, GSS-0006 Stack It, GSS-0008 Bicycles
+Race) talk to their studio's Firebase Realtime Database,
 `https://panelstatus-default-rtdb.firebaseio.com`:
 
 - `Games/<game>/ServiceStatus.json`, read before the game starts and then every second or two.
@@ -85,7 +90,8 @@ ShootyClocks) talk to their studio's Firebase Realtime Database,
 The owner allowed this on 2026-11-20. So `connect-src` (headers.mjs, `STUDIO_PANEL`) has that one
 origin, and `player.js` lets only games flagged `studioPanel: true` use it; any other Firebase
 call, or one from another game, fails as a network error. The games' catalog pages say that play
-time goes to the studio. On 2026-11-20 the live panel answered `0` for all three games. Tests
+time goes to the studio. On 2026-11-20 the live panel answered `0` for the first three games, on 2026-11-25 for
+Minesweeping and Bicycles Race (checked from a real browser). Tests
 never reach it: `tests/e2e/helpers.ts` stands in for it with the same answer.
 
 JellyMerge does not keep its level across a reload, with Unity's own `index.html` too: that is the
@@ -103,3 +109,19 @@ the config: `PORTAL_ORIGINS="https://<portal>" npm run games:vercel-json`.
 Unzip it into `public/<id>/` without changing anything, add an entry to `GAMES` in `player.js`
 with the values from its exported `index.html`, then add the product in the admin with
 launch mode "Played here, served by the games host" and URL `<games host>/player.html?game=<id>`.
+
+### Pre-compressed builds
+
+Minesweeping, Stack It and Bicycles Race came as uncompressed builds (45–76 MB each). Their
+`.data`, `.framework.js` and `.wasm` are stored Brotli-compressed (`node games-host/tools/brotli.mjs
+<files>`, quality 11; 30–70 % smaller for data, about 1/6 for wasm) and served with
+`Content-Encoding: br`: the browser decodes them, so the game gets byte-identical files (checked
+against the originals, and in `tests/unit/games-host.test.ts`). Bicycles Race's data stays 28 MB
+(textures and sound are already compressed).
+
+### Input in headless Chrome
+
+Minesweeping's tiles and Bicycles Race's Play button react to a real pointer (tested in a desktop
+browser on 2026-11-25) but not to Playwright's synthetic mouse in headless Chrome, so the e2e tests
+stop at their menus (Easy, the how-to-play screens). Their play screenshots were taken in a desktop
+browser.

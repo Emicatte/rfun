@@ -64,6 +64,19 @@ export const CATALOG_DE: CatalogText = {
     "StareOutGames, as named in the build": "StareOutGames, wie im Build angegeben",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio im Build)",
     "Game Surge Studios (shown on its loading screen)": "Game Surge Studios (auf dem Ladebildschirm genannt)",
+    "First corner": "Erste Ecke",
+    "Gems on the way": "Edelsteine unterwegs",
+    "A new board": "Ein neues Feld",
+    "Counting mines": "Minen zählen",
+    "Stacking": "Stapeln",
+    "Tower over": "Turm vorbei",
+    "How to play": "So wird gespielt",
+    "On the highway": "Auf der Autobahn",
+    "New best": "Neuer Rekord",
+    "Captured from the unmodified Unity build: menus in headless Chrome, play screens in Chrome on a computer.": "Aufgenommen aus dem unveränderten Unity-Build: Menüs in Headless-Chrome, Spielszenen in Chrome auf einem Computer.",
+    "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (Lieferung des Studios; der Build nennt DefaultCompany)",
+    "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio im Build)",
+    "Cartoon traffic crashes. No chat.": "Verkehrsunfälle im Cartoon-Stil. Kein Chat.",
   },
   products: {
     scrapline: {
@@ -202,6 +215,75 @@ export const CATALOG_DE: CatalogText = {
       ],
       featuredHeadline: "Den Moment abwarten. Schießen.",
       featuredBlurb: "Ein kreisender Zeiger, eine Reihe Uhren und eine einzige Taste. Triff die nächste Uhr, sonst ist die Runde vorbei.",
+    },
+    "endless-turns": {
+      tagline: "Tippe, damit die Kugel an jeder Ecke einer endlosen Mauer abbiegt.",
+      description:
+        "Eine Kugel rollt oben auf einer Mauer, die immer wieder nach links und rechts abknickt. Tippe, damit sie um jede Ecke biegt: Tippst du im falschen Moment, fällt sie hinunter und die Runde ist vorbei. Jede Kurve ist ein Punkt, Edelsteine unterwegs werden gezählt und deine beste Runde bleibt auf dem Bildschirm. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen, alles eine Frage des Timings",
+        "Ein Punkt für jede Ecke",
+        "Edelsteine zum Einsammeln",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Die Kugel an der Ecke abbiegen lassen" },
+        { input: "Wiederholen-Taste", action: "Neue Runde starten" },
+      ],
+      featuredHeadline: "Tippen an der Ecke.",
+      featuredBlurb: "Eine Kugel auf einer endlosen, verwinkelten Mauer. Biege an jeder Ecke ab, sonst fällt sie.",
+    },
+    "minesweeping": {
+      tagline: "Räum das Feld, ohne eine Mine zu treffen.",
+      description:
+        "Der Minesweeper-Klassiker. Wähle Easy, Medium oder Hard und tippe auf die blauen Felder, um sie aufzudecken: Eine Zahl zeigt, wie viele Minen dieses Feld berühren, und leere Bereiche öffnen sich von selbst. Deckst du eine Mine auf, heißt es Game over, mit Restart und Menu. Während du spielst, läuft eine Uhr. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Drei Schwierigkeitsgrade: Easy, Medium, Hard",
+        "Zahlen zeigen die Minen rund um jedes Feld",
+        "Leere Bereiche öffnen sich von selbst",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Feld antippen oder anklicken", action: "Aufdecken" },
+        { input: "×-Taste", action: "Das Feld verlassen" },
+      ],
+      featuredHeadline: "Lies die Zahlen.",
+      featuredBlurb: "Der Minesweeper-Klassiker in drei Größen. Jede Zahl ist ein Hinweis; ein falscher Tipp, und es ist vorbei.",
+    },
+    "stack-it": {
+      tagline: "Lass jeden Block auf den Turm fallen. Was übersteht, wird abgeschnitten.",
+      description:
+        "Ein Block gleitet über den Turm: Tippe, um ihn fallen zu lassen. Was über den Rand hinausragt, wird abgeschnitten, also ist der nächste Block kleiner, und ein Block, der den Turm verfehlt, beendet ihn. Jeder gesetzte Block ist ein Punkt, dein Rekord wird gespeichert und die Farben wechseln von Turm zu Turm. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen pro Block",
+        "Überstand wird abgeschnitten: Präzision zählt",
+        "Rekord gespeichert",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Den gleitenden Block fallen lassen" },
+        { input: "Tippen nach einem Fehlwurf", action: "Neuen Turm beginnen" },
+      ],
+      featuredHeadline: "Tippen. Fallen lassen. Höher.",
+      featuredBlurb: "Lass gleitende Blöcke auf einen Turm fallen. Verfehlst du die Kante, wird der nächste Block kleiner.",
+    },
+    "bicycles-race": {
+      tagline: "Fahr mit dem Fahrrad über eine volle Autobahn und schlängel dich durch den Verkehr.",
+      description:
+        "Du fährst mit dem Fahrrad über eine Autobahn voller Autos und Lastwagen. Wische nach links oder rechts, um die Spur zu wechseln, und nach oben, um schneller zu werden; sammle die grünen Würfel auf der Straße und halte Abstand zum Verkehr, denn ein Unfall beendet die Fahrt. Der Punktestand steigt unterwegs, und dein Rekord bleibt auf dem Bildschirm. Auf dem Titelbildschirm heißt es Highway Hustle. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Wischen zum Spurwechsel, nach oben zum Beschleunigen",
+        "Würfel zum Einsammeln",
+        "Mehrere Fahrräder zur Auswahl",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Nach links / rechts wischen oder ziehen", action: "Spur wechseln" },
+        { input: "Nach oben wischen oder ziehen", action: "Beschleunigen" },
+        { input: "Hupen-Taste", action: "Hupen" },
+      ],
+      featuredHeadline: "Achtung, Verkehr.",
+      featuredBlurb: "Ein Fahrrad, eine volle Autobahn und eine Regel: nicht angefahren werden. Wischen zum Ausweichen, nach oben für mehr Tempo.",
     },
   },
 };

@@ -258,3 +258,25 @@ Stays in English on purpose: image alt texts, Rfun Studio's sample prompts, map 
 (Desert Outpost, Endless, Quest), product names, and the dev-only sandbox pages. The games keep
 their own in-game language. Open: a native review of the translations, above all the legal pages
 (written by Claude, not by a translator or a lawyer).
+
+## Four more Game Surge Studios games (2026-11-25)
+
+GSS-0004 EndlessTurns, GSS-0005 Minesweeping, GSS-0006 Stack It and GSS-0008 Bicycles Race, added
+like the first three: builds unchanged in `games-host/public/<slug>/`, entries in `player.js`
+(`studioPanel: true`), catalog entries with media captured from the builds, translations in all
+nine languages, art on the home page.
+
+- EndlessTurns: tap to turn a ball at each corner of a wall (arcade, casual).
+- Minesweeping: classic minesweeper, Easy/Medium/Hard (puzzle, casual).
+- Stack It: drop sliding blocks on a tower, overhangs are cut (arcade, casual).
+- Bicycles Race: a bicycle in highway traffic, swipe to change lane (action, arcade). Its title
+  screen says "Highway Hustle"; the catalog uses the build's name. The build carries Unity Ads and
+  share links (Twitter, Facebook, Play Store) code: on the web nothing reaches out (CSP, sandbox
+  without popups), and no ad or purchase showed while playing.
+- Three builds came uncompressed; stored as Brotli (games-host/README.md, "Pre-compressed builds").
+- Played in a real browser from a preview deployment: Minesweeping (board, numbers, Game over) and
+  Bicycles Race (tutorial, ride, crash, bicycle choice). In headless tests: all four start from their
+  menus, the panel is read, no CSP violation, no page error.
+- Tests: 114 unit, 62 e2e.
+- Open: distribution rights from Game Surge Studios (as for the first three); the builds name
+  "DefaultCompany" (EndlessTurns, Minesweeping, Stack It).
