@@ -77,6 +77,13 @@ export const CATALOG_FR: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (livré par le studio ; la build indique DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio dans la build)",
     "Cartoon traffic crashes. No chat.": "Accidents de la route façon dessin animé. Pas de chat.",
+    "Sorting": "Tri en cours",
+    "A Hard level": "Un niveau Hard",
+    "Level completed": "Niveau terminé",
+    "Climbing": "En montée",
+    "Higher": "Plus haut",
+    "Game over": "Partie terminée",
+    "Game finished": "Fin de partie",
   },
   products: {
     scrapline: {
@@ -284,6 +291,60 @@ export const CATALOG_FR: CatalogText = {
       ],
       featuredHeadline: "Attention à la circulation.",
       featuredBlurb: "Un vélo, une autoroute chargée et une seule règle : ne pas se faire renverser. Balayez pour esquiver, vers le haut pour aller plus vite.",
+    },
+    "ball-sort": {
+      tagline: "Déplacez les billes entre les tubes jusqu'à ce que chacun n'ait qu'une couleur.",
+      description:
+        "Des billes de couleur sont mélangées dans des tubes en verre. Touchez un tube pour prendre la bille du dessus, puis un autre pour l'y poser : une bille ne peut aller que sur une bille de même couleur ou dans un tube vide. Remplissez chaque tube d'une seule couleur pour terminer le niveau. Il y a les modes Easy, Medium et Hard, chacun avec des niveaux numérotés qui se débloquent l'un après l'autre, plus annuler et recommencer. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Easy, Medium et Hard, chacun avec ses niveaux",
+        "Annuler un coup ou recommencer le niveau",
+        "Pas de chrono : prenez le temps de réfléchir",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer un tube", action: "Prendre la bille du dessus" },
+        { input: "Toucher ou cliquer un autre tube", action: "Y poser la bille" },
+        { input: "Boutons annuler et recommencer", action: "Annuler un coup ou reprendre le niveau" },
+      ],
+      featuredHeadline: "Une couleur par tube.",
+      featuredBlurb: "Déplacez des billes jusqu'à ce que chaque tube n'ait qu'une couleur. Easy, Medium et Hard, niveau après niveau.",
+    },
+    "rainbow-jump": {
+      tagline: "Touchez pour faire monter la bille entre des blocs en mouvement.",
+      description:
+        "Une bille blanche part du bas. Chaque toucher la fait sauter vers le haut ; arrêtez de toucher et elle tombe. Des barres et des blocs qui tournent traversent le chemin : choisissez le bon moment pour passer dans les espaces. Touchez-en un, ou tombez par le bas, et la bille vole en éclats. Plus vous montez, plus vous marquez, les couleurs changent en montant et votre meilleur score est conservé. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un toucher pour sauter",
+        "Barres mobiles et blocs qui tournent",
+        "Des couleurs qui changent en montant",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Sauter" },
+        { input: "Bouton Rejouer", action: "Rejouer" },
+      ],
+      featuredHeadline: "Touchez pour monter.",
+      featuredBlurb: "Faites sauter une bille entre des barres et des blocs en mouvement. Un seul contact et elle éclate.",
+    },
+    "tomino": {
+      tagline: "Des blocs qui tombent : emboîtez-les et effacez les lignes.",
+      description:
+        "Des blocs de quatre carrés tombent un par un dans le puits. Déplacez et tournez chacun pendant sa chute, un contour montrant où il atterrira, et complétez des lignes entières pour les effacer. Dans le coin s'affichent le bloc suivant, le score, le niveau et les lignes effacées. Quand la pile atteint le haut, la partie est terminée et Play again recommence. Conçu avec Unity, il tourne dans le navigateur sans rien installer ; il se joue au clavier.",
+      highlights: [
+        "Bloc suivant et contour d'atterrissage toujours visibles",
+        "Score, niveau et lignes",
+        "Descente rapide et chute immédiate",
+        "Se joue au clavier",
+      ],
+      controls: [
+        { input: "← →", action: "Déplacer le bloc" },
+        { input: "↑", action: "Tourner le bloc" },
+        { input: "↓", action: "Descendre plus vite" },
+        { input: "Espace", action: "Lâcher d'un coup" },
+      ],
+      featuredHeadline: "Complétez la ligne.",
+      featuredBlurb: "Tournez et emboîtez les blocs qui tombent, effacez des lignes entières et gardez la pile basse.",
     },
   },
 };

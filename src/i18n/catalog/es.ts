@@ -78,6 +78,13 @@ export const CATALOG_ES: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (entrega del estudio; la build indica DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio en la build)",
     "Cartoon traffic crashes. No chat.": "Choques de tránsito estilo caricatura. Sin chat.",
+    "Sorting": "Ordenando",
+    "A Hard level": "Un nivel Hard",
+    "Level completed": "Nivel completado",
+    "Climbing": "Subiendo",
+    "Higher": "Más arriba",
+    "Game over": "Fin de la partida",
+    "Game finished": "Partida terminada",
   },
   products: {
     scrapline: {
@@ -285,6 +292,60 @@ export const CATALOG_ES: CatalogText = {
       ],
       featuredHeadline: "Cuidado con el tránsito.",
       featuredBlurb: "Una bici, una autopista llena y una sola regla: que no te choquen. Desliza para esquivar y hacia arriba para ir más rápido.",
+    },
+    "ball-sort": {
+      tagline: "Mueve las bolas entre tubos hasta que cada tubo tenga un solo color.",
+      description:
+        "Bolas de colores están mezcladas en tubos de vidrio. Toca un tubo para tomar la bola de arriba y toca otro para dejarla ahí: una bola solo puede ir sobre otra del mismo color o en un tubo vacío. Llena cada tubo con un solo color para completar el nivel. Hay modos Easy, Medium y Hard, cada uno con niveles numerados que se desbloquean uno tras otro, además de deshacer y reiniciar. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Easy, Medium y Hard, cada uno con sus niveles",
+        "Deshaz una jugada o reinicia el nivel",
+        "Sin cronómetro: piénsalo con calma",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Tocar o hacer clic en un tubo", action: "Tomar la bola de arriba" },
+        { input: "Tocar o hacer clic en otro tubo", action: "Dejar ahí la bola" },
+        { input: "Botones deshacer y reiniciar", action: "Deshacer una jugada o empezar el nivel de nuevo" },
+      ],
+      featuredHeadline: "Un color por tubo.",
+      featuredBlurb: "Mueve bolas entre tubos hasta que cada uno tenga un solo color. Easy, Medium y Hard, nivel tras nivel.",
+    },
+    "rainbow-jump": {
+      tagline: "Toca para que la bola siga subiendo entre bloques en movimiento.",
+      description:
+        "Una bola blanca empieza abajo. Cada toque la hace saltar hacia arriba; si dejas de tocar, cae. Barras y bloques que giran cruzan el camino, así que elige el momento para pasar por los huecos: si tocas uno, o caes por abajo, la bola se hace pedazos. Cuanto más subes más puntos sumas, los colores cambian mientras subes y tu récord se guarda. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un toque para saltar",
+        "Barras en movimiento y bloques que giran",
+        "Colores que cambian mientras subes",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Tocar o hacer clic", action: "Saltar" },
+        { input: "Botón de repetir", action: "Jugar otra vez" },
+      ],
+      featuredHeadline: "Toca para subir.",
+      featuredBlurb: "Haz saltar una bola entre barras y bloques en movimiento. Un solo roce y se hace pedazos.",
+    },
+    "tomino": {
+      tagline: "Bloques que caen: encájalos y completa las líneas.",
+      description:
+        "Bloques de cuatro cuadrados caen al pozo uno por uno. Muévelos y gíralos mientras caen, con una silueta que muestra dónde van a quedar, y llena filas enteras para borrarlas. En la esquina ves el próximo bloque, el puntaje, el nivel y las líneas completadas. Cuando la pila llega arriba la partida termina, y Play again vuelve a empezar. Hecho en Unity, funciona en el navegador sin instalar nada; se juega con el teclado.",
+      highlights: [
+        "Próximo bloque y silueta de caída siempre en pantalla",
+        "Puntaje, nivel y líneas",
+        "Caída rápida y caída inmediata",
+        "Se juega con el teclado",
+      ],
+      controls: [
+        { input: "← →", action: "Mover el bloque" },
+        { input: "↑", action: "Girar el bloque" },
+        { input: "↓", action: "Bajar más rápido" },
+        { input: "Espacio", action: "Dejarlo caer de una vez" },
+      ],
+      featuredHeadline: "Completa la fila.",
+      featuredBlurb: "Gira y encaja los bloques que caen, borra filas enteras y mantén baja la pila.",
     },
   },
 };

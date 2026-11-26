@@ -77,6 +77,13 @@ export const CATALOG_IT: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (consegnato da loro; la build indica DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio nella build)",
     "Cartoon traffic crashes. No chat.": "Incidenti stradali in stile cartone. Niente chat.",
+    "Sorting": "Smistamento",
+    "A Hard level": "Un livello Hard",
+    "Level completed": "Livello completato",
+    "Climbing": "Si sale",
+    "Higher": "Più in alto",
+    "Game over": "Game over",
+    "Game finished": "Partita finita",
   },
   products: {
     scrapline: {
@@ -284,6 +291,60 @@ export const CATALOG_IT: CatalogText = {
       ],
       featuredHeadline: "Occhio al traffico.",
       featuredBlurb: "Una bici, un'autostrada trafficata e una sola regola: non farti investire. Scorri per schivare, in su per andare più veloce.",
+    },
+    "ball-sort": {
+      tagline: "Sposta le palline tra le provette finché ognuna ha un solo colore.",
+      description:
+        "Palline colorate sono mescolate in provette di vetro. Tocca una provetta per prendere la pallina in cima e toccane un'altra per lasciarla lì: una pallina può andare solo su una dello stesso colore o in una provetta vuota. Riempi ogni provetta con un solo colore per completare il livello. Ci sono le modalità Easy, Medium e Hard, ognuna con livelli numerati che si sbloccano uno dopo l'altro, più i tasti annulla e ricomincia. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Easy, Medium e Hard, ognuna con i suoi livelli",
+        "Annulla una mossa o ricomincia il livello",
+        "Nessun timer: ragionaci con calma",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca una provetta", action: "Prendi la pallina in cima" },
+        { input: "Tocca o clicca un'altra provetta", action: "Lascia lì la pallina" },
+        { input: "Tasti annulla e ricomincia", action: "Annulla una mossa o riparti dall'inizio del livello" },
+      ],
+      featuredHeadline: "Un colore per provetta.",
+      featuredBlurb: "Sposta le palline tra le provette finché ognuna ha un solo colore. Easy, Medium e Hard, un livello dopo l'altro.",
+    },
+    "rainbow-jump": {
+      tagline: "Tocca per far salire la pallina tra blocchi in movimento.",
+      description:
+        "Una pallina bianca parte dal basso. Ogni tocco la fa saltare verso l'alto; se smetti di toccare, cade. Barre e blocchi che ruotano attraversano il percorso, quindi scegli il momento giusto per passare negli spazi: se ne tocchi uno, o cadi dal fondo, la pallina va in frantumi. Più sali più fai punti, i colori cambiano mentre sali e il tuo record resta salvato. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un tocco per saltare",
+        "Barre in movimento e blocchi che ruotano da superare",
+        "Colori che cambiano mentre sali",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Salta" },
+        { input: "Tasto Replay", action: "Gioca di nuovo" },
+      ],
+      featuredHeadline: "Tocca per salire.",
+      featuredBlurb: "Fai saltare una pallina verso l'alto tra barre e blocchi in movimento. Basta un contatto e va in frantumi.",
+    },
+    "tomino": {
+      tagline: "Blocchi che cadono: incastrali e completa le righe.",
+      description:
+        "Blocchi fatti di quattro quadrati cadono nel pozzo uno alla volta. Spostali e ruotali mentre scendono, con una sagoma che mostra dove atterreranno, e riempi righe intere per eliminarle. Nell'angolo vedi il blocco successivo, il punteggio, il livello e le righe completate. Quando la pila arriva in cima la partita è finita, e Play again ricomincia. Realizzato in Unity, gira nel browser senza installare nulla; si gioca con la tastiera.",
+      highlights: [
+        "Blocco successivo e sagoma di atterraggio sempre a schermo",
+        "Punteggio, livello e righe",
+        "Caduta veloce e caduta immediata",
+        "Si gioca con la tastiera",
+      ],
+      controls: [
+        { input: "← →", action: "Sposta il blocco" },
+        { input: "↑", action: "Ruota il blocco" },
+        { input: "↓", action: "Fallo scendere più veloce" },
+        { input: "Spazio", action: "Fallo cadere subito" },
+      ],
+      featuredHeadline: "Completa la riga.",
+      featuredBlurb: "Ruota e incastra i blocchi che cadono, elimina righe intere e tieni bassa la pila.",
     },
   },
 };

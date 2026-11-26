@@ -65,6 +65,18 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#e4f3df",
     art: { src: "/media/bicycles-race/riding.webp", alt: "Bicycles Race: a cyclist on a highway among cars.", width: 480, height: 848 },
   },
+  "ball-sort": {
+    tint: "#e3efe9",
+    art: { src: "/media/ball-sort/sorting.webp", alt: "Ball Sort: four glass tubes of coloured balls.", width: 480, height: 848 },
+  },
+  "rainbow-jump": {
+    tint: "#f3dcea",
+    art: { src: "/media/rainbow-jump/climbing.webp", alt: "Rainbow Jump: a white ball between pink bars and squares.", width: 480, height: 848 },
+  },
+  tomino: {
+    tint: "#dde5f0",
+    art: { src: "/media/tomino/stacking.webp", alt: "Tomino: a stack of falling blocks in the well.", width: 480, height: 848 },
+  },
   "ring-shift": {
     tint: "#e5e3ee",
     art: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },

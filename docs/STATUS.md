@@ -280,3 +280,18 @@ nine languages, art on the home page.
 - Tests: 114 unit, 62 e2e.
 - Open: distribution rights from Game Surge Studios (as for the first three); the builds name
   "DefaultCompany" (EndlessTurns, Minesweeping, Stack It).
+
+## Ball Sort, Rainbow Jump, Tomino (2026-11-26)
+
+GSS-0009 Ball Sort (puzzle, casual: sort coloured balls into tubes; Easy/Medium/Hard with levels,
+undo, restart), GSS-0010 Rainbow Jump (arcade, casual: tap to keep a ball climbing between moving
+bars and blocks) and GSS-0011 Tomino (puzzle, arcade: falling blocks, keyboard) added like the
+earlier Game Surge Studios games: unchanged builds (Rainbow Jump and Tomino stored as Brotli),
+studio panel, catalog entries with media captured from the builds, nine languages, home art.
+
+- Tomino needed `frameworkFromBlob` in player.js (games-host/README.md, "Tomino's loader and the
+  CSP"); no CSP change.
+- Tomino: keyboard verified in headless Chrome; touch not verified, so `supportedDevices` is
+  computer only and phones see "needs a computer". To widen it, play it on a phone first.
+- Ball Sort and Rainbow Jump were played through in headless Chrome (a level 1 solved, a run to 13).
+- Tests: 120 unit, 68 e2e.

@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race) from **their own origin**. The portal
+Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -22,6 +22,9 @@ public/
   minesweeping/                        GSS-0005_Minesweeping.zip   } came uncompressed: stored as
   stack-it/                            GSS-0006_StackIt.zip        } .br by tools/brotli.mjs (same
   bicycles-race/                       GSS-0008_BicyclesRace.zip   } bytes once the browser decodes)
+  ball-sort/                           GSS-0009_BallSort.zip, unchanged (gzip build)
+  rainbow-jump/                        GSS-0010_RainbowJump.zip    } uncompressed: stored as .br
+  tomino/                              GSS-0011_Tomino.zip         } (see Pre-compressed builds)
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -77,7 +80,7 @@ is a decision for the game's owner and needs a privacy notice and consent first.
 
 The Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
 ShootyClocks, GSS-0004 EndlessTurns, GSS-0005 Minesweeping, GSS-0006 Stack It, GSS-0008 Bicycles
-Race) talk to their studio's Firebase Realtime Database,
+Race, GSS-0009 Ball Sort, GSS-0010 Rainbow Jump, GSS-0011 Tomino) talk to their studio's Firebase Realtime Database,
 `https://panelstatus-default-rtdb.firebaseio.com`:
 
 - `Games/<game>/ServiceStatus.json`, read before the game starts and then every second or two.
@@ -112,7 +115,7 @@ launch mode "Played here, served by the games host" and URL `<games host>/player
 
 ### Pre-compressed builds
 
-Minesweeping, Stack It and Bicycles Race came as uncompressed builds (45–76 MB each). Their
+Minesweeping, Stack It, Bicycles Race, Rainbow Jump and Tomino came as uncompressed builds (45–76 MB each). Their
 `.data`, `.framework.js` and `.wasm` are stored Brotli-compressed (`node games-host/tools/brotli.mjs
 <files>`, quality 11; 30–70 % smaller for data, about 1/6 for wasm) and served with
 `Content-Encoding: br`: the browser decodes them, so the game gets byte-identical files (checked
@@ -125,3 +128,14 @@ Minesweeping's tiles and Bicycles Race's Play button react to a real pointer (te
 browser on 2026-11-25) but not to Playwright's synthetic mouse in headless Chrome, so the e2e tests
 stop at their menus (Easy, the how-to-play screens). Their play screenshots were taken in a desktop
 browser.
+
+### Tomino's loader and the CSP
+
+Tomino was exported with an older Unity loader that downloads `framework.js`, wraps it in a Blob and
+runs it from a `blob:` URL. The games host's CSP allows scripts only from its own origin, so that
+script was blocked (the game stopped at 90 %). Instead of adding `blob:` to `script-src` for every
+game, `player.js` flags Tomino with `frameworkFromBlob: true` and hands the loader the file's own
+URL for that one Blob: the same framework.js runs, from the server, under the strict CSP.
+
+Tomino is played with the keyboard (arrows, Space). Its touch controls could not be checked
+(no real browser or phone was available on 2026-11-26), so the catalog lists it for computers only.

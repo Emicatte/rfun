@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/ball-sort", "/games/rainbow-jump", "/games/tomino", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -19,9 +19,12 @@ test("mobile menu opens and navigates", async ({ page }) => {
 });
 
 test("a desktop-only game is not launched from a phone", async ({ page }) => {
-  await page.goto("/games/scrapline");
-  await expect(page.getByTestId("desktop-only").first()).toBeVisible();
-  await expect(page.getByTestId("play-scrapline")).toHaveCount(0);
+  // SCRAPLINE, and Tomino (played with the keyboard).
+  for (const slug of ["scrapline", "tomino"]) {
+    await page.goto(`/games/${slug}`);
+    await expect(page.getByTestId("desktop-only").first(), slug).toBeVisible();
+    await expect(page.getByTestId(`play-${slug}`), slug).toHaveCount(0);
+  }
 });
 
 test("a game that supports phones can be played from a phone", async ({ page }) => {
@@ -105,6 +108,8 @@ test("Game Surge Studios' games play by touch on a phone", async ({ page }) => {
     ["endless-turns", [[0.5, 0.5], [0.5, 0.5]]],
     ["stack-it", [[0.5, 0.5], [0.5, 0.5]]],
     ["bicycles-race", [[0.5, 0.5], [0.5, 0.5]]],
+    ["ball-sort", [[0.5, 0.7]]],
+    ["rainbow-jump", [[0.5, 0.5], [0.5, 0.5]]],
   ] as const) {
     await page.goto(`/arcade/${slug}`);
     await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });

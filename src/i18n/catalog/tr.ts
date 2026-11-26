@@ -77,6 +77,13 @@ export const CATALOG_TR: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (stüdyonun teslimi; derlemede DefaultCompany yazar)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (derlemede GameSurgeStudio)",
     "Cartoon traffic crashes. No chat.": "Çizgi film tarzı trafik kazaları. Sohbet yok.",
+    "Sorting": "Sıralama",
+    "A Hard level": "Bir Hard seviyesi",
+    "Level completed": "Seviye tamamlandı",
+    "Climbing": "Tırmanış",
+    "Higher": "Daha yukarı",
+    "Game over": "Oyun bitti",
+    "Game finished": "Oyun sona erdi",
   },
   products: {
     scrapline: {
@@ -284,6 +291,60 @@ export const CATALOG_TR: CatalogText = {
       ],
       featuredHeadline: "Trafiğe dikkat.",
       featuredBlurb: "Bir bisiklet, kalabalık bir otoyol ve tek bir kural: çarpılma. Kaçmak için kaydır, hızlanmak için yukarı.",
+    },
+    "ball-sort": {
+      tagline: "Her tüpte tek bir renk kalana kadar topları tüpler arasında taşı.",
+      description:
+        "Renkli toplar cam tüplerde karışmış durumda. Üstteki topu almak için bir tüpe, bırakmak için başka bir tüpe dokun: bir top yalnızca aynı renkteki bir topun üstüne ya da boş bir tüpe gidebilir. Seviyeyi tamamlamak için her tüpü tek renkle doldur. Easy, Medium ve Hard modları var; her birinde sırayla açılan numaralı seviyeler, ayrıca geri al ve yeniden başlat düğmeleri bulunur. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Easy, Medium ve Hard, her biri kendi seviyeleriyle",
+        "Bir hamleyi geri al ya da seviyeyi yeniden başlat",
+        "Süre yok: düşünerek oyna",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir tüpe dokun veya tıkla", action: "Üstteki topu al" },
+        { input: "Başka bir tüpe dokun veya tıkla", action: "Topu oraya bırak" },
+        { input: "Geri al ve yeniden başlat düğmeleri", action: "Bir hamleyi geri al ya da seviyeye baştan başla" },
+      ],
+      featuredHeadline: "Her tüpe bir renk.",
+      featuredBlurb: "Her tüpte tek renk kalana kadar topları taşı. Easy, Medium ve Hard, seviye seviye.",
+    },
+    "rainbow-jump": {
+      tagline: "Topu hareketli blokların arasından yukarı çıkarmak için dokun.",
+      description:
+        "Beyaz bir top aşağıdan başlar. Her dokunuş onu yukarı zıplatır; dokunmayı bırakırsan düşer. Yolu çubuklar ve dönen bloklar keser, bu yüzden aralıklardan geçmek için zamanlamanı ayarla: birine değersen ya da aşağı düşersen top paramparça olur. Ne kadar yükselirsen o kadar puan alırsın, tırmandıkça renkler değişir ve rekorun saklanır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Zıplamak için tek dokunuş",
+        "Hareketli çubuklar ve dönen bloklar",
+        "Tırmandıkça değişen renkler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Zıpla" },
+        { input: "Tekrar düğmesi", action: "Yeniden oyna" },
+      ],
+      featuredHeadline: "Tırmanmak için dokun.",
+      featuredBlurb: "Bir topu hareketli çubuk ve blokların arasından yukarı zıplat. Tek bir temas ve paramparça olur.",
+    },
+    "tomino": {
+      tagline: "Düşen bloklar: onları yerleştir ve satırları temizle.",
+      description:
+        "Dört kareden oluşan bloklar kuyuya teker teker düşer. Düşerken her birini hareket ettir ve döndür; nereye ineceğini bir çerçeve gösterir. Tam satırları doldurarak sil. Köşede sıradaki blok, puan, seviye ve silinen satırlar görünür. Yığın tepeye ulaşınca oyun biter, Play again yeniden başlatır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır; klavyeyle oynanır.",
+      highlights: [
+        "Sıradaki blok ve iniş çerçevesi hep ekranda",
+        "Puan, seviye ve satırlar",
+        "Hızlı iniş ve anında bırakma",
+        "Klavyeyle oynanır",
+      ],
+      controls: [
+        { input: "← →", action: "Bloğu taşı" },
+        { input: "↑", action: "Bloğu döndür" },
+        { input: "↓", action: "Daha hızlı indir" },
+        { input: "Boşluk", action: "Hemen bırak" },
+      ],
+      featuredHeadline: "Satırı doldur.",
+      featuredBlurb: "Düşen blokları döndür ve yerleştir, tam satırları sil, yığını alçak tut.",
     },
   },
 };

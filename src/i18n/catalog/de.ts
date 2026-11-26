@@ -77,6 +77,13 @@ export const CATALOG_DE: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (Lieferung des Studios; der Build nennt DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio im Build)",
     "Cartoon traffic crashes. No chat.": "Verkehrsunfälle im Cartoon-Stil. Kein Chat.",
+    "Sorting": "Sortieren",
+    "A Hard level": "Ein Hard-Level",
+    "Level completed": "Level geschafft",
+    "Climbing": "Aufstieg",
+    "Higher": "Weiter oben",
+    "Game over": "Game over",
+    "Game finished": "Spiel beendet",
   },
   products: {
     scrapline: {
@@ -284,6 +291,60 @@ export const CATALOG_DE: CatalogText = {
       ],
       featuredHeadline: "Achtung, Verkehr.",
       featuredBlurb: "Ein Fahrrad, eine volle Autobahn und eine Regel: nicht angefahren werden. Wischen zum Ausweichen, nach oben für mehr Tempo.",
+    },
+    "ball-sort": {
+      tagline: "Verschiebe die Kugeln zwischen den Röhren, bis jede nur noch eine Farbe hat.",
+      description:
+        "Bunte Kugeln stecken durcheinander in Glasröhren. Tippe auf eine Röhre, um die oberste Kugel zu nehmen, und auf eine andere, um sie dort abzulegen: Eine Kugel darf nur auf eine gleichfarbige oder in eine leere Röhre. Fülle jede Röhre mit nur einer Farbe, um das Level zu schaffen. Es gibt die Modi Easy, Medium und Hard mit nummerierten Leveln, die nacheinander freigeschaltet werden, dazu Rückgängig und Neustart. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Easy, Medium und Hard, jeweils mit eigenen Leveln",
+        "Zug rückgängig machen oder Level neu starten",
+        "Keine Uhr: in Ruhe nachdenken",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Röhre antippen oder anklicken", action: "Oberste Kugel nehmen" },
+        { input: "Andere Röhre antippen oder anklicken", action: "Kugel dort ablegen" },
+        { input: "Rückgängig- und Neustart-Taste", action: "Zug zurücknehmen oder Level neu beginnen" },
+      ],
+      featuredHeadline: "Eine Farbe pro Röhre.",
+      featuredBlurb: "Verschiebe Kugeln, bis jede Röhre nur eine Farbe hat. Easy, Medium und Hard, Level für Level.",
+    },
+    "rainbow-jump": {
+      tagline: "Tippe, damit die Kugel zwischen beweglichen Blöcken weiter steigt.",
+      description:
+        "Eine weiße Kugel startet unten. Jedes Tippen lässt sie nach oben springen; hörst du auf, fällt sie. Balken und sich drehende Blöcke kreuzen den Weg, also triff den richtigen Moment für die Lücken: Berührst du einen davon oder fällst unten hinaus, zerspringt die Kugel. Je höher du kommst, desto mehr Punkte, die Farben wechseln beim Aufstieg, und dein Rekord wird gespeichert. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen zum Springen",
+        "Bewegte Balken und sich drehende Blöcke",
+        "Farben, die sich beim Aufstieg ändern",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Springen" },
+        { input: "Wiederholen-Taste", action: "Noch einmal spielen" },
+      ],
+      featuredHeadline: "Tippen zum Steigen.",
+      featuredBlurb: "Lass eine Kugel zwischen bewegten Balken und Blöcken nach oben springen. Eine Berührung, und sie zerspringt.",
+    },
+    "tomino": {
+      tagline: "Fallende Blöcke: füge sie zusammen und räum die Reihen ab.",
+      description:
+        "Blöcke aus vier Quadraten fallen nacheinander in den Schacht. Verschiebe und drehe jeden, während er fällt – ein Umriss zeigt, wo er landet –, und fülle ganze Reihen, um sie aufzulösen. In der Ecke stehen der nächste Block, Punkte, Level und abgeräumte Reihen. Erreicht der Stapel den oberen Rand, ist das Spiel beendet, und Play again beginnt von vorn. Mit Unity gebaut, läuft im Browser ohne Installation; gespielt wird mit der Tastatur.",
+      highlights: [
+        "Nächster Block und Landeumriss immer im Blick",
+        "Punkte, Level und Reihen",
+        "Schneller Fall und sofortiges Absetzen",
+        "Mit der Tastatur gespielt",
+      ],
+      controls: [
+        { input: "← →", action: "Block verschieben" },
+        { input: "↑", action: "Block drehen" },
+        { input: "↓", action: "Schneller fallen lassen" },
+        { input: "Leertaste", action: "Sofort absetzen" },
+      ],
+      featuredHeadline: "Füll die Reihe.",
+      featuredBlurb: "Drehe und setze fallende Blöcke, räum ganze Reihen ab und halt den Stapel niedrig.",
     },
   },
 };

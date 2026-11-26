@@ -78,6 +78,13 @@ export const CATALOG_PT: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (entrega do estúdio; a build indica DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio na build)",
     "Cartoon traffic crashes. No chat.": "Batidas de trânsito em estilo desenho animado. Sem chat.",
+    "Sorting": "Separando",
+    "A Hard level": "Um nível Hard",
+    "Level completed": "Nível concluído",
+    "Climbing": "Subindo",
+    "Higher": "Mais alto",
+    "Game over": "Fim de jogo",
+    "Game finished": "Partida encerrada",
   },
   products: {
     scrapline: {
@@ -285,6 +292,60 @@ export const CATALOG_PT: CatalogText = {
       ],
       featuredHeadline: "Olho no trânsito.",
       featuredBlurb: "Uma bike, uma rodovia cheia e uma regra só: não ser atropelado. Deslize para desviar, para cima para ir mais rápido.",
+    },
+    "ball-sort": {
+      tagline: "Mova as bolas entre os tubos até cada tubo ter uma só cor.",
+      description:
+        "Bolas coloridas estão misturadas em tubos de vidro. Toque em um tubo para pegar a bola de cima e toque em outro para soltá-la lá: uma bola só pode ir sobre outra da mesma cor ou para um tubo vazio. Deixe cada tubo com uma só cor para concluir o nível. Há os modos Easy, Medium e Hard, cada um com níveis numerados que se desbloqueiam um após o outro, além de desfazer e recomeçar. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Easy, Medium e Hard, cada um com seus níveis",
+        "Desfaça uma jogada ou recomece o nível",
+        "Sem cronômetro: pense com calma",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar em um tubo", action: "Pegar a bola de cima" },
+        { input: "Tocar ou clicar em outro tubo", action: "Soltar a bola lá" },
+        { input: "Botões desfazer e recomeçar", action: "Desfazer uma jogada ou começar o nível de novo" },
+      ],
+      featuredHeadline: "Uma cor por tubo.",
+      featuredBlurb: "Mova bolas entre tubos até cada um ter uma só cor. Easy, Medium e Hard, nível após nível.",
+    },
+    "rainbow-jump": {
+      tagline: "Toque para a bola continuar subindo entre blocos em movimento.",
+      description:
+        "Uma bola branca começa embaixo. Cada toque a faz pular para cima; se parar de tocar, ela cai. Barras e blocos que giram cruzam o caminho, então escolha a hora de passar pelos espaços: se encostar em um, ou cair pelo fundo, a bola se despedaça. Quanto mais alto, mais pontos, as cores mudam enquanto você sobe e seu recorde fica salvo. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Um toque para pular",
+        "Barras em movimento e blocos que giram",
+        "Cores que mudam enquanto você sobe",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar", action: "Pular" },
+        { input: "Botão de repetir", action: "Jogar de novo" },
+      ],
+      featuredHeadline: "Toque para subir.",
+      featuredBlurb: "Faça uma bola pular entre barras e blocos em movimento. Um só toque e ela se despedaça.",
+    },
+    "tomino": {
+      tagline: "Blocos que caem: encaixe-os e complete as linhas.",
+      description:
+        "Blocos de quatro quadrados caem no poço um de cada vez. Mova e gire cada um enquanto cai, com um contorno mostrando onde vai parar, e preencha linhas inteiras para eliminá-las. No canto aparecem o próximo bloco, a pontuação, o nível e as linhas feitas. Quando a pilha chega ao topo a partida acaba, e Play again recomeça. Feito em Unity, roda no navegador sem instalar nada; joga-se com o teclado.",
+      highlights: [
+        "Próximo bloco e contorno de queda sempre na tela",
+        "Pontuação, nível e linhas",
+        "Queda rápida e queda imediata",
+        "Joga-se com o teclado",
+      ],
+      controls: [
+        { input: "← →", action: "Mover o bloco" },
+        { input: "↑", action: "Girar o bloco" },
+        { input: "↓", action: "Descer mais rápido" },
+        { input: "Espaço", action: "Derrubar na hora" },
+      ],
+      featuredHeadline: "Complete a linha.",
+      featuredBlurb: "Gire e encaixe os blocos que caem, elimine linhas inteiras e mantenha a pilha baixa.",
     },
   },
 };

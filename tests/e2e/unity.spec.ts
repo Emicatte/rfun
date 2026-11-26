@@ -64,6 +64,12 @@ test.describe("Unity games", () => {
     { slug: "stack-it", name: "Stack It", steps: [[0.5, 0.5], [0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
     // A tap moves on from the how-to-play screens.
     { slug: "bicycles-race", name: "Bicycles Race", steps: [[0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
+    // Play opens the Easy / Medium / Hard choice.
+    { slug: "ball-sort", name: "Ball Sort", steps: [[0.5, 0.7]], swipes: [], panel: true },
+    // Tap to play, then the ball jumps.
+    { slug: "rainbow-jump", name: "Rainbow Jump", steps: [[0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
+    // Play opens the well; its framework runs from its own URL (frameworkFromBlob in player.js).
+    { slug: "tomino", name: "Tomino", steps: [[0.5, 0.55]], swipes: [], panel: true },
   ] as const) {
     test(`${g.name} loads from the games host, starts from its menu and comes back`, async ({ page }) => {
       const errors: string[] = [];
