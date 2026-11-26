@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>Unity Web Player | Ball Sort</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=440 height=777 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-build-title">Ball Sort</div>
+        <div id="unity-fullscreen-button"></div>
+      </div>
+    </div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var container = document.querySelector("#unity-container");
+      var footer = document.querySelector("#unity-footer");
+
+      var PORTRAIT_WIDTH = 440;
+      var PORTRAIT_HEIGHT = 777;
+      var PORTRAIT_ASPECT = PORTRAIT_WIDTH / PORTRAIT_HEIGHT;
+      var isMaximized = false;
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      function getViewportSize() {
+        var w = window.innerWidth || document.documentElement.clientWidth || 440;
+        var h = window.innerHeight || document.documentElement.clientHeight || 777;
+        if (window.visualViewport) {
+          w = Math.floor(window.visualViewport.width) || w;
+          h = Math.floor(window.visualViewport.height) || h;
+        }
+        return { w: Math.max(120, w), h: Math.max(120, h) };
+      }
+
+      function isBrowserFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+      }
+
+      function requestBrowserFullscreen() {
+        var el = document.documentElement;
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        if (el.msRequestFullscreen) return el.msRequestFullscreen();
+        return Promise.reject(new Error("Fullscreen not supported"));
+      }
+
+      function exitBrowserFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+        return Promise.resolve();
+      }
+
+      function syncWideMode() {
+        isMaximized = isBrowserFullscreen();
+        container.classList.toggle("maximized", isMaximized);
+        document.body.classList.toggle("wide-mode", isMaximized);
+        fitPortraitCanvas();
+      }
+
+      function toggleWideMode() {
+        if (isBrowserFullscreen()) {
+          exitBrowserFullscreen();
+        } else {
+          var result = requestBrowserFullscreen();
+          if (result && typeof result.catch === "function") {
+            result.catch(function (err) {
+              console.warn("Fullscreen request failed:", err);
+            });
+          }
+        }
+      }
+
+      function fitPortraitCanvas() {
+        var view = getViewportSize();
+
+        // Mobile: no footer, game fills the whole screen.
+        if (isMobile) {
+          container.style.width = view.w + "px";
+          container.style.height = view.h + "px";
+          canvas.style.width = view.w + "px";
+          canvas.style.height = view.h + "px";
+          return;
+        }
+
+        // Desktop: portrait fit with overlaid footer.
+        var maxW = view.w;
+        var maxH = view.h;
+        var targetW;
+        var targetH;
+
+        if (maxW / maxH > PORTRAIT_ASPECT) {
+          targetH = maxH;
+          targetW = targetH * PORTRAIT_ASPECT;
+        } else {
+          targetW = maxW;
+          targetH = targetW / PORTRAIT_ASPECT;
+        }
+
+        targetW = Math.floor(targetW);
+        targetH = Math.floor(targetH);
+
+        container.style.width = targetW + "px";
+        container.style.height = targetH + "px";
+        canvas.style.width = targetW + "px";
+        canvas.style.height = targetH + "px";
+        footer.style.width = targetW + "px";
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/GSS-0009 BallSort.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/GSS-0009 BallSort.data.gz",
+        frameworkUrl: buildUrl + "/GSS-0009 BallSort.framework.js.gz",
+        codeUrl: buildUrl + "/GSS-0009 BallSort.wasm.gz",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "Ball Sort",
+        productVersion: "0.1",
+        showBanner: unityShowBanner,
+      };
+
+      if (isMobile) {
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+        footer.style.display = "none";
+      }
+
+
+      fitPortraitCanvas();
+      window.addEventListener("resize", fitPortraitCanvas);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", fitPortraitCanvas);
+      }
+      document.addEventListener("fullscreenchange", syncWideMode);
+      document.addEventListener("webkitfullscreenchange", syncWideMode);
+      document.addEventListener("MSFullscreenChange", syncWideMode);
+      setTimeout(fitPortraitCanvas, 100);
+      setTimeout(fitPortraitCanvas, 500);
+
+      document.querySelector("#unity-loading-bar").style.display = "block";
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+        }).then((unityInstance) => {
+          document.querySelector("#unity-loading-bar").style.display = "none";
+          fitPortraitCanvas();
+
+
+          if (!isMobile) {
+            document.querySelector("#unity-fullscreen-button").onclick = function () {
+              toggleWideMode();
+            };
+          }
+
+        }).catch((message) => {
+          alert(message);
+        });
+      };
+
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

@@ -144,6 +144,51 @@ const GAMES = {
     width: 440,
     height: 777,
   },
+  "ball-sort": {
+    studioPanel: true,
+    dir: "/ball-sort/",
+    loader: "Build/GSS-0009 BallSort.loader.js",
+    dataUrl: "Build/GSS-0009 BallSort.data.gz",
+    frameworkUrl: "Build/GSS-0009 BallSort.framework.js.gz",
+    codeUrl: "Build/GSS-0009 BallSort.wasm.gz",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "Ball Sort",
+    productVersion: "0.1",
+    width: 440,
+    height: 777,
+  },
+  // Came uncompressed: stored Brotli-compressed (tools/brotli.mjs), same bytes once decoded.
+  "rainbow-jump": {
+    studioPanel: true,
+    dir: "/rainbow-jump/",
+    loader: "Build/GSS-0010 RainbowJump.loader.js",
+    dataUrl: "Build/GSS-0010 RainbowJump.data.br",
+    frameworkUrl: "Build/GSS-0010 RainbowJump.framework.js.br",
+    codeUrl: "Build/GSS-0010 RainbowJump.wasm.br",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "Rainbow_Jump",
+    productVersion: "1.0",
+    width: 440,
+    height: 777,
+  },
+  tomino: {
+    studioPanel: true,
+    // Its (older) Unity loader runs the framework from a blob: URL; see frameworkFromBlob below.
+    frameworkFromBlob: true,
+    dir: "/tomino/",
+    loader: "Build/GSS-0011 Tomino.loader.js",
+    dataUrl: "Build/GSS-0011 Tomino.data.br",
+    frameworkUrl: "Build/GSS-0011 Tomino.framework.js.br",
+    codeUrl: "Build/GSS-0011 Tomino.wasm.br",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "Tomino",
+    productVersion: "1.0",
+    width: 440,
+    height: 777,
+  },
 };
 
 // Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)
@@ -274,6 +319,8 @@ function start() {
     autoSyncPersistentDataPath: true,
   };
 
+  if (game.frameworkFromBlob) frameworkFromOwnUrl(config.frameworkUrl);
+
   const script = document.createElement("script");
   script.src = game.dir + game.loader;
   script.onerror = () => fail("The game files could not be loaded.");
@@ -293,6 +340,26 @@ function start() {
       .catch((message) => fail(message));
   };
   document.body.appendChild(script);
+}
+
+// Older Unity loaders download framework.js, wrap it in a Blob and run it from a blob: URL. Our CSP
+// allows scripts only from this origin, so that script would be blocked. The bytes in the Blob are
+// the file the loader just downloaded, so hand the loader the file's own URL instead: the browser
+// runs the same framework.js from its HTTP cache, under the strict CSP. Only the first JavaScript
+// Blob is redirected (the framework); everything else goes to the real createObjectURL.
+function frameworkFromOwnUrl(frameworkUrl) {
+  const real = URL.createObjectURL.bind(URL);
+  const realRevoke = URL.revokeObjectURL.bind(URL);
+  const own = new URL(frameworkUrl, location.href).href;
+  let used = false;
+  URL.createObjectURL = (obj) => {
+    if (!used && obj instanceof Blob && obj.type === "application/javascript") {
+      used = true;
+      return own;
+    }
+    return real(obj);
+  };
+  URL.revokeObjectURL = (url) => (url === own ? undefined : realRevoke(url));
 }
 
 // The game's memory (the WebAssembly heap) in MB, on the page for tests; with ?debug=1 also on
