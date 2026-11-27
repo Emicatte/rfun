@@ -127,6 +127,40 @@ test.describe("Unity games", () => {
     expect(await page.frameLocator('[data-testid="arcade-frame"]').locator("html").getAttribute("data-profile")).toBe("computer");
   });
 
+  test("a game that pauses without focus keeps drawing in full screen", async ({ page }) => {
+    // Tomino (like Ball Sort) stops drawing while its window is not focused. The Full screen
+    // button takes the focus, and the canvas, cleared by its new size, stayed black.
+    await launch(page, "tomino");
+    const game = page.frameLocator('[data-testid="arcade-frame"]').locator("html");
+    await game.evaluate(() => {
+      const w = window as unknown as { __draws: number };
+      w.__draws = 0;
+      for (const P of [WebGL2RenderingContext.prototype, WebGLRenderingContext.prototype]) {
+        const proto = P as unknown as Record<string, (...a: unknown[]) => unknown>;
+        for (const m of ["drawArrays", "drawElements"]) {
+          const original = proto[m]!;
+          proto[m] = function (this: unknown, ...a: unknown[]) {
+            w.__draws++;
+            return original.apply(this, a);
+          };
+        }
+      }
+    });
+    await page.getByTestId("arcade-fullscreen").click();
+    await expect(page.getByTestId("arcade-stage")).not.toHaveAttribute("data-full", "off");
+    await page.waitForTimeout(1500);
+    const reset = () => game.evaluate(() => ((window as unknown as { __draws: number }).__draws = 0));
+    await reset();
+    await page.waitForTimeout(1500);
+    expect(await game.evaluate(() => document.hasFocus())).toBe(true);
+    expect(await game.evaluate(() => (window as unknown as { __draws: number }).__draws)).toBeGreaterThan(0);
+    await page.getByTestId("arcade-exit-fullscreen").click();
+    await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-full", "off");
+    await reset();
+    await page.waitForTimeout(1500);
+    expect(await game.evaluate(() => (window as unknown as { __draws: number }).__draws)).toBeGreaterThan(0);
+  });
+
   test("the frame keeps the game's shape and fits the window", async ({ page }) => {
     const { frame } = await launch(page, "pizza-panic");
     const box = (await frame.boundingBox())!;

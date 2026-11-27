@@ -164,6 +164,10 @@ export function ArcadePlayer({
         }
       }));
     setFull(ok ? "native" : "window");
+    // Clicking the button moved the focus to our page. Some games (Unity with "Run In Background"
+    // off: Tomino, Ball Sort) stop drawing while their window is not focused, and the canvas,
+    // cleared by the new size, would stay black. Give the focus back to the game.
+    frame.current?.focus();
   };
 
   const exitFull = () => {
@@ -177,7 +181,10 @@ export function ArcadePlayer({
   // Leaving the browser's full screen with Esc or a system gesture.
   useEffect(() => {
     const onChange = () => {
-      if (!fullscreenElement()) setFull((f) => (f === "native" ? "off" : f));
+      if (!fullscreenElement()) {
+        setFull((f) => (f === "native" ? "off" : f));
+        frame.current?.focus();
+      }
     };
     document.addEventListener("fullscreenchange", onChange);
     document.addEventListener("webkitfullscreenchange", onChange);

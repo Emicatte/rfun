@@ -295,3 +295,13 @@ studio panel, catalog entries with media captured from the builds, nine language
   computer only and phones see "needs a computer". To widen it, play it on a phone first.
 - Ball Sort and Rainbow Jump were played through in headless Chrome (a level 1 solved, a run to 13).
 - Tests: 120 unit, 68 e2e.
+
+## Fix: black screen in full screen (2026-11-27)
+
+Reported on Tomino: Full screen showed only black. Some Unity builds (Tomino, Ball Sort) have
+"Run In Background" off, so they stop drawing while their window is not focused. The Full screen
+button takes the focus, the new size clears the canvas, and the paused game never redraws it.
+`ArcadePlayer` now gives the focus back to the game after entering full screen and after leaving it
+with Esc (leaving with the button already did). Regression test in `tests/e2e/unity.spec.ts`
+("a game that pauses without focus keeps drawing in full screen"; fails without the fix).
+Tests: 120 unit, 69 e2e.
