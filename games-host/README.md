@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino) from **their own origin**. The portal
+Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino, Arrow Escape, Color Connect 3D, Card Stack, Hexagon Stack) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -25,6 +25,12 @@ public/
   ball-sort/                           GSS-0009_BallSort.zip, unchanged (gzip build)
   rainbow-jump/                        GSS-0010_RainbowJump.zip    } uncompressed: stored as .br
   tomino/                              GSS-0011_Tomino.zip         } (see Pre-compressed builds)
+  arrow-escape/                        GSS-0019_ArrowEscape.zip: WebGL part only (the ZIP also held a
+                                       Windows build); uncompressed, hashed names → stored as .br
+  color-connect-3d/                    GSS-0020_ColorConnect3D.zip: .unityweb (gzip with Unity's
+                                       marker), stored as .gz, same bytes; older loader (blob)
+  card-stack/                          GSS-0021_CardStack.zip     } uncompressed → .br; an unused
+  hexagon-stack/                       GSS-0022_HexagonStack.zip  } "PuzzleGame" build not copied
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -80,7 +86,8 @@ is a decision for the game's owner and needs a privacy notice and consent first.
 
 The Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
 ShootyClocks, GSS-0004 EndlessTurns, GSS-0005 Minesweeping, GSS-0006 Stack It, GSS-0008 Bicycles
-Race, GSS-0009 Ball Sort, GSS-0010 Rainbow Jump, GSS-0011 Tomino) talk to their studio's Firebase Realtime Database,
+Race, GSS-0009 Ball Sort, GSS-0010 Rainbow Jump, GSS-0011 Tomino, GSS-0019 Arrow Escape, GSS-0020
+Color Connect 3D, GSS-0021 Card Stack, GSS-0022 Hexagon Stack) talk to their studio's Firebase Realtime Database,
 `https://panelstatus-default-rtdb.firebaseio.com`:
 
 - `Games/<game>/ServiceStatus.json`, read before the game starts and then every second or two.
@@ -134,7 +141,7 @@ browser.
 Tomino was exported with an older Unity loader that downloads `framework.js`, wraps it in a Blob and
 runs it from a `blob:` URL. The games host's CSP allows scripts only from its own origin, so that
 script was blocked (the game stopped at 90 %). Instead of adding `blob:` to `script-src` for every
-game, `player.js` flags Tomino with `frameworkFromBlob: true` and hands the loader the file's own
+game, `player.js` flags Tomino (and Color Connect 3D, same loader) with `frameworkFromBlob: true` and hands the loader the file's own
 URL for that one Blob: the same framework.js runs, from the server, under the strict CSP.
 
 Tomino is played with the keyboard (arrows, Space). Its touch controls could not be checked

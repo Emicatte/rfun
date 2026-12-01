@@ -84,6 +84,14 @@ export const CATALOG_IT: CatalogText = {
     "Higher": "Più in alto",
     "Game over": "Game over",
     "Game finished": "Partita finita",
+    "Level 2": "Livello 2",
+    "The yellow line": "La linea gialla",
+    "Ready to deal": "Pronti a distribuire",
+    "Stacks": "Pile",
+    "After five deals": "Dopo cinque mani",
+    "Drag the object": "Trascina l'oggetto",
+    "A match": "Una combinazione",
+    "On the board": "Sulla plancia",
   },
   products: {
     scrapline: {
@@ -345,6 +353,73 @@ export const CATALOG_IT: CatalogText = {
       ],
       featuredHeadline: "Completa la riga.",
       featuredBlurb: "Ruota e incastra i blocchi che cadono, elimina righe intere e tieni bassa la pila.",
+    },
+    "arrow-escape": {
+      tagline: "Tocca le frecce nell'ordine giusto per liberare la plancia.",
+      description:
+        "Frecce di ogni forma riempiono la plancia, ognuna puntata verso un'uscita. Tocca una freccia e scivola fuori nella direzione in cui punta, purché niente le sbarri la strada: per questo conta l'ordine. Elimina tutte le frecce con i tocchi che hai per vincere il livello e guadagnare monete. I livelli successivi hanno molte più frecce. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un tocco per freccia: il rompicapo è l'ordine",
+        "Un numero limitato di tocchi per livello",
+        "Monete per ogni livello vinto",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca una freccia", action: "Falla scivolare fuori dalla plancia" },
+        { input: "Tasto Next", action: "Vai al livello successivo" },
+      ],
+      featuredHeadline: "Trova la via d'uscita.",
+      featuredBlurb: "Tocca le frecce nell'ordine giusto perché ognuna scivoli fuori dalla plancia.",
+    },
+    "color-connect-3d": {
+      tagline: "Fai avanzare una linea di cubi gialli in una cornice 3D e collegali.",
+      description:
+        "Ogni livello è una piccola cornice 3D di blocchi rosa e gialli. Scorri in su, in giù, a sinistra o a destra per far crescere al suo interno una linea di cubi gialli, un passo per ogni swipe, e collega i cubi gialli come chiede il gioco. I livelli si susseguono uno dopo l'altro. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Uno swipe, un passo",
+        "Cornici 3D che cambiano forma a ogni livello",
+        "Nessun timer",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Scorri o trascina in su, in giù, a sinistra, a destra", action: "Allunga la linea gialla di un passo" },
+        { input: "Tasto Home", action: "Torna alla schermata iniziale" },
+      ],
+      featuredHeadline: "Collega i cubi gialli.",
+      featuredBlurb: "Fai avanzare una linea di cubi in una piccola cornice 3D finché quelli gialli si incontrano.",
+    },
+    "card-stack": {
+      tagline: "Distribuisci le carte, poi ordina i colori.",
+      description:
+        "Premi Deal e nuove carte arrivano sulle pile davanti a te, con colori mescolati. L'obiettivo del gioco è ordinarle: tocca una pila per prenderla e spostarla, e continua a distribuire mentre i colori si mettono in fila. Alcuni posti sul tavolo sono bloccati e mostrano un prezzo nei soldi che raccogli. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Distribuisci tutte le volte che vuoi",
+        "Ordina le pile per colore",
+        "Posti bloccati che si aprono con i soldi",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tasto Deal", action: "Distribuisci nuove carte" },
+        { input: "Tocca o clicca una pila", action: "Prendila" },
+      ],
+      featuredHeadline: "Distribuisci, poi ordina.",
+      featuredBlurb: "Distribuisci pile di carte colorate e mettile in ordine prima che il tavolo si riempia.",
+    },
+    "hexagon-stack": {
+      tagline: "Trascina pile di esagoni sulla plancia e abbina i colori.",
+      description:
+        "Pile di tessere esagonali colorate aspettano sotto la plancia, tre alla volta. Trascina ognuna su uno spazio libero: le pile dello stesso colore che finiscono una accanto all'altra si uniscono e spariscono, riempiendo la barra del livello e facendoti guadagnare monete. Pensa a dove mettere ogni pila perché la plancia non si riempia. Al livello 5 si sblocca uno strumento. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Trascina e lascia, senza timer",
+        "Stessi colori vicini si uniscono e spariscono",
+        "Una barra del livello e monete",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Trascina una pila", action: "Posala sulla plancia" },
+      ],
+      featuredHeadline: "Abbina le pile.",
+      featuredBlurb: "Trascina pile di esagoni sulla plancia: stessi colori vicini si uniscono e spariscono.",
     },
   },
 };

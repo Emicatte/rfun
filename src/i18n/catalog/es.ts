@@ -85,6 +85,14 @@ export const CATALOG_ES: CatalogText = {
     "Higher": "Más arriba",
     "Game over": "Fin de la partida",
     "Game finished": "Partida terminada",
+    "Level 2": "Nivel 2",
+    "The yellow line": "La línea amarilla",
+    "Ready to deal": "Listo para repartir",
+    "Stacks": "Pilas",
+    "After five deals": "Tras cinco repartos",
+    "Drag the object": "Arrastra el objeto",
+    "A match": "Una combinación",
+    "On the board": "En el tablero",
   },
   products: {
     scrapline: {
@@ -346,6 +354,73 @@ export const CATALOG_ES: CatalogText = {
       ],
       featuredHeadline: "Completa la fila.",
       featuredBlurb: "Gira y encaja los bloques que caen, borra filas enteras y mantén baja la pila.",
+    },
+    "arrow-escape": {
+      tagline: "Toca las flechas en el orden correcto para despejar el tablero.",
+      description:
+        "Flechas de todas las formas llenan el tablero, cada una apuntando a una salida. Toca una flecha y se desliza fuera del tablero en la dirección en que apunta, siempre que nada le cierre el paso: por eso importa el orden. Quita todas las flechas con los toques que tienes para ganar el nivel y sumar monedas. Los niveles siguientes traen muchas más flechas. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un toque por flecha: el orden es el acertijo",
+        "Un número limitado de toques por nivel",
+        "Monedas por cada nivel ganado",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Tocar o hacer clic en una flecha", action: "Sacarla del tablero" },
+        { input: "Botón Next", action: "Ir al siguiente nivel" },
+      ],
+      featuredHeadline: "Encuentra la salida.",
+      featuredBlurb: "Toca las flechas en el orden correcto para que cada una salga del tablero.",
+    },
+    "color-connect-3d": {
+      tagline: "Lleva una línea de cubos amarillos por un marco 3D y únelos.",
+      description:
+        "Cada nivel es un pequeño marco 3D de bloques rosas y amarillos. Desliza hacia arriba, abajo, izquierda o derecha para hacer crecer dentro una línea de cubos amarillos, un paso por deslizamiento, y une los cubos amarillos como pide el juego. Los niveles se suceden uno tras otro. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un deslizamiento, un paso",
+        "Marcos 3D que cambian de forma en cada nivel",
+        "Sin cronómetro",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Deslizar o arrastrar arriba, abajo, izquierda, derecha", action: "Alargar la línea amarilla un paso" },
+        { input: "Botón Home", action: "Volver a la pantalla de título" },
+      ],
+      featuredHeadline: "Une los cubos amarillos.",
+      featuredBlurb: "Lleva una línea de cubos por un pequeño marco 3D hasta que los amarillos se encuentren.",
+    },
+    "card-stack": {
+      tagline: "Reparte las cartas y ordena los colores.",
+      description:
+        "Presiona Deal y llegan cartas nuevas a las pilas que tienes delante, con los colores mezclados. El objetivo del juego es ordenarlas: toca una pila para tomarla y moverla, y sigue repartiendo mientras los colores se acomodan. Algunos lugares de la mesa están bloqueados y muestran un precio en el dinero que juntas. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Reparte todas las veces que quieras",
+        "Ordena las pilas por color",
+        "Lugares bloqueados que se abren con dinero",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Botón Deal", action: "Repartir cartas nuevas" },
+        { input: "Tocar o hacer clic en una pila", action: "Tomarla" },
+      ],
+      featuredHeadline: "Reparte y ordena.",
+      featuredBlurb: "Reparte pilas de cartas de colores y ordénalas antes de que se llene la mesa.",
+    },
+    "hexagon-stack": {
+      tagline: "Arrastra pilas de hexágonos al tablero y combina los colores.",
+      description:
+        "Pilas de fichas hexagonales de colores esperan debajo del tablero, de tres en tres. Arrastra cada una a un espacio libre: las pilas del mismo color que quedan juntas se unen y desaparecen, llenan la barra del nivel y te dan monedas. Piensa dónde va cada pila para que el tablero no se llene. En el nivel 5 se desbloquea una herramienta. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Arrastrar y soltar, sin cronómetro",
+        "Colores iguales juntos se unen y desaparecen",
+        "Una barra de nivel y monedas",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastrar una pila", action: "Colocarla en el tablero" },
+      ],
+      featuredHeadline: "Combina las pilas.",
+      featuredBlurb: "Arrastra pilas de hexágonos al tablero: colores iguales juntos se unen y desaparecen.",
     },
   },
 };

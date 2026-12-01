@@ -70,6 +70,14 @@ test.describe("Unity games", () => {
     { slug: "rainbow-jump", name: "Rainbow Jump", steps: [[0.5, 0.5], [0.5, 0.5]], swipes: [], panel: true },
     // Play opens the well; its framework runs from its own URL (frameworkFromBlob in player.js).
     { slug: "tomino", name: "Tomino", steps: [[0.5, 0.55]], swipes: [], panel: true },
+    // Play, then tap the middle arrow: it slides off the board.
+    { slug: "arrow-escape", name: "Arrow Escape", steps: [[0.5, 0.6], [0.5, 0.5]], swipes: [], panel: true },
+    // Play, then a swipe grows the yellow line (older loader: frameworkFromBlob, gzip build).
+    { slug: "color-connect-3d", name: "Color Connect 3D", steps: [[0.5, 0.62]], swipes: [[0.25, 0]], panel: true },
+    // Deal puts cards on the stacks.
+    { slug: "card-stack", name: "Card Stack", steps: [[0.5, 0.79]], swipes: [], panel: true },
+    // Drag a stack from below onto the board.
+    { slug: "hexagon-stack", name: "Hexagon Stack", steps: [], swipes: [[0, -0.4]], panel: true },
   ] as const) {
     test(`${g.name} loads from the games host, starts from its menu and comes back`, async ({ page }) => {
       const errors: string[] = [];

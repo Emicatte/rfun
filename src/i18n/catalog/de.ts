@@ -84,6 +84,14 @@ export const CATALOG_DE: CatalogText = {
     "Higher": "Weiter oben",
     "Game over": "Game over",
     "Game finished": "Spiel beendet",
+    "Level 2": "Level 2",
+    "The yellow line": "Die gelbe Linie",
+    "Ready to deal": "Bereit zum Austeilen",
+    "Stacks": "Stapel",
+    "After five deals": "Nach fünf Runden",
+    "Drag the object": "Zieh das Objekt",
+    "A match": "Ein Treffer",
+    "On the board": "Auf dem Spielfeld",
   },
   products: {
     scrapline: {
@@ -345,6 +353,73 @@ export const CATALOG_DE: CatalogText = {
       ],
       featuredHeadline: "Füll die Reihe.",
       featuredBlurb: "Drehe und setze fallende Blöcke, räum ganze Reihen ab und halt den Stapel niedrig.",
+    },
+    "arrow-escape": {
+      tagline: "Tippe die Pfeile in der richtigen Reihenfolge an, um das Feld zu räumen.",
+      description:
+        "Pfeile in allen Formen füllen das Feld, jeder zeigt zu einem Ausgang. Tippst du einen Pfeil an, gleitet er in seine Richtung vom Feld, sofern ihm nichts im Weg steht – deshalb zählt die Reihenfolge. Räume alle Pfeile mit den Tipps, die du hast, um das Level zu gewinnen und Münzen zu verdienen. Spätere Level sind voller Pfeile. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tipp pro Pfeil: die Reihenfolge ist das Rätsel",
+        "Begrenzte Zahl an Tipps pro Level",
+        "Münzen für jedes gewonnene Level",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Pfeil antippen oder anklicken", action: "Vom Feld gleiten lassen" },
+        { input: "Next-Taste", action: "Zum nächsten Level" },
+      ],
+      featuredHeadline: "Finde den Ausweg.",
+      featuredBlurb: "Tippe die Pfeile in der richtigen Reihenfolge an, damit jeder vom Feld gleitet.",
+    },
+    "color-connect-3d": {
+      tagline: "Führe eine Linie gelber Würfel durch einen 3D-Rahmen und verbinde sie.",
+      description:
+        "Jedes Level ist ein kleiner 3D-Rahmen aus rosa und gelben Blöcken. Wische nach oben, unten, links oder rechts, um darin eine Linie gelber Würfel wachsen zu lassen, einen Schritt pro Wischen, und verbinde die gelben Würfel, wie es das Spiel verlangt. Die Level folgen aufeinander. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Wischen, ein Schritt",
+        "3D-Rahmen, die sich von Level zu Level ändern",
+        "Keine Uhr",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Nach oben, unten, links, rechts wischen oder ziehen", action: "Gelbe Linie um einen Schritt verlängern" },
+        { input: "Home-Taste", action: "Zurück zum Titelbildschirm" },
+      ],
+      featuredHeadline: "Verbinde die gelben Würfel.",
+      featuredBlurb: "Führe eine Würfellinie durch einen kleinen 3D-Rahmen, bis sich die gelben treffen.",
+    },
+    "card-stack": {
+      tagline: "Karten austeilen, dann die Farben sortieren.",
+      description:
+        "Drück auf Deal, und neue Karten landen gemischt auf den Stapeln vor dir. Ziel des Spiels ist, sie zu sortieren: Tippe einen Stapel an, um ihn zu nehmen und zu verschieben, und teile weiter aus, während sich die Farben ordnen. Manche Plätze auf dem Tisch sind gesperrt und zeigen einen Preis in dem Geld, das du sammelst. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Austeilen, so oft du willst",
+        "Stapel nach Farbe sortieren",
+        "Gesperrte Plätze, die sich mit Geld öffnen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Deal-Taste", action: "Neue Karten austeilen" },
+        { input: "Stapel antippen oder anklicken", action: "Ihn nehmen" },
+      ],
+      featuredHeadline: "Austeilen, dann sortieren.",
+      featuredBlurb: "Teile Stapel bunter Karten aus und sortiere sie, bevor der Tisch voll ist.",
+    },
+    "hexagon-stack": {
+      tagline: "Zieh Sechseck-Stapel aufs Spielfeld und kombiniere die Farben.",
+      description:
+        "Stapel bunter Sechsecksteine warten unter dem Spielfeld, immer drei auf einmal. Zieh jeden auf ein freies Feld: Gleichfarbige Stapel, die nebeneinander landen, verbinden sich und verschwinden, füllen die Levelleiste und bringen Münzen. Überleg dir, wohin jeder Stapel kommt, damit das Feld nicht voll wird. Ab Level 5 wird ein Werkzeug freigeschaltet. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ziehen und ablegen, keine Uhr",
+        "Gleiche Farben nebeneinander verbinden sich und verschwinden",
+        "Levelleiste und Münzen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Stapel ziehen", action: "Auf das Spielfeld legen" },
+      ],
+      featuredHeadline: "Kombiniere die Stapel.",
+      featuredBlurb: "Zieh Sechseck-Stapel aufs Feld: gleiche Farben nebeneinander verbinden sich und verschwinden.",
     },
   },
 };

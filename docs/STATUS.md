@@ -305,3 +305,21 @@ button takes the focus, the new size clears the canvas, and the paused game neve
 with Esc (leaving with the button already did). Regression test in `tests/e2e/unity.spec.ts`
 ("a game that pauses without focus keeps drawing in full screen"; fails without the fix).
 Tests: 120 unit, 69 e2e.
+
+## Arrow Escape, Color Connect 3D, Card Stack, Hexagon Stack (2026-12-01)
+
+GSS-0019 Arrow Escape (puzzle, casual: tap arrows in the right order so they slide off; level 1
+won in the test), GSS-0020 Color Connect 3D (puzzle: swipe to grow a line of yellow cubes in a 3D
+frame), GSS-0021 Card Stack (puzzle, casual: deal coloured cards and sort them; locked places with
+a cash price) and GSS-0022 Hexagon Stack (puzzle, casual: drag hexagon stacks onto a board, same
+colours side by side join and clear). Added like the earlier Game Surge Studios games, all devices.
+
+- Packaging differed per ZIP: Arrow Escape also shipped a Windows build (only the WebGL part is
+  copied) and hashed file names; Color Connect 3D came as `.unityweb` (gzip with Unity's marker),
+  stored under `.gz` names so the host sends Content-Encoding (same bytes), and uses the older
+  loader (`frameworkFromBlob`, like Tomino); Card Stack and Hexagon Stack carried an unused
+  "PuzzleGame" build next to theirs (not copied) and a `google-services-desktop.json` with the
+  studio panel's public Firebase client settings (kept, it is part of the build).
+- Card Stack's moves (beyond Deal) and Color Connect 3D's exact goal could not be played through in
+  headless Chrome, and no real browser was available: their texts describe what was seen on screen.
+- Tests: 126 unit, 77 e2e (each game starts from its menu; touch taps on a phone for three of them).

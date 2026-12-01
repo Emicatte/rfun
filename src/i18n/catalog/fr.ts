@@ -84,6 +84,14 @@ export const CATALOG_FR: CatalogText = {
     "Higher": "Plus haut",
     "Game over": "Partie terminée",
     "Game finished": "Fin de partie",
+    "Level 2": "Niveau 2",
+    "The yellow line": "La ligne jaune",
+    "Ready to deal": "Prêt à distribuer",
+    "Stacks": "Piles",
+    "After five deals": "Après cinq donnes",
+    "Drag the object": "Faites glisser l'objet",
+    "A match": "Une association",
+    "On the board": "Sur le plateau",
   },
   products: {
     scrapline: {
@@ -345,6 +353,73 @@ export const CATALOG_FR: CatalogText = {
       ],
       featuredHeadline: "Complétez la ligne.",
       featuredBlurb: "Tournez et emboîtez les blocs qui tombent, effacez des lignes entières et gardez la pile basse.",
+    },
+    "arrow-escape": {
+      tagline: "Touchez les flèches dans le bon ordre pour vider le plateau.",
+      description:
+        "Des flèches de toutes les formes remplissent le plateau, chacune pointant vers une sortie. Touchez une flèche et elle glisse hors du plateau dans sa direction, à condition que rien ne lui barre la route : l'ordre compte donc. Faites sortir toutes les flèches avec les touchers dont vous disposez pour gagner le niveau et des pièces. Les niveaux suivants comptent bien plus de flèches. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un toucher par flèche : l'énigme, c'est l'ordre",
+        "Un nombre limité de touchers par niveau",
+        "Des pièces à chaque niveau gagné",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer une flèche", action: "La faire sortir du plateau" },
+        { input: "Bouton Next", action: "Passer au niveau suivant" },
+      ],
+      featuredHeadline: "Trouvez la sortie.",
+      featuredBlurb: "Touchez les flèches dans le bon ordre pour que chacune quitte le plateau.",
+    },
+    "color-connect-3d": {
+      tagline: "Guidez une ligne de cubes jaunes dans un cadre 3D et reliez-les.",
+      description:
+        "Chaque niveau est un petit cadre 3D de blocs roses et jaunes. Balayez vers le haut, le bas, la gauche ou la droite pour faire grandir à l'intérieur une ligne de cubes jaunes, d'un pas par balayage, et reliez les cubes jaunes comme le demande le jeu. Les niveaux s'enchaînent. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un balayage, un pas",
+        "Des cadres 3D qui changent de forme à chaque niveau",
+        "Pas de chrono",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Balayer ou glisser vers le haut, le bas, la gauche, la droite", action: "Allonger la ligne jaune d'un pas" },
+        { input: "Bouton Home", action: "Revenir à l'écran titre" },
+      ],
+      featuredHeadline: "Reliez les cubes jaunes.",
+      featuredBlurb: "Guidez une ligne de cubes dans un petit cadre 3D jusqu'à ce que les jaunes se rejoignent.",
+    },
+    "card-stack": {
+      tagline: "Distribuez les cartes, puis triez les couleurs.",
+      description:
+        "Appuyez sur Deal et de nouvelles cartes arrivent sur les piles devant vous, aux couleurs mélangées. Le but du jeu est de les trier : touchez une pile pour la prendre et la déplacer, et continuez à distribuer pendant que les couleurs se rangent. Certaines places de la table sont verrouillées et affichent un prix dans l'argent que vous gagnez. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Distribuez autant que vous voulez",
+        "Triez les piles par couleur",
+        "Des places verrouillées qui s'ouvrent avec de l'argent",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Bouton Deal", action: "Distribuer de nouvelles cartes" },
+        { input: "Toucher ou cliquer une pile", action: "La prendre" },
+      ],
+      featuredHeadline: "Distribuez, puis triez.",
+      featuredBlurb: "Distribuez des piles de cartes colorées et triez-les avant que la table ne déborde.",
+    },
+    "hexagon-stack": {
+      tagline: "Faites glisser des piles d'hexagones sur le plateau et associez les couleurs.",
+      description:
+        "Des piles de tuiles hexagonales colorées attendent sous le plateau, trois à la fois. Faites glisser chacune sur une case libre : les piles de même couleur posées côte à côte s'assemblent et disparaissent, remplissant la barre du niveau et rapportant des pièces. Réfléchissez à la place de chaque pile pour que le plateau ne se remplisse pas. Un outil se débloque au niveau 5. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Glisser-déposer, sans chrono",
+        "Les mêmes couleurs côte à côte s'assemblent et disparaissent",
+        "Une barre de niveau et des pièces",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser une pile", action: "La poser sur le plateau" },
+      ],
+      featuredHeadline: "Associez les piles.",
+      featuredBlurb: "Faites glisser des piles d'hexagones : les mêmes couleurs côte à côte s'assemblent et disparaissent.",
     },
   },
 };

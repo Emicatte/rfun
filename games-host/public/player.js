@@ -189,6 +189,70 @@ const GAMES = {
     width: 440,
     height: 777,
   },
+  // Came uncompressed with hashed file names (and a Windows build in the same ZIP, not copied):
+  // stored as Brotli (tools/brotli.mjs).
+  "arrow-escape": {
+    studioPanel: true,
+    dir: "/arrow-escape/",
+    loader: "Build/ec02c42475681b2ff1e52b4d6f157078.loader.js",
+    dataUrl: "Build/f1df4e8cb0dc833e1b024fbcbf7d6fec.data.br",
+    frameworkUrl: "Build/6a769dcc2c3db69f19439b5ebe3eed47.framework.js.br",
+    codeUrl: "Build/02a8158cfb5c97cacd4c0498ea968e0d.wasm.br",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "ArrowEscape",
+    productVersion: "1.0",
+    width: 440,
+    height: 777,
+  },
+  // Came as .unityweb files: gzip with Unity's marker. Stored under .gz names (same bytes) so the
+  // host sends Content-Encoding: gzip instead of the loader unpacking them in a worker.
+  "color-connect-3d": {
+    studioPanel: true,
+    // Older Unity loader, like Tomino's: runs framework.js from a blob: URL.
+    frameworkFromBlob: true,
+    dir: "/color-connect-3d/",
+    loader: "Build/GSS-0012 ColorConnect3D.loader.js",
+    dataUrl: "Build/GSS-0012 ColorConnect3D.data.gz",
+    frameworkUrl: "Build/GSS-0012 ColorConnect3D.framework.js.gz",
+    codeUrl: "Build/GSS-0012 ColorConnect3D.wasm.gz",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "ColorConnect3D",
+    productVersion: "0.1",
+    width: 440,
+    height: 777,
+  },
+  // The next two came uncompressed (stored as Brotli). Their ZIPs also held an older
+  // "GSS-0013 PuzzleGame" build in Build/, not referenced by their index.html and not copied.
+  "card-stack": {
+    studioPanel: true,
+    dir: "/card-stack/",
+    loader: "Build/GSS-0013 CardStack.loader.js",
+    dataUrl: "Build/GSS-0013 CardStack.data.br",
+    frameworkUrl: "Build/GSS-0013 CardStack.framework.js.br",
+    codeUrl: "Build/GSS-0013 CardStack.wasm.br",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "CardStack",
+    productVersion: "0.1.0",
+    width: 440,
+    height: 777,
+  },
+  "hexagon-stack": {
+    studioPanel: true,
+    dir: "/hexagon-stack/",
+    loader: "Build/GSS-0013 HexagonStack.loader.js",
+    dataUrl: "Build/GSS-0013 HexagonStack.data.br",
+    frameworkUrl: "Build/GSS-0013 HexagonStack.framework.js.br",
+    codeUrl: "Build/GSS-0013 HexagonStack.wasm.br",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "HexagonStack",
+    productVersion: "0.1.0",
+    width: 440,
+    height: 777,
+  },
 };
 
 // Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)

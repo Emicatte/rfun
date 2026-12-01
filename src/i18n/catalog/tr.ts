@@ -84,6 +84,14 @@ export const CATALOG_TR: CatalogText = {
     "Higher": "Daha yukarı",
     "Game over": "Oyun bitti",
     "Game finished": "Oyun sona erdi",
+    "Level 2": "Seviye 2",
+    "The yellow line": "Sarı çizgi",
+    "Ready to deal": "Dağıtmaya hazır",
+    "Stacks": "Desteler",
+    "After five deals": "Beş dağıtımdan sonra",
+    "Drag the object": "Nesneyi sürükle",
+    "A match": "Bir eşleşme",
+    "On the board": "Tahtada",
   },
   products: {
     scrapline: {
@@ -345,6 +353,73 @@ export const CATALOG_TR: CatalogText = {
       ],
       featuredHeadline: "Satırı doldur.",
       featuredBlurb: "Düşen blokları döndür ve yerleştir, tam satırları sil, yığını alçak tut.",
+    },
+    "arrow-escape": {
+      tagline: "Tahtayı temizlemek için oklara doğru sırayla dokun.",
+      description:
+        "Her şekilden oklar tahtayı doldurur, her biri bir çıkışı gösterir. Bir oka dokun, yolunda engel yoksa gösterdiği yöne doğru tahtadan kayıp çıkar; bu yüzden sıra önemlidir. Seviyeyi kazanıp para kazanmak için elindeki dokunuşlarla tüm okları temizle. Sonraki seviyelerde çok daha fazla ok var. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Her ok için bir dokunuş: bulmaca sırada",
+        "Seviye başına sınırlı dokunuş",
+        "Kazanılan her seviyeye para",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir oka dokun veya tıkla", action: "Tahtadan kaydır" },
+        { input: "Next düğmesi", action: "Sonraki seviyeye geç" },
+      ],
+      featuredHeadline: "Çıkışı bul.",
+      featuredBlurb: "Her biri tahtadan kayıp çıksın diye oklara doğru sırayla dokun.",
+    },
+    "color-connect-3d": {
+      tagline: "Sarı küplerden bir çizgiyi 3B bir çerçevede ilerlet ve birleştir.",
+      description:
+        "Her seviye pembe ve sarı bloklardan oluşan küçük bir 3B çerçevedir. İçinde sarı küplerden bir çizgiyi büyütmek için yukarı, aşağı, sola ya da sağa kaydır; her kaydırma bir adımdır. Oyunun istediği gibi sarı küpleri birleştir. Seviyeler birbirini izler. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Bir kaydırma, bir adım",
+        "Her seviyede şekil değiştiren 3B çerçeveler",
+        "Süre yok",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Yukarı, aşağı, sola, sağa kaydır veya sürükle", action: "Sarı çizgiyi bir adım uzat" },
+        { input: "Home düğmesi", action: "Başlık ekranına dön" },
+      ],
+      featuredHeadline: "Sarı küpleri birleştir.",
+      featuredBlurb: "Küçük bir 3B çerçevede, sarılar buluşana kadar küplerden bir çizgi ilerlet.",
+    },
+    "card-stack": {
+      tagline: "Kartları dağıt, sonra renkleri sırala.",
+      description:
+        "Deal'a bas, önündeki destelere karışık renkte yeni kartlar gelir. Oyunun amacı onları sıralamaktır: bir desteyi alıp taşımak için ona dokun ve renkler düzene girerken dağıtmaya devam et. Masadaki bazı yerler kilitlidir ve topladığın parayla bir fiyat gösterir. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "İstediğin kadar dağıt",
+        "Desteleri renge göre sırala",
+        "Parayla açılan kilitli yerler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Deal düğmesi", action: "Yeni kartlar dağıt" },
+        { input: "Bir desteye dokun veya tıkla", action: "Desteyi al" },
+      ],
+      featuredHeadline: "Dağıt, sonra sırala.",
+      featuredBlurb: "Renkli kart destelerini dağıt ve masa dolmadan sırala.",
+    },
+    "hexagon-stack": {
+      tagline: "Altıgen yığınlarını tahtaya sürükle ve renkleri eşleştir.",
+      description:
+        "Renkli altıgen taş yığınları tahtanın altında üçer üçer bekler. Her birini boş bir yere sürükle: yan yana gelen aynı renkteki yığınlar birleşip kaybolur, seviye çubuğunu doldurur ve para kazandırır. Tahta dolmasın diye her yığının yerini düşün. 5. seviyede bir araç açılır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Sürükle bırak, süre yok",
+        "Yan yana aynı renkler birleşip kaybolur",
+        "Seviye çubuğu ve para",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir yığını sürükle", action: "Tahtaya yerleştir" },
+      ],
+      featuredHeadline: "Yığınları eşleştir.",
+      featuredBlurb: "Altıgen yığınlarını tahtaya sürükle: yan yana aynı renkler birleşip kaybolur.",
     },
   },
 };

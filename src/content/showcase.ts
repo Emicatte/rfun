@@ -77,6 +77,22 @@ export const SHOWCASE: Record<string, Showcase> = {
     tint: "#dde5f0",
     art: { src: "/media/tomino/stacking.webp", alt: "Tomino: a stack of falling blocks in the well.", width: 480, height: 848 },
   },
+  "arrow-escape": {
+    tint: "#dde3f3",
+    art: { src: "/media/arrow-escape/level-2.webp", alt: "Arrow Escape: a crowd of blue arrows inside a frame.", width: 480, height: 848 },
+  },
+  "color-connect-3d": {
+    tint: "#ecdde8",
+    art: { src: "/media/color-connect-3d/level-1.webp", alt: "Color Connect 3D: a pink frame with yellow blocks.", width: 480, height: 848 },
+  },
+  "card-stack": {
+    tint: "#e7e3ef",
+    art: { src: "/media/card-stack/stacks.webp", alt: "Card Stack: three stacks of coloured cards on a grey table.", width: 480, height: 848 },
+  },
+  "hexagon-stack": {
+    tint: "#e1e6f1",
+    art: { src: "/media/hexagon-stack/board.webp", alt: "Hexagon Stack: hexagon stacks on a grey board.", width: 480, height: 848 },
+  },
   "ring-shift": {
     tint: "#e5e3ee",
     art: { src: "/media/ring-shift/ring-shift.webp", alt: "Ring Shift: a ship on a glowing double orbit with incoming debris.", width: 1600, height: 900 },

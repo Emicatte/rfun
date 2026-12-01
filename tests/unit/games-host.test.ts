@@ -36,7 +36,7 @@ describe("games host headers", () => {
 
 describe("player config", () => {
   const player = readFileSync(join(root, "player.js"), "utf8");
-  it.each(["dominobreak", "pizza-panic", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino"])("every build file %s needs is present", (id) => {
+  it.each(["dominobreak", "pizza-panic", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"])("every build file %s needs is present", (id) => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
@@ -50,7 +50,7 @@ describe("player config", () => {
   it("lets only Game Surge Studios' games reach their studio panel", () => {
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const withPanel = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
-    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino"]);
+    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"]);
     // The exact origin, checked as an origin (not a suffix), and only for a game that has the flag.
     expect(player).toContain('currentGame?.studioPanel && url.origin === "https://panelstatus-default-rtdb.firebaseio.com"');
   });
@@ -59,7 +59,7 @@ describe("player config", () => {
     // player.js hands it the file's own URL instead. The CSP itself stays without blob: scripts.
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const fromBlob = blocks.filter((b) => b.includes("frameworkFromBlob: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
-    expect(fromBlob).toEqual(["tomino"]);
+    expect(fromBlob).toEqual(["tomino", "color-connect-3d"]);
     expect(readFileSync(join(root, "tomino/Build/GSS-0011 Tomino.loader.js"), "utf8")).toContain('URL.createObjectURL(new Blob([e],{type:"application/javascript"}))');
   });
 });
@@ -94,6 +94,8 @@ describe("builds stored Brotli-compressed by us", () => {
     ["bicycles-race", "GSS-0008 BicyclesRace"],
     ["rainbow-jump", "GSS-0010 RainbowJump"],
     ["tomino", "GSS-0011 Tomino"],
+    ["card-stack", "GSS-0013 CardStack"],
+    ["hexagon-stack", "GSS-0013 HexagonStack"],
   ])("%s decompresses to a WebAssembly module and Unity data", (dir, name) => {
     const build = join(root, dir, "Build");
     const wasm = brotliDecompressSync(readFileSync(join(build, `${name}.wasm.br`)));

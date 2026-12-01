@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/ball-sort", "/games/rainbow-jump", "/games/tomino", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/ball-sort", "/games/rainbow-jump", "/games/tomino", "/games/arrow-escape", "/games/color-connect-3d", "/games/card-stack", "/games/hexagon-stack", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -110,6 +110,9 @@ test("Game Surge Studios' games play by touch on a phone", async ({ page }) => {
     ["bicycles-race", [[0.5, 0.5], [0.5, 0.5]]],
     ["ball-sort", [[0.5, 0.7]]],
     ["rainbow-jump", [[0.5, 0.5], [0.5, 0.5]]],
+    ["arrow-escape", [[0.5, 0.6], [0.5, 0.5]]],
+    ["color-connect-3d", [[0.5, 0.62]]],
+    ["card-stack", [[0.5, 0.79]]],
   ] as const) {
     await page.goto(`/arcade/${slug}`);
     await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });

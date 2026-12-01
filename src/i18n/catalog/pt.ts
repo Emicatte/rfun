@@ -85,6 +85,14 @@ export const CATALOG_PT: CatalogText = {
     "Higher": "Mais alto",
     "Game over": "Fim de jogo",
     "Game finished": "Partida encerrada",
+    "Level 2": "Nível 2",
+    "The yellow line": "A linha amarela",
+    "Ready to deal": "Pronto para distribuir",
+    "Stacks": "Pilhas",
+    "After five deals": "Depois de cinco rodadas",
+    "Drag the object": "Arraste o objeto",
+    "A match": "Uma combinação",
+    "On the board": "No tabuleiro",
   },
   products: {
     scrapline: {
@@ -346,6 +354,73 @@ export const CATALOG_PT: CatalogText = {
       ],
       featuredHeadline: "Complete a linha.",
       featuredBlurb: "Gire e encaixe os blocos que caem, elimine linhas inteiras e mantenha a pilha baixa.",
+    },
+    "arrow-escape": {
+      tagline: "Toque nas setas na ordem certa para limpar o tabuleiro.",
+      description:
+        "Setas de todos os formatos enchem o tabuleiro, cada uma apontando para uma saída. Toque em uma seta e ela desliza para fora na direção em que aponta, desde que nada esteja no caminho: por isso a ordem importa. Tire todas as setas com os toques que você tem para vencer o nível e ganhar moedas. Os níveis seguintes trazem muito mais setas. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Um toque por seta: o quebra-cabeça é a ordem",
+        "Um número limitado de toques por nível",
+        "Moedas a cada nível vencido",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar em uma seta", action: "Tirá-la do tabuleiro" },
+        { input: "Botão Next", action: "Ir para o próximo nível" },
+      ],
+      featuredHeadline: "Ache a saída.",
+      featuredBlurb: "Toque nas setas na ordem certa para que cada uma saia do tabuleiro.",
+    },
+    "color-connect-3d": {
+      tagline: "Leve uma linha de cubos amarelos por uma moldura 3D e ligue-os.",
+      description:
+        "Cada nível é uma pequena moldura 3D de blocos rosa e amarelos. Deslize para cima, para baixo, para a esquerda ou para a direita para fazer crescer dentro dela uma linha de cubos amarelos, um passo por deslize, e ligue os cubos amarelos como o jogo pede. Os níveis vêm um após o outro. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Um deslize, um passo",
+        "Molduras 3D que mudam de forma a cada nível",
+        "Sem cronômetro",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Deslizar ou arrastar para cima, baixo, esquerda, direita", action: "Aumentar a linha amarela um passo" },
+        { input: "Botão Home", action: "Voltar à tela de título" },
+      ],
+      featuredHeadline: "Ligue os cubos amarelos.",
+      featuredBlurb: "Leve uma linha de cubos por uma pequena moldura 3D até os amarelos se encontrarem.",
+    },
+    "card-stack": {
+      tagline: "Distribua as cartas e organize as cores.",
+      description:
+        "Aperte Deal e novas cartas chegam às pilhas à sua frente, com as cores misturadas. O objetivo do jogo é organizá-las: toque em uma pilha para pegá-la e movê-la, e continue distribuindo enquanto as cores se ajeitam. Alguns lugares da mesa estão bloqueados e mostram um preço no dinheiro que você junta. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Distribua quantas vezes quiser",
+        "Organize as pilhas por cor",
+        "Lugares bloqueados que abrem com dinheiro",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Botão Deal", action: "Distribuir novas cartas" },
+        { input: "Tocar ou clicar em uma pilha", action: "Pegá-la" },
+      ],
+      featuredHeadline: "Distribua e organize.",
+      featuredBlurb: "Distribua pilhas de cartas coloridas e organize-as antes que a mesa encha.",
+    },
+    "hexagon-stack": {
+      tagline: "Arraste pilhas de hexágonos para o tabuleiro e combine as cores.",
+      description:
+        "Pilhas de peças hexagonais coloridas esperam embaixo do tabuleiro, três de cada vez. Arraste cada uma para um espaço livre: pilhas da mesma cor que ficam lado a lado se juntam e somem, enchendo a barra do nível e rendendo moedas. Pense onde colocar cada pilha para o tabuleiro não encher. No nível 5 uma ferramenta é desbloqueada. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Arrastar e soltar, sem cronômetro",
+        "Cores iguais lado a lado se juntam e somem",
+        "Barra de nível e moedas",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Arrastar uma pilha", action: "Colocá-la no tabuleiro" },
+      ],
+      featuredHeadline: "Combine as pilhas.",
+      featuredBlurb: "Arraste pilhas de hexágonos para o tabuleiro: cores iguais lado a lado se juntam e somem.",
     },
   },
 };
