@@ -61,7 +61,7 @@ export const it: Dict = {
     terms: "Termini",
     privacy: "Privacy",
     company: "Informazioni sulla società",
-    companyNote: "I dati della società compariranno nella pagina delle informazioni sulla società appena confermati.",
+    companyNote: "Gestito da RPagos S.R.L., Costa Rica.",
     ratingNote: "I titoli mostrano una classificazione per età solo quando ne è stata rilasciata una.",
   },
   kind: {
@@ -288,14 +288,15 @@ export const it: Dict = {
   legal: {
     kicker: "Note legali",
     companyTitle: "Informazioni sulla società",
-    companyDraft: "La società che gestisce {brand}, la sua sede legale e i numeri di registrazione non sono ancora stati pubblicati.",
+    companyIntro: "{brand} è gestito dalla società qui sotto, registrata in Costa Rica.",
+    companyLegalName: "Denominazione",
+    companyRegistration: "Numero di registrazione (cédula jurídica)",
+    companyOffice: "Sede legale",
     companyBody: "La pagina di ogni titolo indica chi ne è titolare, chi lo gestisce e chi vende le eventuali ricariche, appena questi dati sono confermati.",
     termsTitle: "Termini di servizio",
-    termsDraft:
-      "Non ancora pubblicati. I termini di {brand} compariranno qui quando la società che lo gestisce e i suoi dati saranno confermati. Ogni prodotto ha anche termini propri, pubblicati da quel prodotto.",
+    termsDraft: "Non ancora pubblicati. I termini di {brand}, gestito da RPagos S.R.L., compariranno qui dopo la revisione legale. Ogni prodotto ha anche termini propri, pubblicati da quel prodotto.",
     privacyTitle: "Privacy",
-    privacyDraft:
-      "Bozza. L'identità e i contatti del titolare del trattamento saranno aggiunti quando la società che gestisce il portale sarà confermata. L'elenco qui sotto descrive cosa conserva oggi il portale {brand}.",
+    privacyDraft: "Bozza. Il titolare del trattamento è RPagos S.R.L. (vedi la pagina delle informazioni sulla società); qui sarà aggiunto un indirizzo per le richieste sulla privacy. L'elenco qui sotto descrive cosa conserva oggi il portale {brand}.",
     whatWeStore: "Cosa conserviamo",
     store1: "Dal tuo servizio di accesso: un identificativo dell'account, il tuo indirizzo e-mail e se è verificato, e il nome visualizzato.",
     store2: "Sessioni: un token di sessione cifrato con hash, quando è stato creato, usato l'ultima volta e quando scade. Il token stesso è solo nel tuo browser.",

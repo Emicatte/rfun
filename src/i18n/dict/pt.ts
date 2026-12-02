@@ -62,7 +62,7 @@ export const pt: Dict = {
     terms: "Termos",
     privacy: "Privacidade",
     company: "Informações da empresa",
-    companyNote: "Os dados da empresa aparecerão na página de informações da empresa assim que forem confirmados.",
+    companyNote: "Operado pela RPagos S.R.L., Costa Rica.",
     ratingNote: "Os títulos mostram uma classificação indicativa só quando ela tiver sido emitida.",
   },
   kind: {
@@ -289,14 +289,15 @@ export const pt: Dict = {
   legal: {
     kicker: "Jurídico",
     companyTitle: "Informações da empresa",
-    companyDraft: "A pessoa jurídica que opera o {brand}, seu endereço registrado e números de registro ainda não foram publicados.",
+    companyIntro: "O {brand} é operado pela empresa abaixo, registrada na Costa Rica.",
+    companyLegalName: "Razão social",
+    companyRegistration: "Número de registro (cédula jurídica)",
+    companyOffice: "Sede",
     companyBody: "A página de cada título informa quem é o dono, quem o opera e quem vende as recargas, assim que esses dados forem confirmados.",
     termsTitle: "Termos de serviço",
-    termsDraft:
-      "Ainda não publicados. Os termos do {brand} aparecerão aqui quando a empresa operadora e seus dados forem confirmados. Cada produto também tem termos próprios, publicados por ele.",
+    termsDraft: "Ainda não publicados. Os termos do {brand}, operado pela RPagos S.R.L., aparecerão aqui após a revisão jurídica. Cada produto também tem termos próprios, publicados por ele.",
     privacyTitle: "Privacidade",
-    privacyDraft:
-      "Rascunho. A identidade e os contatos do controlador dos dados serão acrescentados quando a empresa operadora for confirmada. A lista abaixo descreve o que o portal {brand} guarda hoje.",
+    privacyDraft: "Rascunho. O controlador dos dados é a RPagos S.R.L. (veja a página de informações da empresa); um endereço para pedidos de privacidade será acrescentado aqui. A lista abaixo descreve o que o portal {brand} guarda hoje.",
     whatWeStore: "O que guardamos",
     store1: "Do seu serviço de login: um identificador da conta, seu e-mail e se ele é verificado, e seu nome de exibição.",
     store2: "Sessões: um token de sessão com hash, quando foi criado, usado pela última vez e quando expira. O token em si fica só no seu navegador.",

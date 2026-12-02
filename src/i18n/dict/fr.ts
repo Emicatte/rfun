@@ -61,7 +61,7 @@ export const fr: Dict = {
     terms: "Conditions",
     privacy: "Confidentialité",
     company: "Informations sur la société",
-    companyNote: "Les informations sur la société figureront sur la page dédiée dès qu'elles seront confirmées.",
+    companyNote: "Exploité par RPagos S.R.L., Costa Rica.",
     ratingNote: "Les titres n'affichent une classification par âge que lorsqu'une classification a été délivrée.",
   },
   kind: {
@@ -288,14 +288,15 @@ export const fr: Dict = {
   legal: {
     kicker: "Mentions légales",
     companyTitle: "Informations sur la société",
-    companyDraft: "L'entité juridique qui exploite {brand}, son adresse de siège et ses numéros d'immatriculation n'ont pas encore été publiés.",
+    companyIntro: "{brand} est exploité par la société ci-dessous, immatriculée au Costa Rica.",
+    companyLegalName: "Dénomination sociale",
+    companyRegistration: "Numéro d'immatriculation (cédula jurídica)",
+    companyOffice: "Siège social",
     companyBody: "La page de chaque titre indique à qui il appartient, qui l'exploite et qui vend ses recharges, dès que ces informations sont confirmées.",
     termsTitle: "Conditions d'utilisation",
-    termsDraft:
-      "Pas encore publiées. Les conditions de {brand} figureront ici dès que la société exploitante et ses informations seront confirmées. Chaque produit a aussi ses propres conditions, publiées par ce produit.",
+    termsDraft: "Pas encore publiées. Les conditions de {brand}, exploité par RPagos S.R.L., paraîtront ici après examen juridique. Chaque produit a aussi ses propres conditions, publiées par ce produit.",
     privacyTitle: "Confidentialité",
-    privacyDraft:
-      "Brouillon. L'identité et les coordonnées du responsable du traitement seront ajoutées dès que la société exploitante sera confirmée. La liste ci-dessous décrit ce que le portail {brand} conserve aujourd'hui.",
+    privacyDraft: "Brouillon. Le responsable du traitement est RPagos S.R.L. (voir la page d'informations sur la société) ; une adresse pour les demandes relatives à la vie privée sera ajoutée ici. La liste ci-dessous décrit ce que le portail {brand} conserve aujourd'hui.",
     whatWeStore: "Ce que nous conservons",
     store1: "De votre service de connexion : un identifiant de compte, votre adresse e-mail et si elle est vérifiée, et votre nom d'affichage.",
     store2: "Sessions : un jeton de session haché, sa date de création, de dernière utilisation et d'expiration. Le jeton lui-même n'est que dans votre navigateur.",

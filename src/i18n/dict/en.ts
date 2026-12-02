@@ -65,7 +65,7 @@ export const en = {
     terms: "Terms",
     privacy: "Privacy",
     company: "Company information",
-    companyNote: "Company details appear on the company information page once confirmed.",
+    companyNote: "Operated by RPagos S.R.L., Costa Rica.",
     ratingNote: "Titles show an age rating only when one has been issued.",
   },
   kind: {
@@ -292,14 +292,15 @@ export const en = {
   legal: {
     kicker: "Legal",
     companyTitle: "Company information",
-    companyDraft: "The legal entity operating {brand}, its registered address and registration numbers have not been published yet.",
+    companyIntro: "{brand} is operated by the company below, registered in Costa Rica.",
+    companyLegalName: "Legal name",
+    companyRegistration: "Registration number (cédula jurídica)",
+    companyOffice: "Registered office",
     companyBody: "Each title's page lists who owns it, who operates it and who sells any recharge for it, as soon as those details are confirmed.",
     termsTitle: "Terms of service",
-    termsDraft:
-      "Not yet published. The terms for {brand} will appear here once the operating company and its details are confirmed. Each product also has its own terms, published by that product.",
+    termsDraft: "Not yet published. The terms for {brand}, operated by RPagos S.R.L., will appear here after legal review. Each product also has its own terms, published by that product.",
     privacyTitle: "Privacy",
-    privacyDraft:
-      "Draft. The data controller's identity and contact details will be added once the operating company is confirmed. The list below describes what the {brand} portal itself stores today.",
+    privacyDraft: "Draft. The data controller is RPagos S.R.L. (see the company information page); a contact address for privacy requests will be added here. The list below describes what the {brand} portal itself stores today.",
     whatWeStore: "What we store",
     store1: "From your sign-in provider: an account identifier, your e-mail address and whether it is verified, and your display name.",
     store2: "Sessions: a hashed session token, when it was created, last used and when it expires. The token itself is only in your browser.",

@@ -61,7 +61,7 @@ export const de: Dict = {
     terms: "Nutzungsbedingungen",
     privacy: "Datenschutz",
     company: "Impressum",
-    companyNote: "Die Firmenangaben erscheinen im Impressum, sobald sie bestätigt sind.",
+    companyNote: "Betrieben von RPagos S.R.L., Costa Rica.",
     ratingNote: "Titel zeigen eine Altersfreigabe nur, wenn eine erteilt wurde.",
   },
   kind: {
@@ -288,14 +288,15 @@ export const de: Dict = {
   legal: {
     kicker: "Rechtliches",
     companyTitle: "Impressum",
-    companyDraft: "Die Gesellschaft, die {brand} betreibt, ihre eingetragene Anschrift und ihre Registernummern sind noch nicht veröffentlicht.",
+    companyIntro: "{brand} wird von der unten genannten, in Costa Rica eingetragenen Gesellschaft betrieben.",
+    companyLegalName: "Firma",
+    companyRegistration: "Registernummer (cédula jurídica)",
+    companyOffice: "Sitz",
     companyBody: "Die Seite jedes Titels nennt, wem er gehört, wer ihn betreibt und wer Aufladungen dafür verkauft, sobald diese Angaben bestätigt sind.",
     termsTitle: "Nutzungsbedingungen",
-    termsDraft:
-      "Noch nicht veröffentlicht. Die Bedingungen für {brand} erscheinen hier, sobald die Betreibergesellschaft und ihre Angaben bestätigt sind. Jedes Produkt hat außerdem eigene Bedingungen, die es selbst veröffentlicht.",
+    termsDraft: "Noch nicht veröffentlicht. Die Bedingungen für {brand}, betrieben von RPagos S.R.L., erscheinen hier nach der rechtlichen Prüfung. Jedes Produkt hat außerdem eigene Bedingungen, die es selbst veröffentlicht.",
     privacyTitle: "Datenschutz",
-    privacyDraft:
-      "Entwurf. Name und Kontaktdaten des Verantwortlichen werden ergänzt, sobald die Betreibergesellschaft bestätigt ist. Die folgende Liste beschreibt, was das {brand}-Portal selbst heute speichert.",
+    privacyDraft: "Entwurf. Verantwortlicher ist RPagos S.R.L. (siehe Impressum); eine Kontaktadresse für Datenschutzanfragen wird hier ergänzt. Die folgende Liste beschreibt, was das {brand}-Portal heute selbst speichert.",
     whatWeStore: "Was wir speichern",
     store1: "Von deinem Anmeldedienst: eine Konto-ID, deine E-Mail-Adresse und ob sie bestätigt ist, sowie deinen Anzeigenamen.",
     store2: "Sitzungen: ein gehashtes Sitzungstoken, wann es erstellt, zuletzt genutzt wurde und wann es abläuft. Das Token selbst liegt nur in deinem Browser.",

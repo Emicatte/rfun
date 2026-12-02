@@ -61,7 +61,7 @@ export const tr: Dict = {
     terms: "Koşullar",
     privacy: "Gizlilik",
     company: "Şirket bilgileri",
-    companyNote: "Şirket bilgileri onaylandığında şirket bilgileri sayfasında yer alacak.",
+    companyNote: "RPagos S.R.L. (Kosta Rika) tarafından işletilir.",
     ratingNote: "Oyunlar yaş sınıflandırmasını yalnızca resmî bir sınıflandırma verildiğinde gösterir.",
   },
   kind: {
@@ -288,14 +288,15 @@ export const tr: Dict = {
   legal: {
     kicker: "Yasal",
     companyTitle: "Şirket bilgileri",
-    companyDraft: "{brand}'u işleten tüzel kişi, kayıtlı adresi ve sicil numaraları henüz yayımlanmadı.",
+    companyIntro: "{brand}, aşağıda bilgileri yer alan ve Kosta Rika'da kayıtlı şirket tarafından işletilir.",
+    companyLegalName: "Ticari unvan",
+    companyRegistration: "Sicil numarası (cédula jurídica)",
+    companyOffice: "Kayıtlı merkez",
     companyBody: "Her oyunun sayfası, bu bilgiler onaylanır onaylanmaz oyunun sahibini, işletenini ve yüklemelerini kimin sattığını listeler.",
     termsTitle: "Hizmet koşulları",
-    termsDraft:
-      "Henüz yayımlanmadı. {brand} koşulları, işleten şirket ve bilgileri onaylandığında burada yer alacak. Her ürünün ayrıca o ürün tarafından yayımlanan kendi koşulları vardır.",
+    termsDraft: "Henüz yayımlanmadı. RPagos S.R.L. tarafından işletilen {brand} koşulları, hukuki incelemeden sonra burada yer alacak. Her ürünün ayrıca o ürün tarafından yayımlanan kendi koşulları vardır.",
     privacyTitle: "Gizlilik",
-    privacyDraft:
-      "Taslak. Veri sorumlusunun kimliği ve iletişim bilgileri, işleten şirket onaylandığında eklenecek. Aşağıdaki liste, {brand} portalının bugün kendisinin sakladığı verileri açıklar.",
+    privacyDraft: "Taslak. Veri sorumlusu RPagos S.R.L.'dir (şirket bilgileri sayfasına bakın); gizlilik talepleri için bir iletişim adresi buraya eklenecek. Aşağıdaki liste, {brand} portalının bugün kendisinin sakladığı verileri açıklar.",
     whatWeStore: "Neleri saklıyoruz",
     store1: "Giriş hizmetinden: bir hesap kimliği, e-posta adresin ve doğrulanıp doğrulanmadığı, görünen adın.",
     store2: "Oturumlar: hash'lenmiş bir oturum anahtarı; ne zaman oluşturulduğu, en son ne zaman kullanıldığı ve ne zaman sona ereceği. Anahtarın kendisi yalnızca tarayıcındadır.",
