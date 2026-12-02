@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import { Prose } from "@/components/Prose";
 import { Linked } from "@/components/ui";
+import { COMPANY } from "@/content/company";
 import { getI18n } from "@/i18n/server";
 import { BRAND } from "@/lib/brand";
+import { oidcSettings } from "@/server/auth/oidc";
+import { rechargeProviderOrNull } from "@/server/recharge/providers";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).d.meta.support };
@@ -12,18 +15,16 @@ export default async function SupportPage() {
   const { d, t } = await getI18n();
   const s = d.support;
   const [beforeEmail, afterEmail = ""] = s.writeTo.split("{email}");
+  // A dedicated support address (NEXT_PUBLIC_SUPPORT_EMAIL) when there is one, else the company's.
+  const email = BRAND.supportEmail ?? COMPANY.email;
+  const signIn = oidcSettings() !== null;
+  const recharges = rechargeProviderOrNull() !== null;
   return (
     <Prose kicker={s.kicker} title={s.title}>
       <p>
-        {BRAND.supportEmail ? (
-          <>
-            {beforeEmail}
-            <a href={`mailto:${BRAND.supportEmail}`}>{BRAND.supportEmail}</a>
-            {afterEmail}
-          </>
-        ) : (
-          s.noContact
-        )}
+        {beforeEmail}
+        <a href={`mailto:${email}`}>{email}</a>
+        {afterEmail}
       </p>
 
       <h2>{s.wontStart}</h2>
@@ -37,18 +38,24 @@ export default async function SupportPage() {
 
       <h2>{s.accounts}</h2>
       <ul>
-        <li>{t(s.accounts1)}</li>
+        <li>{t(signIn ? s.accounts1 : s.accountsNone)}</li>
         <li>{t(s.accounts2)}</li>
-        <li>
-          <Linked template={t(s.accounts3)} href="/profile" label={s.accountPage} className="" />
-        </li>
+        {signIn && (
+          <li>
+            <Linked template={t(s.accounts3)} href="/profile" label={s.accountPage} className="" />
+          </li>
+        )}
       </ul>
 
       <h2 id="recharges">{s.recharges}</h2>
-      <ul>
-        <li>{s.recharges1}</li>
-        <li>{s.recharges2}</li>
-      </ul>
+      {recharges ? (
+        <ul>
+          <li>{s.recharges1}</li>
+          <li>{s.recharges2}</li>
+        </ul>
+      ) : (
+        <p>{t(s.rechargesNone)}</p>
+      )}
 
       <h2 id="language">{s.language}</h2>
       <ul>

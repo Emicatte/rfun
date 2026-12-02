@@ -59,12 +59,23 @@ function englishLeftovers(locale: Locale): string[] {
 }
 
 async function pageText(page: Page) {
-  // Visible text plus labels people and screen readers get.
+  // Visible text plus labels people and screen readers get. Text marked as another language
+  // (lang="…") is in that language on purpose: the Terms and Privacy Notice shown in English where
+  // they are not translated, the company's registered names in Spanish, language names in the menu.
   return page.evaluate(() => {
+    const lang = document.documentElement.lang.split("-")[0];
+    const foreign = [...document.body.querySelectorAll<HTMLElement>("[lang]")].filter((el) => el.lang.split("-")[0] !== lang);
+    for (const el of foreign) el.dataset.i18nHidden = el.style.display || "-";
+    for (const el of foreign) el.style.display = "none";
+    const restore = () => {
+      for (const el of foreign) el.style.display = el.dataset.i18nHidden === "-" ? "" : el.dataset.i18nHidden!;
+    };
     const attrs = [...document.querySelectorAll("[aria-label],[title],[placeholder]")]
       .map((el) => [el.getAttribute("aria-label"), el.getAttribute("title"), el.getAttribute("placeholder")].filter(Boolean).join(" "))
       .join("\n");
-    return `${document.body.innerText}\n${attrs}\n${document.title}`;
+    const text = `${document.body.innerText}\n${attrs}\n${document.title}`;
+    restore();
+    return text;
   });
 }
 
@@ -91,6 +102,10 @@ test.describe("languages on every page", () => {
         await expect(page.getByTestId("language-menu").first().locator("summary"), path).toContainText(LOCALE_NAMES[locale]);
 
         const text = await pageText(page);
+        // Where the legal documents are not translated, the page says so in the reader's language.
+        if ((path === "/legal/terms" || path === "/legal/privacy") && !["en", "es", "it"].includes(locale) && !text.includes(DICTIONARIES[locale].legal.languageNote)) {
+          problems.push(`${path}: no language note`);
+        }
         const unfilled = text.match(/\{[a-zA-Z]+\}/g);
         if (unfilled) problems.push(`${path}: unfilled ${[...new Set(unfilled)].join(", ")}`);
         for (const bad of ["undefined", "[object Object]", "NaN"]) if (new RegExp(`\\b${bad.replace(/[[\]]/g, "\\$&")}\\b`).test(text)) problems.push(`${path}: "${bad}"`);

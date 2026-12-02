@@ -49,7 +49,7 @@ export const CATALOG_PT: CatalogText = {
     "No account needed.": "Não precisa de conta.",
     "No account needed. Your best score is kept in this browser.": "Não precisa de conta. Seu recorde fica salvo neste navegador.",
     "No account needed: you pick a callsign, stored on this device.": "Não precisa de conta: você escolhe um codinome, salvo neste aparelho.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "Usa a própria conta do Rfun Studio. Ainda não está vinculada à sua conta do {brand}.",
+    "Uses its own Rfun Studio account, which you create on its site.": "Usa a própria conta do Rfun Studio, que você cria no site dele.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "Não precisa de conta. Verifica com a Game Surge Studios se o jogo está disponível e envia a ela o tempo de jogo com um ID aleatório do aparelho.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -59,8 +59,8 @@ export const CATALOG_PT: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "Cozinha em estilo desenho animado. Sem violência, sem chat.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "Combate estilizado visto de cima. Na variante Horror Maze, uma criatura caça os jogadores.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "Imagens e vídeos com IA criados pelos usuários, sujeitos à política de conteúdo do Rfun Studio.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "Imagens e vídeos com IA criados pelos usuários, sujeitos aos Termos de serviço do Rfun.",
     "In-house": "Desenvolvimento próprio",
     "StareOutGames, as named in the build": "StareOutGames, conforme indicado na build",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio na build)",

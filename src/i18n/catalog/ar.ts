@@ -49,7 +49,7 @@ export const CATALOG_AR: CatalogText = {
     "No account needed.": "لا حاجة إلى حساب.",
     "No account needed. Your best score is kept in this browser.": "لا حاجة إلى حساب. يُحفظ أفضل رصيد لك في هذا المتصفح.",
     "No account needed: you pick a callsign, stored on this device.": "لا حاجة إلى حساب: تختار اسمًا مستعارًا يُحفظ على هذا الجهاز.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "يستخدم حساب Rfun Studio خاصًا به، وهو غير مرتبط بحسابك في {brand} حتى الآن.",
+    "Uses its own Rfun Studio account, which you create on its site.": "يستخدم حساب Rfun Studio خاصًا به تنشئه على موقعه.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "لا حاجة إلى حساب. تتحقق اللعبة لدى Game Surge Studios من أنها متاحة، وترسل إليهم مدة اللعب بمعرّف جهاز عشوائي.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -59,8 +59,8 @@ export const CATALOG_AR: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "مطبخ بأسلوب الرسوم المتحركة. بلا عنف وبلا دردشة.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "قتال بأسلوب فني من منظور علوي. في نسخة Horror Maze يوجد مخلوق يطارد اللاعبين.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "صور وفيديو ينشئها المستخدمون بالذكاء الاصطناعي، وتخضع لسياسة المحتوى في Rfun Studio.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "صور وفيديو ينشئها المستخدمون بالذكاء الاصطناعي، وتخضع لشروط خدمة Rfun.",
     "In-house": "تطوير داخلي",
     "StareOutGames, as named in the build": "StareOutGames، كما هو مذكور في النسخة",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio في النسخة)",

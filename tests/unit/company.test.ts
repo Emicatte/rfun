@@ -18,8 +18,8 @@ describe("company information", () => {
       expect(legal.companyRegistration, locale).toBeTruthy();
       expect(legal.companyOffice, locale).toBeTruthy();
       expect(d.footer.companyNote, locale).toContain(COMPANY.shortName);
-      expect(legal.privacyDraft, locale).toContain(COMPANY.shortName);
-      expect(legal.termsDraft, locale).toContain(COMPANY.shortName);
+      expect(legal.privacyDraft, locale).toBeUndefined();
+      expect(legal.termsDraft, locale).toBeUndefined();
     }
   });
 });

@@ -48,7 +48,7 @@ export const CATALOG_FR: CatalogText = {
     "No account needed.": "Aucun compte nécessaire.",
     "No account needed. Your best score is kept in this browser.": "Aucun compte nécessaire. Votre record est conservé dans ce navigateur.",
     "No account needed: you pick a callsign, stored on this device.": "Aucun compte nécessaire : vous choisissez un pseudo, enregistré sur cet appareil.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "Utilise son propre compte Rfun Studio. Il n'est pas encore lié à votre compte {brand}.",
+    "Uses its own Rfun Studio account, which you create on its site.": "Utilise son propre compte Rfun Studio, que vous créez sur son site.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "Aucun compte nécessaire. Le jeu vérifie auprès de Game Surge Studios qu'il est disponible et leur transmet le temps de jeu avec un identifiant d'appareil aléatoire.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -58,8 +58,8 @@ export const CATALOG_FR: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "Cuisine façon dessin animé. Pas de violence, pas de chat.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "Combats stylisés en vue de dessus. Dans la variante Horror Maze, une créature traque les joueurs.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "Images et vidéos créées par les utilisateurs avec l'IA, soumises à la politique de contenu de Rfun Studio.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "Images et vidéos créées par les utilisateurs avec l'IA, soumises aux conditions d'utilisation de Rfun.",
     "In-house": "Développement interne",
     "StareOutGames, as named in the build": "StareOutGames, tel qu'indiqué dans la build",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio dans la build)",

@@ -17,7 +17,8 @@ function isActive(href: string, path: string, category: string | null) {
   return path.startsWith(p!);
 }
 
-export function HeaderNav({ items, account }: { items: Item[]; account: { href: string; label: string; admin: boolean } | null }) {
+/** signIn is false when this deployment has no sign-in (showcase): then no button that cannot work. */
+export function HeaderNav({ items, account, signIn }: { items: Item[]; account: { href: string; label: string; admin: boolean } | null; signIn: boolean }) {
   const { d, t } = useI18n();
   const path = usePathname();
   const params = useSearchParams();
@@ -71,9 +72,11 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
             <span className="truncate">{account.label}</span>
           </Link>
         ) : (
-          <a href={signInHref} className="btn btn-secondary btn-sm">
-            {d.common.signIn}
-          </a>
+          signIn && (
+            <a href={signInHref} className="btn btn-secondary btn-sm">
+              {d.common.signIn}
+            </a>
+          )
         )}
       </div>
 
@@ -108,22 +111,24 @@ export function HeaderNav({ items, account }: { items: Item[]; account: { href: 
           <div className="page border-t border-line py-2">
             <LanguageMenu align="start" />
           </div>
-          <div className="page flex gap-3 border-t border-line py-4">
-            {account ? (
-              <Link href={account.href} className="btn btn-secondary flex-1">
-                <IconUser size={17} /> <span className="truncate">{account.label}</span>
-              </Link>
-            ) : (
-              <a href={signInHref} className="btn btn-secondary flex-1">
-                {d.common.signIn}
-              </a>
-            )}
-            {account?.admin && (
-              <Link href="/admin" className="btn btn-secondary">
-                {d.nav.admin}
-              </Link>
-            )}
-          </div>
+          {(account || signIn) && (
+            <div className="page flex gap-3 border-t border-line py-4">
+              {account ? (
+                <Link href={account.href} className="btn btn-secondary flex-1">
+                  <IconUser size={17} /> <span className="truncate">{account.label}</span>
+                </Link>
+              ) : (
+                <a href={signInHref} className="btn btn-secondary flex-1">
+                  {d.common.signIn}
+                </a>
+              )}
+              {account?.admin && (
+                <Link href="/admin" className="btn btn-secondary">
+                  {d.nav.admin}
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       )}
     </>

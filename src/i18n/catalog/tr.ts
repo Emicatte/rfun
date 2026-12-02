@@ -48,7 +48,7 @@ export const CATALOG_TR: CatalogText = {
     "No account needed.": "Hesap gerekmez.",
     "No account needed. Your best score is kept in this browser.": "Hesap gerekmez. En yüksek skorun bu tarayıcıda saklanır.",
     "No account needed: you pick a callsign, stored on this device.": "Hesap gerekmez: bir takma ad seçersin, bu cihazda saklanır.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "Kendi Rfun Studio hesabını kullanır. Henüz {brand} hesabına bağlı değildir.",
+    "Uses its own Rfun Studio account, which you create on its site.": "Kendi sitesinde oluşturduğunuz ayrı bir Rfun Studio hesabı kullanır.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "Hesap gerekmez. Oyunun kullanılabilir olduğunu Game Surge Studios ile kontrol eder ve oynama süresini rastgele bir cihaz kimliğiyle onlara bildirir.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -58,8 +58,8 @@ export const CATALOG_TR: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "Çizgi film tarzı mutfak. Şiddet yok, sohbet yok.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "Yukarıdan bakışlı stilize çatışma. Horror Maze varyantında oyuncuları avlayan bir yaratık vardır.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "Kullanıcıların yapay zekâ ile oluşturduğu görseller ve videolar; Rfun Studio içerik politikasına tabidir.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "Kullanıcıların yapay zekâ ile oluşturduğu görseller ve videolar; Rfun hizmet koşullarına tabidir.",
     "In-house": "Şirket içi geliştirme",
     "StareOutGames, as named in the build": "StareOutGames, derlemede belirtildiği gibi",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (derlemede gamesurgestudio)",

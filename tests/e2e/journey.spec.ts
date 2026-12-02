@@ -19,7 +19,10 @@ test("home → games → multiplayer → detail → launch SCRAPLINE → back", 
   await page.getByTestId("card-scrapline").click();
   await expect(page.getByRole("heading", { level: 1, name: "SCRAPLINE" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Controls" })).toBeVisible();
-  await expect(page.getByText("Not yet rated")).toBeVisible();
+  // Details show only what is known: no "Not yet …" rows (audit 2026-12-02); the operator is named.
+  const details = page.getByRole("complementary").filter({ has: page.getByRole("heading", { name: "Details" }) });
+  await expect(details.getByText("RPagos S.R.L.")).toBeVisible();
+  await expect(details).not.toContainText(/not yet|yet\b/i);
 
   await page.getByTestId("play-scrapline").click();
   await page.waitForURL(`${SCRAPLINE}/`);

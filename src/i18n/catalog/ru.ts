@@ -48,7 +48,7 @@ export const CATALOG_RU: CatalogText = {
     "No account needed.": "Аккаунт не нужен.",
     "No account needed. Your best score is kept in this browser.": "Аккаунт не нужен. Ваш рекорд хранится в этом браузере.",
     "No account needed: you pick a callsign, stored on this device.": "Аккаунт не нужен: вы выбираете позывной, он хранится на этом устройстве.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "Использует собственный аккаунт Rfun Studio. Пока он не связан с вашим аккаунтом {brand}.",
+    "Uses its own Rfun Studio account, which you create on its site.": "Использует собственный аккаунт Rfun Studio, который создаётся на его сайте.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "Аккаунт не нужен. Игра проверяет у Game Surge Studios, доступна ли она, и сообщает им время игры под случайным идентификатором устройства.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -58,8 +58,8 @@ export const CATALOG_RU: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "Мультяшная кухня. Без насилия, без чата.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "Стилизованные бои с видом сверху. В варианте Horror Maze на игроков охотится существо.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "Изображения и видео, созданные пользователями с помощью ИИ, в рамках правил контента Rfun Studio.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "Изображения и видео, созданные пользователями с помощью ИИ, в рамках условий использования Rfun.",
     "In-house": "Собственная разработка",
     "StareOutGames, as named in the build": "StareOutGames, как указано в сборке",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio в сборке)",

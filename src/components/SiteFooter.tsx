@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { getI18n } from "@/i18n/server";
+import { oidcSettings } from "@/server/auth/oidc";
+import { rechargeProviderOrNull } from "@/server/recharge/providers";
 import { LanguageMenu } from "./LanguageMenu";
 import { Logo } from "./Logo";
 
@@ -21,8 +23,9 @@ export async function SiteFooter() {
       title: f.help,
       links: [
         ["/support", f.support],
-        ["/support#recharges", f.recharges],
-        ["/profile", f.yourAccount],
+        // Only links to what this deployment has: no recharges or accounts in the showcase.
+        ...(rechargeProviderOrNull() ? [["/support#recharges", f.recharges] as [string, string]] : []),
+        ...(oidcSettings() ? [["/profile", f.yourAccount] as [string, string]] : []),
       ],
     },
     {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Prose } from "@/components/Prose";
 import { getI18n } from "@/i18n/server";
+import { oidcSettings } from "@/server/auth/oidc";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).d.meta.signin };
@@ -19,9 +20,11 @@ export default async function SigninUnavailable({ searchParams }: { searchParams
       <p>{message}</p>
       <p>{s.stillWorks}</p>
       <div className="flex flex-wrap gap-3">
-        <a href="/auth/login" className="btn btn-primary">
-          {s.tryAgain}
-        </a>
+        {oidcSettings() && (
+          <a href="/auth/login" className="btn btn-primary">
+            {s.tryAgain}
+          </a>
+        )}
         <Link href="/games" className="btn btn-secondary">
           {d.common.browseGames}
         </Link>

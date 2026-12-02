@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { currentUser } from "@/server/auth/current";
+import { oidcSettings } from "@/server/auth/oidc";
 import { HeaderNav } from "./HeaderNav";
 import { Logo } from "./Logo";
 
@@ -22,6 +23,7 @@ export async function SiteHeader() {
         <HeaderNav
           items={nav}
           account={user ? { href: "/profile", label: user.displayName || user.email || d.common.account, admin: user.role === "admin" } : null}
+          signIn={oidcSettings() !== null}
         />
       </div>
     </header>

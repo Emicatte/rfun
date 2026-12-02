@@ -48,7 +48,7 @@ export const CATALOG_DE: CatalogText = {
     "No account needed.": "Kein Konto nötig.",
     "No account needed. Your best score is kept in this browser.": "Kein Konto nötig. Dein Rekord wird in diesem Browser gespeichert.",
     "No account needed: you pick a callsign, stored on this device.": "Kein Konto nötig: Du wählst ein Rufzeichen, das auf diesem Gerät gespeichert wird.",
-    "Uses its own Rfun Studio account. It is not linked to your Rfun account yet.": "Nutzt ein eigenes Rfun-Studio-Konto. Es ist noch nicht mit deinem {brand}-Konto verknüpft.",
+    "Uses its own Rfun Studio account, which you create on its site.": "Nutzt ein eigenes Rfun-Studio-Konto, das du auf seiner Website anlegst.",
     "No account needed. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
       "Kein Konto nötig. Das Spiel fragt bei Game Surge Studios ab, ob es verfügbar ist, und meldet die Spielzeit unter einer zufälligen Geräte-ID.",
     "No account needed. Progress is not saved: a new visit starts again from Level 1. It checks with Game Surge Studios that the game is available and reports play time to them under a random device ID.":
@@ -58,8 +58,8 @@ export const CATALOG_DE: CatalogText = {
     "Cartoon kitchen. No violence, no chat.": "Küche im Cartoon-Stil. Keine Gewalt, kein Chat.",
     "Stylised top-down combat. The Horror Maze variant has a creature that hunts players.":
       "Stilisierte Kämpfe aus der Vogelperspektive. In der Variante Horror Maze jagt eine Kreatur die Spieler.",
-    "User-generated AI images and video, subject to Rfun Studio's content policy.":
-      "Von Nutzern mit KI erstellte Bilder und Videos, gemäß den Inhaltsrichtlinien von Rfun Studio.",
+    "User-generated AI images and video, subject to the Rfun Terms of Service.":
+      "Von Nutzern mit KI erstellte Bilder und Videos, gemäß den Nutzungsbedingungen von Rfun.",
     "In-house": "Eigenentwicklung",
     "StareOutGames, as named in the build": "StareOutGames, wie im Build angegeben",
     "Game Surge Studios (gamesurgestudio in the build)": "Game Surge Studios (gamesurgestudio im Build)",

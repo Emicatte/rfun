@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Linked } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { currentUser } from "@/server/auth/current";
+import { oidcSettings } from "@/server/auth/oidc";
 import { getDb, schema } from "@/server/db";
 import { deleteAccount } from "./actions";
 
@@ -15,6 +16,24 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ delete?: string }> }) {
   const [user, { d, t, n, date }] = await Promise.all([currentUser(), getI18n()]);
   const p = d.profile;
+  if (!user && !oidcSettings()) {
+    // This deployment has no sign-in: say what that means instead of offering a button that cannot work.
+    return (
+      <div className="page max-w-2xl pb-[var(--section-y)] pt-14">
+        <h1 className="text-h1">{p.title}</h1>
+        <p className="mt-3 text-body-lg text-ink-2">{t(d.support.accountsNone)}</p>
+        <p className="mt-2 text-body-lg text-ink-2">{t(d.support.accounts2)}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/games" className="btn btn-primary">
+            {d.common.browseGames}
+          </Link>
+          <Link href="/rfun" className="btn btn-secondary">
+            {d.nav.studio}
+          </Link>
+        </div>
+      </div>
+    );
+  }
   if (!user) {
     return (
       <div className="page max-w-2xl pb-[var(--section-y)] pt-14">

@@ -12,6 +12,7 @@ import { localizeCategory, localizeProduct, localizeProducts } from "@/i18n/cata
 import { formatList } from "@/i18n/format";
 import { getI18n } from "@/i18n/server";
 import { SectionHeader } from "@/components/ui";
+import { COMPANY } from "@/content/company";
 import { showcaseFor } from "@/content/showcase";
 import { currentUser } from "@/server/auth/current";
 import { getProduct, listCategoriesWithCounts, type Product, relatedProducts } from "@/server/catalog/service";
@@ -42,7 +43,6 @@ export default async function ProductPage({ params }: { params: Params }) {
   const [categoriesEn, relatedEn, user] = await Promise.all([listCategoriesWithCounts(db), relatedProducts(db, en), currentUser()]);
   const categories = categoriesEn.map((c) => localizeCategory(c, locale));
   const related = localizeProducts(relatedEn, locale);
-  const NOT_SET = d.common.notSet;
   const names = new Map(categories.map((c) => [c.slug, c.name]));
   const provider = rechargeProviderOrNull();
   const packages = provider ? p.rechargePackages.filter((pkg) => !pkg.test || provider.isTest) : [];
@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           )}
           <dl className="mt-9 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 sm:grid-cols-3">
             <Fact k={d.common.playsOn} v={desktopOnly ? d.product.computerOnly : devices} />
-            <Fact k={d.common.players} v={p.players ?? (p.type === "game" ? NOT_SET : d.product.justYou)} />
+            {(p.players || p.type !== "game") && <Fact k={d.common.players} v={p.players ?? d.product.justYou} />}
             <Fact
               k={d.common.account}
               v={
@@ -175,21 +175,22 @@ export default async function ProductPage({ params }: { params: Params }) {
               <dl className="mt-3 divide-y divide-line text-body-sm">
                 <Row k={d.product.type} v={p.type === "ai-tool" ? d.kind.creativeTool : d.kind.game} />
                 {cats && <Row k={d.product.categories} v={cats} />}
-                <Row k={d.product.ageRating} v={p.ageRating ?? d.product.notRated} unset={!p.ageRating} />
+                {p.ageRating && <Row k={d.product.ageRating} v={p.ageRating} />}
                 {p.contentNotes && <Row k={d.product.content} v={p.contentNotes} />}
                 <Row k={d.product.runs} v={external ? t(d.product.runsOwnSite, { host: hostOf(p.launchUrl) }) : t(d.product.runsInside)} />
-                <Row k={d.product.released} v={p.releasedAt ? date(p.releasedAt) : d.product.notListed} unset={!p.releasedAt} />
+                {p.releasedAt && <Row k={d.product.released} v={date(p.releasedAt)} />}
                 <Row k={t(d.product.onSince)} v={date(new Date(p.createdAt))} />
-                <Row k={d.product.developer} v={p.developer ?? NOT_SET} unset={!p.developer} />
+                {p.developer && <Row k={d.product.developer} v={p.developer} />}
               </dl>
               <h3 className="mt-6 text-label text-ink">
                 {d.product.whoRunsIt}
               </h3>
               <dl className="mt-1 divide-y divide-line text-body-sm">
-                <Row k={d.product.productOwner} v={p.operator.productOwner ?? NOT_SET} unset={!p.operator.productOwner} />
-                <Row k={d.product.operatedBy} v={p.operator.serviceOperator ?? NOT_SET} unset={!p.operator.serviceOperator} />
-                <Row k={d.product.sellerOfRecord} v={p.operator.merchantOfRecord ?? NOT_SET} unset={!p.operator.merchantOfRecord} />
-                <Row k={d.product.availability} v={p.supportedCountries?.length ? p.supportedCountries.join(", ") : d.product.noCountries} unset={!p.supportedCountries?.length} />
+                {p.operator.productOwner && <Row k={d.product.productOwner} v={p.operator.productOwner} />}
+                {/* Titles on Rfun are operated by its company unless the title names another operator. */}
+                <Row k={d.product.operatedBy} v={p.operator.serviceOperator ?? COMPANY.shortName} />
+                {p.operator.merchantOfRecord && <Row k={d.product.sellerOfRecord} v={p.operator.merchantOfRecord} />}
+                {p.supportedCountries?.length ? <Row k={d.product.availability} v={p.supportedCountries.join(", ")} /> : null}
               </dl>
               {p.commercialTermsUrl && (
                 <a href={p.commercialTermsUrl} className="link mt-4 inline-flex text-body-sm" rel="noopener">
@@ -270,11 +271,11 @@ function Fact({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-function Row({ k, v, unset = false }: { k: string; v: string; unset?: boolean }) {
+function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-3 py-2.5">
       <dt className="text-ink-2">{k}</dt>
-      <dd className={unset ? "text-ink-2 italic" : "text-ink"}>{v}</dd>
+      <dd className="text-ink">{v}</dd>
     </div>
   );
 }
