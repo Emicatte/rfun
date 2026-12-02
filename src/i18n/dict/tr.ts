@@ -310,7 +310,7 @@ export const tr: Dict = {
     cookies2: "Bir dil seçtiğinde, sonraki sayfaların o dilde açılması için bir dil çerezi.",
     cookies3: "Tarayıcı oyunlarındaki en iyi skorun, tarayıcının yerel depolamasında saklanır.",
     studioPanel:
-      "JellyMerge, Emoji Down The Hill ve ShootyClocks, stüdyoları Game Surge Studios'a oyunun kullanılabilir olup olmadığını sorar ve oyun süresini rastgele bir cihaz kimliğiyle ona gönderir.",
+      "Game Surge Studios oyunları (her birinin sayfasında belirtilir) oyunun kullanılabilir olup olmadığını stüdyoya sorar ve oyun süresini rastgele bir cihaz kimliğiyle ona gönderir.",
     deleting: "Verilerini silmek",
     deletingBody: "Hesabını hesap sayfandan silebilirsin. Yükleme kayıtları muhasebe için kimliğin olmadan saklanır.",
     otherGames: "Diğer stüdyoların oyunları",

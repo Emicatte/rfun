@@ -124,3 +124,28 @@ describe("Pizza Panic's phone module", () => {
     expect([...phone.find(([id]) => id === 5)![1]]).toEqual([1, 1, 0x80, 0x20, ...max]);
   });
 });
+
+describe("privacy notice and the studio panel", () => {
+  // Regression (audit 2026-12-02): the notice named 3 of the 14 games that report play time to
+  // Game Surge Studios. It must never name a subset: either every such game, or none.
+  it("does not name only some of the games that report play time to their studio", async () => {
+    const { DICTIONARIES } = await import("@/i18n/dictionaries");
+    const player = readFileSync(join(root, "player.js"), "utf8");
+    const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
+    const panelIds = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]!);
+    const names: Record<string, string> = {
+      jellymerge: "JellyMerge", "emoji-down-the-hill": "Emoji Down The Hill", shootyclocks: "ShootyClocks",
+      "endless-turns": "EndlessTurns", minesweeping: "Minesweeping", "stack-it": "Stack It",
+      "bicycles-race": "Bicycles Race", "ball-sort": "Ball Sort", "rainbow-jump": "Rainbow Jump", tomino: "Tomino",
+      "arrow-escape": "Arrow Escape", "color-connect-3d": "Color Connect 3D", "card-stack": "Card Stack",
+      "hexagon-stack": "Hexagon Stack",
+    };
+    expect(panelIds.every((id) => id in names), "every panel game has a display name here").toBe(true);
+    for (const [locale, dict] of Object.entries(DICTIONARIES)) {
+      const text = (dict as { legal: { studioPanel: string } }).legal.studioPanel;
+      expect(text, locale).toContain("Game Surge Studios");
+      const named = panelIds.filter((id) => text.includes(names[id]!));
+      expect([0, panelIds.length], `${locale} names ${named.length} of ${panelIds.length}`).toContain(named.length);
+    }
+  });
+});

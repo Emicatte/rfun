@@ -314,7 +314,7 @@ export const en = {
     cookies2: "A language cookie when you choose a language, so the next pages open in it.",
     cookies3: "Your best score in browser games is kept in your browser's local storage.",
     studioPanel:
-      "JellyMerge, Emoji Down The Hill and ShootyClocks check with their studio, Game Surge Studios, that the game is available, and report play time to it under a random device ID.",
+      "Games by Game Surge Studios (each one says so on its page) check with the studio that the game is available, and report play time to it under a random device ID.",
     deleting: "Deleting your data",
     deletingBody: "You can delete your account from your account page. Recharge records are kept for accounting without your identity.",
     otherGames: "Games from other studios",

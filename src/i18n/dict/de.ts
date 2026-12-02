@@ -310,7 +310,7 @@ export const de: Dict = {
     cookies2: "Ein Sprach-Cookie, wenn du eine Sprache wählst, damit sich die nächsten Seiten in ihr öffnen.",
     cookies3: "Deine Bestleistung in Browserspielen wird im lokalen Speicher deines Browsers abgelegt.",
     studioPanel:
-      "JellyMerge, Emoji Down The Hill und ShootyClocks fragen bei ihrem Studio Game Surge Studios nach, ob das Spiel verfügbar ist, und übermitteln ihm die Spielzeit mit einer zufälligen Geräte-ID.",
+      "Die Spiele von Game Surge Studios (das steht auf der Seite jedes Spiels) fragen beim Studio nach, ob das Spiel verfügbar ist, und übermitteln ihm die Spielzeit mit einer zufälligen Geräte-ID.",
     deleting: "Deine Daten löschen",
     deletingBody: "Du kannst dein Konto auf deiner Kontoseite löschen. Aufladungen bleiben für die Buchhaltung gespeichert, ohne deine Identität.",
     otherGames: "Spiele anderer Studios",

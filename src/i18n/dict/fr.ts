@@ -310,7 +310,7 @@ export const fr: Dict = {
     cookies2: "Un cookie de langue lorsque vous choisissez une langue, pour que les pages suivantes s'ouvrent dans celle-ci.",
     cookies3: "Votre record dans les jeux par navigateur est conservé dans le stockage local de votre navigateur.",
     studioPanel:
-      "JellyMerge, Emoji Down The Hill et ShootyClocks vérifient auprès de leur studio, Game Surge Studios, que le jeu est disponible, et lui envoient le temps de jeu avec un identifiant d'appareil aléatoire.",
+      "Les jeux de Game Surge Studios (la page de chacun l'indique) vérifient auprès du studio que le jeu est disponible et lui envoient le temps de jeu avec un identifiant d'appareil aléatoire.",
     deleting: "Supprimer vos données",
     deletingBody: "Vous pouvez supprimer votre compte depuis la page de votre compte. Les recharges restent enregistrées pour la comptabilité, sans votre identité.",
     otherGames: "Jeux d'autres studios",
