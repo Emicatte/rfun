@@ -2,7 +2,7 @@ import type { LegalDoc } from "./types";
 
 export const TERMS_EN: LegalDoc = {
   title: "Terms of Service",
-  effective: "Effective 2 December 2026",
+  effective: "Effective 3 December 2026",
   intro: [
     "These terms govern your use of Rfun. Please read them before using Rfun. By using the Rfun portal or its games you agree to these terms; when you create a Rfun Studio account you accept them expressly.",
   ],
@@ -43,6 +43,7 @@ export const TERMS_EN: LegalDoc = {
         "Each game's page says which devices it supports. SCRAPLINE needs a computer with a keyboard and mouse. A SCRAPLINE match is hosted by the browser of the player who creates the arena, so the match ends when that player leaves.",
         "Games made by Game Surge Studios check with their studio whether the game is available and report play time to it (see the Privacy Notice). The studio can make one of its games temporarily unavailable.",
         "Rfun does not sell anything inside the games, does not take payments and does not show advertising.",
+        "There is no money to win on Rfun. No game pays out money or prizes of monetary value, and you cannot bet money or anything of value in any game. Scores, wins, rankings and progress never give you cash, gift cards, cryptocurrency, vouchers or anything else that can be exchanged for money. The only thing Rfun may give you is credits, which you can use only to play or create more on Rfun (section 7).",
       ],
     },
     {
@@ -70,7 +71,7 @@ export const TERMS_EN: LegalDoc = {
             "nothing can be bought, and no payment details are requested.",
           ],
         },
-        "Your account may show a credit balance, for example the welcome credits added when you confirm your e-mail address. Credits are an allowance to use Rfun Studio. They have no monetary value, cannot be bought, sold, transferred or exchanged for money, and are not refunded or paid out when an account is closed. They do not expire today; if that changes, we will tell you in advance.",
+        "Your account may show a credit balance, for example the welcome credits added when you confirm your e-mail address. Credits are an allowance to use Rfun, to play or create more, and nothing else. They have no monetary value, cannot be bought, sold, transferred, withdrawn or exchanged for money or prizes, and are not refunded or paid out when an account is closed. They do not expire today; if that changes, we will tell you in advance.",
         "When a generation uses credits, the cost is shown before you start, and only results that are delivered are charged; if a generation fails, its credits are released automatically.",
         "We may change the models, features, allowances and limits of the beta, or end the beta. If we introduce paid features, we will show prices and conditions before any purchase and update these terms first.",
       ],

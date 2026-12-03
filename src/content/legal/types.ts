@@ -15,5 +15,6 @@ export type LegalDoc = {
 };
 
 /** Version of the Terms; Rfun Studio records it when an account accepts them. */
-export const TERMS_VERSION = "2026-12-02.2";
-export const LEGAL_EFFECTIVE_DATE = "2026-12-02";
+export const TERMS_VERSION = "2026-12-03";
+export const TERMS_EFFECTIVE_DATE = "2026-12-03";
+export const PRIVACY_EFFECTIVE_DATE = "2026-12-02";

@@ -2,7 +2,7 @@ import type { LegalDoc } from "./types";
 
 export const TERMS_IT: LegalDoc = {
   title: "Termini di servizio",
-  effective: "In vigore dal 2 dicembre 2026",
+  effective: "In vigore dal 3 dicembre 2026",
   intro: [
     "Questi termini regolano l'uso di Rfun. Leggili prima di usare Rfun. Usando il portale Rfun o i suoi giochi accetti questi termini; quando crei un account Rfun Studio li accetti in modo espresso.",
   ],
@@ -43,6 +43,7 @@ export const TERMS_IT: LegalDoc = {
         "La pagina di ogni gioco indica i dispositivi supportati. SCRAPLINE richiede un computer con tastiera e mouse. Una partita di SCRAPLINE è ospitata dal browser del giocatore che crea l'arena, quindi la partita termina quando quel giocatore esce.",
         "I giochi di Game Surge Studios verificano con il loro studio se il gioco è disponibile e gli inviano il tempo di gioco (vedi l'Informativa sulla privacy). Lo studio può rendere temporaneamente non disponibile uno dei suoi giochi.",
         "Rfun non vende nulla dentro i giochi, non riceve pagamenti e non mostra pubblicità.",
+        "Su Rfun non si vince denaro. Nessun gioco paga denaro o premi con valore economico, e in nessun gioco si possono scommettere denaro o altri beni di valore. Punteggi, vittorie, classifiche e progressi non danno mai contanti, carte regalo, criptovalute, buoni o altro che si possa convertire in denaro. L'unica cosa che Rfun può darti sono crediti, che puoi usare solo per giocare o creare di più su Rfun (sezione 7).",
       ],
     },
     {
@@ -70,7 +71,7 @@ export const TERMS_IT: LegalDoc = {
             "non si può acquistare nulla e non vengono chiesti dati di pagamento.",
           ],
         },
-        "Il tuo account può mostrare un saldo di crediti, per esempio i crediti di benvenuto aggiunti quando confermi l'email. I crediti sono un'autorizzazione a usare Rfun Studio. Non hanno valore monetario, non si possono comprare, vendere, trasferire o convertire in denaro, e non vengono rimborsati né pagati alla chiusura di un account. Oggi non scadono; se questo cambierà, ti avviseremo in anticipo.",
+        "Il tuo account può mostrare un saldo di crediti, per esempio i crediti di benvenuto aggiunti quando confermi l'email. I crediti sono un'autorizzazione a usare Rfun, per giocare o creare di più, e nient'altro. Non hanno valore monetario, non si possono comprare, vendere, trasferire, prelevare o convertire in denaro o premi, e non vengono rimborsati né pagati alla chiusura di un account. Oggi non scadono; se questo cambierà, ti avviseremo in anticipo.",
         "Quando una generazione usa crediti, il costo è indicato prima di iniziare e si addebitano solo i risultati consegnati; se una generazione non riesce, i suoi crediti vengono rilasciati automaticamente.",
         "Possiamo cambiare i modelli, le funzioni, le quote e i limiti della beta, o terminarla. Se introdurremo funzioni a pagamento, mostreremo prezzi e condizioni prima di qualsiasi acquisto e aggiorneremo prima questi termini.",
       ],

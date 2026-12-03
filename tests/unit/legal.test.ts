@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMPANY } from "@/content/company";
-import { LEGAL_DOCS, LEGAL_EFFECTIVE_DATE, legalDoc, TERMS_VERSION, type LegalDoc } from "@/content/legal";
+import { LEGAL_DOCS, legalDoc, PRIVACY_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE, TERMS_VERSION, type LegalDoc } from "@/content/legal";
 import { LOCALES, type Locale } from "@/i18n/config";
 import { DICTIONARIES } from "@/i18n/dictionaries";
 
@@ -77,10 +77,30 @@ describe("legal documents", () => {
   });
 
   it("carry the effective date and a dated version of the Terms", () => {
-    expect(TERMS_VERSION.startsWith(LEGAL_EFFECTIVE_DATE)).toBe(true);
-    const day = Number(LEGAL_EFFECTIVE_DATE.slice(8));
-    for (const kind of ["terms", "privacy"] as const) {
+    expect(TERMS_VERSION.startsWith(TERMS_EFFECTIVE_DATE)).toBe(true);
+    for (const [kind, date] of [
+      ["terms", TERMS_EFFECTIVE_DATE],
+      ["privacy", PRIVACY_EFFECTIVE_DATE],
+    ] as const) {
+      const day = Number(date.slice(8));
       for (const doc of Object.values(LEGAL_DOCS[kind])) expect(doc.effective).toMatch(new RegExp(`\\b${day}\\b.*2026`));
+    }
+  });
+
+  it("say there is no money to win in the games, only credits to play or create more", () => {
+    const noMoney: Record<string, RegExp> = {
+      en: /There is no money to win on Rfun\. No game pays out money/,
+      es: /En Rfun no hay dinero que ganar\. Ningún juego paga dinero/,
+      it: /Su Rfun non si vince denaro\. Nessun gioco paga denaro/,
+    };
+    const onlyCredits: Record<string, RegExp> = {
+      en: /only thing Rfun may give you is credits, which you can use only to play or create more/,
+      es: /único que Rfun puede darte son créditos, que solo puedes usar para jugar o crear más/,
+      it: /unica cosa che Rfun può darti sono crediti, che puoi usare solo per giocare o creare di più/,
+    };
+    for (const [locale, doc] of Object.entries(LEGAL_DOCS.terms)) {
+      expect(text(doc), locale).toMatch(noMoney[locale]!);
+      expect(text(doc), locale).toMatch(onlyCredits[locale]!);
     }
   });
 

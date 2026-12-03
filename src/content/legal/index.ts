@@ -28,5 +28,5 @@ export function legalDoc(
     : { doc: LEGAL_DOCS[kind].en, lang: "en", translated: false };
 }
 
-export { TERMS_VERSION, LEGAL_EFFECTIVE_DATE } from "./types";
+export { PRIVACY_EFFECTIVE_DATE, TERMS_EFFECTIVE_DATE, TERMS_VERSION } from "./types";
 export type { LegalDoc, LegalBlock, LegalSection } from "./types";
