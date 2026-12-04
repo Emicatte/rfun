@@ -31,8 +31,8 @@ definitions. Homepage art direction (which picture and tint represents each titl
 | `success` / `warning` / `danger` (+ `-soft`) | `#1F7A50` / `#8A5300` / `#B3261E` | status, notices, destructive actions (all ≥ 5.3:1) |
 | `media` / `media-2` / `on-media` / `on-media-2` | `#191D1B` / `#232825` / `#F2F4F1` / `#B9C4BE` | arcade stage and screenshot viewer only |
 
-Title tints (homepage, catalog, product pages): SCRAPLINE `#E3E7E2`, Pizza Panic `#F4E4C9`,
-Rfun `#ECE5D8`, DominoBreak `#DDE7F5`, Ring Shift `#E5E3EE`; titles without one use `#EFEFEA`.
+Title tints (homepage, catalog, product pages): SCRAPLINE `#E3E7E2`, Rfun `#ECE5D8`,
+Ring Shift `#E5E3EE`, each other title its own in `src/content/showcase.ts`; titles without one use `#EFEFEA`.
 
 ## Type (Onest variable, OFL, wght 100–900)
 

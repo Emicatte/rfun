@@ -41,10 +41,10 @@ describe("checkLaunch", () => {
     const frameOrigins = new Set(["https://games.example"]);
     const opts = { ...prod, frameOrigins, appOrigin: "https://portal.example" };
     it("accepts an https URL on a trusted frame origin", () => {
-      expect(checkLaunch({ launchUrl: "https://games.example/player.html?game=pizza-panic", launchMode: "frame" }, opts)).toEqual({
+      expect(checkLaunch({ launchUrl: "https://games.example/player.html?game=jellymerge", launchMode: "frame" }, opts)).toEqual({
         ok: true,
         mode: "frame",
-        url: "https://games.example/player.html?game=pizza-panic",
+        url: "https://games.example/player.html?game=jellymerge",
       });
     });
     it.each([
@@ -68,7 +68,7 @@ describe("checkLaunch", () => {
     });
     it("allows the local games host over http only outside production", () => {
       const local = { frameOrigins: new Set(["http://localhost:3400"]), appOrigin: "http://localhost:3000" };
-      const url = "http://localhost:3400/player.html?game=dominobreak";
+      const url = "http://localhost:3400/player.html?game=jellymerge";
       expect(checkLaunch({ launchUrl: url, launchMode: "frame" }, { ...local, production: false }).ok).toBe(true);
       expect(checkLaunch({ launchUrl: url, launchMode: "frame" }, { ...local, production: true }).ok).toBe(false);
     });

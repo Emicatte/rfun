@@ -96,7 +96,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
             <span className="text-ink-2">{p.ringShiftNote}</span>
           </li>
           <li className="grid gap-1 py-4 md:grid-cols-[10rem_minmax(0,1fr)]">
-            <span className="font-semibold">Pizza Panic, DominoBreak</span>
+            <span className="font-semibold">{p.otherGames}</span>
             <span className="text-ink-2">{t(p.unityGamesNote)}</span>
           </li>
         </ul>

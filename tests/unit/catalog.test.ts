@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 describe("catalog", () => {
   it("seeds only real products, all launchable under the launch policy", () => {
-    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "pizza-panic", "dominobreak", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"]);
+    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"]);
     // Framed games point at GAMES_HOST_URL (localhost here); in production that is an https games host.
     const games = "https://games.example";
     const production = { production: true, frameOrigins: new Set([games]), appOrigin: "https://portal.example" };
@@ -22,8 +22,6 @@ describe("catalog", () => {
       expect(checkLaunch({ launchUrl, launchMode: p.launchMode! }, production).ok, p.slug).toBe(true);
     }
     expect(SEED_PRODUCTS.filter((p) => p.launchMode === "frame").map((p) => p.launchUrl)).toEqual([
-      "http://localhost:3400/player.html?game=pizza-panic",
-      "http://localhost:3400/player.html?game=dominobreak",
       "http://localhost:3400/player.html?game=jellymerge",
       "http://localhost:3400/player.html?game=emoji-down-the-hill",
       "http://localhost:3400/player.html?game=shootyclocks",
@@ -43,8 +41,10 @@ describe("catalog", () => {
   it("filters by category, type, device and search", async () => {
     expect((await listProducts(db, { category: "multiplayer" })).map((p) => p.slug)).toEqual(["scrapline"]);
     expect((await listProducts(db, { type: "ai-tool" })).map((p) => p.slug)).toEqual(["rfun"]);
-    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["arrow-escape", "ball-sort", "bicycles-race", "card-stack", "color-connect-3d", "dominobreak", "emoji-down-the-hill", "endless-turns", "hexagon-stack", "jellymerge", "minesweeping", "pizza-panic", "rainbow-jump", "rfun", "ring-shift", "shootyclocks", "stack-it"]);
-    expect((await listProducts(db, { q: "pizza" })).map((p) => p.slug)).toEqual(["pizza-panic"]);
+    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["arrow-escape", "ball-sort", "bicycles-race", "card-stack", "color-connect-3d", "emoji-down-the-hill", "endless-turns", "hexagon-stack", "jellymerge", "minesweeping", "rainbow-jump", "rfun", "ring-shift", "shootyclocks", "stack-it"]);
+    // DominoBreak and Pizza Panic were removed from Rfun (2026-12-04).
+    expect(await listProducts(db, { q: "pizza" })).toEqual([]);
+    expect(await listProducts(db, { q: "domino" })).toEqual([]);
     expect((await listProducts(db, { q: "jelly" })).map((p) => p.slug)).toEqual(["jellymerge"]);
     expect((await listProducts(db, { q: "emoji" })).map((p) => p.slug)).toEqual(["emoji-down-the-hill"]);
     expect((await listProducts(db, { q: "clocks" })).map((p) => p.slug)).toEqual(["shootyclocks"]);

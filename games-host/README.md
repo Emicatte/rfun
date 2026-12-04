@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (DominoBreak, Pizza Panic and the seven Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino, Arrow Escape, Color Connect 3D, Card Stack, Hexagon Stack) from **their own origin**. The portal
+Serves the Unity WebGL games (the Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino, Arrow Escape, Color Connect 3D, Card Stack, Hexagon Stack) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -11,9 +11,6 @@ storage and nothing of ours.
 ```
 public/
   player.html, player.js, player.css   our page: fits the canvas to the frame, reports load state
-  dominobreak/                         Dominos.zip, unchanged (Unity 6000.0.59f2, uncompressed build)
-  pizza-panic/                         PizzaPanicWebGL.zip, unchanged (Brotli build), plus
-                                       Build/PizzaPanicWebGL.mobile.wasm.br for phones (below)
   emoji-down-the-hill/                 GSS-0002_EmojiDownTheHill.zip, unchanged (Unity 6, gzip build)
   shootyclocks/                        GSS-0003_ShootyClocks.zip, unchanged (Unity 6, gzip build)
   jellymerge/                          GSS-0001_JellyMerge.zip, unchanged (Unity, gzip build; file
@@ -43,17 +40,17 @@ keeps the game's aspect ratio (Unity's template fixes it at 450x800 px and adds 
 ## Phones
 
 iOS Safari reloads a page that goes over its memory limit, with no error ("A problem repeatedly
-occurred"). The cause is in the builds: Pizza Panic keeps 387 MB of textures uncompressed (RGBA32,
-mostly customer animation frames) and its heap reaches ~500 MB after Start; DominoBreak uses DXT,
-which phones expand to full size. On a phone (coarse pointer, or an iPhone/iPad/Android user agent;
+occurred"). Builds that keep textures uncompressed or in DXT (which phones expand to full size) can
+reach it; the two that did, Pizza Panic and DominoBreak, were removed from Rfun on 2026-12-04, and
+no game served today has a phone variant. For a build that needs one, on a phone (coarse pointer, or an iPhone/iPad/Android user agent;
 `?device=phone|computer` overrides) the player loads:
 
 - `*.phone.data[.br]`: the same data file with those textures re-encoded as ASTC 4x4, the format
   phones decode in hardware (Unity's own way to ship mobile textures: same engine, other data file).
   Made with `python games-host/tools/phone-textures.py <in.data[.br]> <out.data[.br]>` (needs
-  UnityPy and brotli). Pizza Panic: textures 387 -> 105 MB, heap after Start 504 -> 240 MB;
-  DominoBreak: 70 -> 30 MB, heap 138 -> 115 MB. Texture quality ~45-60 dB PSNR.
-- Pizza Panic's `PizzaPanicWebGL.phone.wasm.br`: the same module with the heap starting at 256 MB
+  UnityPy and brotli). On Pizza Panic this took textures from 387 to 105 MB and the heap after
+  Start from 504 to 240 MB. Texture quality ~45-60 dB PSNR.
+- `phoneCodeUrl`: the same module with the heap starting at its full size
   (`node games-host/tools/presize-heap.mjs <in> <out> 256`), so it never grows in steps.
 - at most 1.5 device pixels per CSS pixel (Unity would use 3 on an iPhone).
 
@@ -72,13 +69,13 @@ The portal finds it through `GAMES_HOST_URL` (default `http://localhost:3400`).
 
 | | |
 |---|---|
-| `*.br` | `Content-Encoding: br` and the type of the inner file (Pizza Panic is a Brotli build without decompression fallback) |
+| `*.br` | `Content-Encoding: br` and the type of the inner file |
 | `*.wasm`, `*.wasm.br` | `Content-Type: application/wasm` (streaming compilation) |
 | CSP | `script-src 'self' 'wasm-unsafe-eval'`, no inline script, `connect-src 'self'`, `frame-ancestors` = portal origins |
 | `Permissions-Policy` | camera, microphone, geolocation, payment off |
 | `Cache-Control: no-cache` | file names are not content-hashed; revalidate with ETag |
 
-`connect-src 'self'` blocks Pizza Panic's built-in Unity Analytics calls
+`connect-src 'self'` blocks Unity's built-in Analytics calls
 (`config.uca.cloud.unity3d.com`, `cdp.cloud.unity3d.com`). The game works without them. Allowing them
 is a decision for the game's owner and needs a privacy notice and consent first.
 
@@ -110,8 +107,7 @@ build's behaviour, not the player's.
 ## Production
 
 Live at https://rworld-games.vercel.app (Vercel project `rworld-games`, root directory `games-host`,
-no build step, output `public`). Vercel compresses the uncompressed DominoBreak files with Brotli on
-the way out (about 37 MB transferred instead of 77 MB). If the portal's domain changes, regenerate
+no build step, output `public`). If the portal's domain changes, regenerate
 the config: `PORTAL_ORIGINS="https://<portal>" npm run games:vercel-json`.
 
 ## Adding another Unity build

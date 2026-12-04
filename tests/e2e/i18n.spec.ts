@@ -223,7 +223,7 @@ test("screenshots for a visual check", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "lang", value: locale, url: baseURL! }]);
     for (const [name, path] of [
       ["home", "/"],
-      ["game", "/games/pizza-panic"],
+      ["game", "/games/jellymerge"],
     ] as const) {
       await page.goto(path);
       await page.screenshot({ path: `test-results/i18n/${locale}-${name}.png`, fullPage: false });

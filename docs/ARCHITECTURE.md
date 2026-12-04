@@ -71,7 +71,7 @@ of the portal) under their own strict CSP. The contract is two messages, checked
 (source window and type): `rworld:init {best}` (portal → game) and `rworld:score {game, best}`
 (game → portal).
 
-Frame mode (the two Unity WebGL games, DominoBreak and Pizza Panic): the builds are served
+Frame mode (the Unity WebGL games): the builds are served
 unchanged by a **separate games host** (`games-host/`, its own origin; locally
 `npm run dev:games` on :3400, in production its own deployment). The launch URL must be on an
 origin in `TRUSTED_FRAME_ORIGINS` (defaults to `GAMES_HOST_URL`), https outside local
@@ -81,7 +81,7 @@ gamepad"`: `allow-same-origin` gives the game *its own* origin (so Unity's Index
 asset cache work), never the portal's, whose cookies are `__Host-` and whose APIs require them.
 The portal CSP lists the games host in `frame-src`; the games host's CSP lists the portal in
 `frame-ancestors`, allows `'wasm-unsafe-eval'` for Unity and nothing else external
-(`connect-src 'self'`), so Pizza Panic's built-in Unity Analytics calls are blocked. The only
+(`connect-src 'self'`), so Unity's built-in Analytics calls are blocked. The only
 messages are `rworld:frame {state, aspect}` (game → portal, origin-checked) and
 `rworld:frame-ping` (portal → game, sent to the games origin only) so the portal can size the
 frame to the game's shape and show its load state. Why not the opaque `/embed/` sandbox: the
@@ -92,8 +92,8 @@ full screen on the stage (with the `webkit` names for Safari on Mac and iPad); w
 exist or is refused, as in Safari on iPhone (or never answered, as in some embedded browsers:
 after 1.5 s), the stage fills the window instead, above the site header. Either way a slim bar stays with the game's name, Restart and "Exit full screen", because
 touch screens have no Esc. The frame is not reloaded: the game keeps running. On phones the games
-host's player renders at most 1.5 device pixels per CSS pixel and gives Pizza Panic a presized heap
-(see `games-host/README.md`, "Phones").
+host's player renders at most 1.5 device pixels per CSS pixel and can load phone variants of a
+build (see `games-host/README.md`, "Phones").
 
 Return to the portal: products opened by redirect are their own sites; the user returns with the
 back button. A "Back to RWorld" link inside each product is a small change in each product

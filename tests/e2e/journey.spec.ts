@@ -10,7 +10,7 @@ test("home → games → multiplayer → detail → launch SCRAPLINE → back", 
   await expect(page.getByRole("list", { name: "On Rfun now" }).getByRole("listitem")).toHaveCount(4);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Games", exact: true }).click();
-  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(19);
+  await expect(page.getByTestId("catalog-grid").locator('[data-testid^="card-"]')).toHaveCount(17);
 
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Multiplayer" }).click();
   await expect(page).toHaveURL(/category=multiplayer/);
@@ -46,8 +46,11 @@ test("home sections each lead somewhere real", async ({ page }) => {
   await page.goto("/");
   const shelf = page.getByRole("list", { name: "On Rfun now" });
   await expect(shelf.getByRole("link")).toHaveCount(4);
-  await expect(page.getByTestId("quick-pizza-panic")).toBeVisible();
-  await expect(page.getByTestId("quick-dominobreak")).toBeVisible();
+  await expect(page.getByTestId("quick-ring-shift")).toBeVisible();
+  await expect(page.getByTestId("quick-jellymerge")).toBeVisible();
+  // Removed from Rfun on 2026-12-04.
+  await expect(page.getByTestId("quick-pizza-panic")).toHaveCount(0);
+  await expect(page.getByTestId("quick-dominobreak")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 2, name: "New on Rfun" })).toBeVisible();
   // Keyboard: the shelf's first title is reachable and opens its page.
   await shelf.getByRole("link").first().focus();

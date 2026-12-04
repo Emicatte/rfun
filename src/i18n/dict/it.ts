@@ -235,6 +235,7 @@ export const it: Dict = {
     scraplineNote: "Niente da collegare: SCRAPLINE usa un nome di battaglia salvato sul dispositivo con cui giochi.",
     ringShiftNote: "Nessun account necessario. Il tuo record è salvato in questo browser.",
     unityGamesNote: "Nessun account necessario. I giochi salvano i propri progressi in questo browser, separati dal tuo account {brand}.",
+    otherGames: "Altri giochi",
     recharges: "Ricariche",
     noRecharges: "Ancora nessuna ricarica.",
     ref: "rif. {ref}",

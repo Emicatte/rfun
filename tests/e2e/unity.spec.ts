@@ -47,9 +47,6 @@ test.describe("Unity games", () => {
   test.setTimeout(240_000);
 
   for (const g of [
-    { slug: "pizza-panic", name: "Pizza Panic", steps: [[0.5, 0.6]], swipes: [], panel: false },
-    // Play on the menu, then a tap on the track starts the ball.
-    { slug: "dominobreak", name: "DominoBreak", steps: [[0.5, 0.6], [0.5, 0.6]], swipes: [], panel: false },
     // "Swipe to start", then a swipe down slides the top jelly onto the bottom one: Level 1 complete.
     { slug: "jellymerge", name: "JellyMerge", steps: [], swipes: [[0.25, 0], [0, 0.2]], panel: true },
     // "Tap to start", then a hop down to the left and one to the right.
@@ -83,7 +80,7 @@ test.describe("Unity games", () => {
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       // Calls a build makes to third parties are answered inside the player, never sent: nothing
-      // reaches the CSP (JellyMerge polls its developer's Firebase, Pizza Panic Unity Analytics).
+      // reaches the CSP (JellyMerge polls its developer's Firebase).
       const blocked: string[] = [];
       page.on("console", (m) => {
         if (m.text().includes("Content Security Policy")) blocked.push(m.text());
@@ -120,7 +117,7 @@ test.describe("Unity games", () => {
   }
 
   test("full screen shows only the game and returns to the page", async ({ page }) => {
-    const { frame } = await launch(page, "dominobreak");
+    const { frame } = await launch(page, "jellymerge");
     const stage = page.getByTestId("arcade-stage");
     await page.getByTestId("arcade-fullscreen").click();
     await expect(stage).not.toHaveAttribute("data-full", "off");
@@ -170,21 +167,22 @@ test.describe("Unity games", () => {
   });
 
   test("the frame keeps the game's shape and fits the window", async ({ page }) => {
-    const { frame } = await launch(page, "pizza-panic");
+    const { frame } = await launch(page, "jellymerge");
     const box = (await frame.boundingBox())!;
     expect(box.height).toBeLessThanOrEqual(900);
     expect(box.width / box.height).toBeCloseTo(480 / 848, 1);
   });
 
   test("the games host serves the builds the way Unity needs", async ({ request }) => {
-    const wasm = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.wasm.br`);
+    const wasm = await request.head(`${GAMES}/minesweeping/Build/GSS-0005%20Minesweeping.wasm.br`);
     expect(wasm.status()).toBe(200);
     expect(wasm.headers()["content-encoding"]).toBe("br");
     expect(wasm.headers()["content-type"]).toBe("application/wasm");
-    const plain = await request.head(`${GAMES}/dominobreak/Build/Dominos.wasm`);
-    expect(plain.headers()["content-type"]).toBe("application/wasm");
-    expect(plain.headers()["content-encoding"]).toBeUndefined();
-    const player = await request.get(`${GAMES}/player.html?game=dominobreak`);
+    // DominoBreak and Pizza Panic were removed from Rfun (2026-12-04): the host no longer serves them.
+    for (const gone of ["dominobreak/Build/Dominos.wasm", "pizza-panic/Build/PizzaPanicWebGL.wasm.br"]) {
+      expect((await request.head(`${GAMES}/${gone}`)).status(), gone).toBe(404);
+    }
+    const player = await request.get(`${GAMES}/player.html?game=jellymerge`);
     const csp = player.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
     expect(csp).toContain(`connect-src 'self' data: blob: ${STUDIO_PANEL};`);
@@ -205,8 +203,5 @@ test.describe("Unity games", () => {
       expect(res.status(), path).toBe(200);
       expect(res.headers()["content-encoding"], path).toBe("gzip");
     }
-    const phone = await request.head(`${GAMES}/pizza-panic/Build/PizzaPanicWebGL.phone.wasm.br`);
-    expect(phone.headers()["content-encoding"]).toBe("br");
-    expect(phone.headers()["content-type"]).toBe("application/wasm");
   });
 });

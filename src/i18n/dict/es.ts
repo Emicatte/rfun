@@ -236,6 +236,7 @@ export const es: Dict = {
     scraplineNote: "Nada que vincular: SCRAPLINE usa un nombre de combate guardado en el dispositivo en el que juegas.",
     ringShiftNote: "No necesitas cuenta. Tu récord se guarda en este navegador.",
     unityGamesNote: "No necesitas cuenta. Los juegos guardan su propio progreso en este navegador, separado de tu cuenta de {brand}.",
+    otherGames: "Otros juegos",
     recharges: "Recargas",
     noRecharges: "Todavía no hay recargas.",
     ref: "ref. {ref}",

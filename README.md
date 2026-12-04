@@ -58,7 +58,7 @@ src/app/                 pages and route handlers
 src/server/              database, catalog, launch policy, auth, recharge, rate limits, audit
 src/i18n/                languages: config, dictionaries (dict/<lang>.ts), catalog translations (catalog/<lang>.ts)
 public/embed/ring-shift  a small original game that validates the embedded mode
-games-host/              separate origin serving the Unity WebGL builds (DominoBreak, Pizza Panic)
+games-host/              separate origin serving the Unity WebGL builds (the Game Surge Studios games)
 public/media/            real product media (labelled; see docs/ARCHITECTURE.md)
 drizzle/                 SQL migrations
 docs/                    architecture, recharge contract, acquirer summary, status

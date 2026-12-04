@@ -3,7 +3,7 @@ import { stubExternalProducts } from "./helpers";
 
 test.beforeEach(async ({ page }) => stubExternalProducts(page));
 
-for (const path of ["/", "/games", "/games/scrapline", "/games/pizza-panic", "/games/dominobreak", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/ball-sort", "/games/rainbow-jump", "/games/tomino", "/games/arrow-escape", "/games/color-connect-3d", "/games/card-stack", "/games/hexagon-stack", "/games/rfun", "/rfun", "/support", "/profile"]) {
+for (const path of ["/", "/games", "/games/scrapline", "/games/jellymerge", "/games/emoji-down-the-hill", "/games/shootyclocks", "/games/endless-turns", "/games/minesweeping", "/games/stack-it", "/games/bicycles-race", "/games/ball-sort", "/games/rainbow-jump", "/games/tomino", "/games/arrow-escape", "/games/color-connect-3d", "/games/card-stack", "/games/hexagon-stack", "/games/rfun", "/rfun", "/support", "/profile"]) {
   test(`no horizontal overflow on ${path}`, async ({ page }) => {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -31,40 +31,6 @@ test("a game that supports phones can be played from a phone", async ({ page }) 
   await page.goto("/games/ring-shift");
   await page.getByTestId("play-ring-shift").click();
   await expect(page.frameLocator('[data-testid="arcade-frame"]').locator("canvas#game")).toBeVisible();
-});
-
-test("a Unity game plays on a phone, inside the portal", async ({ page }) => {
-  test.setTimeout(240_000);
-  // Phones get the ASTC data file and the module whose heap starts at its full size.
-  const player = page.frameLocator('[data-testid="arcade-frame"]');
-  const modules: string[] = [];
-  page.on("request", (r) => {
-    if (/\.(wasm|data)/.test(r.url())) modules.push(new URL(r.url()).pathname);
-  });
-  await page.goto("/games/pizza-panic");
-  await page.getByTestId("play-pizza-panic").first().click();
-  await expect(page).toHaveURL(/\/arcade\/pizza-panic$/);
-  await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 150_000 });
-  const frame = page.getByTestId("arcade-frame");
-  const box = (await frame.boundingBox())!;
-  const viewport = page.viewportSize()!;
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width + 1);
-  await page.waitForTimeout(2500);
-  const before = await frame.screenshot();
-  const canvas = page.frameLocator('[data-testid="arcade-frame"]').locator("#unity-canvas");
-  const c = (await canvas.boundingBox())!;
-  await page.touchscreen.tap(c.x + c.width * 0.5, c.y + c.height * 0.6);
-  await page.waitForTimeout(4000);
-  expect(Buffer.compare(before, await frame.screenshot())).not.toBe(0);
-
-  expect(modules.sort()).toEqual(["/pizza-panic/Build/PizzaPanicWebGL.phone.data.br", "/pizza-panic/Build/PizzaPanicWebGL.phone.wasm.br"]);
-  // ASTC textures: the heap stays within the 256 MB it starts with.
-  expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
-  await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
-  // Rendered at 1.5 device pixels per CSS pixel at most, not the phone's full ratio.
-  const ratio = await player.locator("#unity-canvas").evaluate((el: HTMLCanvasElement) => el.width / el.getBoundingClientRect().width);
-  expect(ratio).toBeLessThanOrEqual(1.51);
 });
 
 test("JellyMerge plays by touch on a phone, inside the portal", async ({ page }) => {
@@ -97,6 +63,9 @@ test("JellyMerge plays by touch on a phone, inside the portal", async ({ page })
   await expect(player.locator("html")).toHaveAttribute("data-profile", "phone");
   // A small build: well within what a phone allows, without a phone variant.
   expect(Number(await player.locator("html").getAttribute("data-heap"))).toBeLessThanOrEqual(256);
+  // Rendered at 1.5 device pixels per CSS pixel at most, not the phone's full ratio.
+  const ratio = await player.locator("#unity-canvas").evaluate((el: HTMLCanvasElement) => el.width / el.getBoundingClientRect().width);
+  expect(ratio).toBeLessThanOrEqual(1.51);
 });
 
 test("Game Surge Studios' games play by touch on a phone", async ({ page }) => {

@@ -235,6 +235,7 @@ export const tr: Dict = {
     scraplineNote: "Bağlanacak bir şey yok: SCRAPLINE, oynadığın cihazda saklanan bir çağrı adı kullanır.",
     ringShiftNote: "Hesap gerekmez. En iyi skorun bu tarayıcıda saklanır.",
     unityGamesNote: "Hesap gerekmez. Oyunlar kendi ilerlemelerini, {brand} hesabından ayrı olarak bu tarayıcıda saklar.",
+    otherGames: "Diğer oyunlar",
     recharges: "Yüklemeler",
     noRecharges: "Henüz yükleme yok.",
     ref: "ref. {ref}",

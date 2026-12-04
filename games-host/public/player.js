@@ -4,41 +4,6 @@
 "use strict";
 
 const GAMES = {
-  dominobreak: {
-    dir: "/dominobreak/",
-    loader: "Build/Dominos.loader.js",
-    dataUrl: "Build/Dominos.data",
-    // Same data with the textures in ASTC (games-host/tools/phone-textures.py): its DXT textures
-    // would otherwise be expanded to full size on an iPhone.
-    phoneDataUrl: "Build/Dominos.phone.data",
-    frameworkUrl: "Build/Dominos.framework.js",
-    codeUrl: "Build/Dominos.wasm",
-    streamingAssetsUrl: "StreamingAssets",
-    companyName: "StareOutGames",
-    productName: "DominoBreak",
-    productVersion: "1.0",
-    width: 450,
-    height: 800,
-  },
-  "pizza-panic": {
-    dir: "/pizza-panic/",
-    loader: "Build/PizzaPanicWebGL.loader.js",
-    dataUrl: "Build/PizzaPanicWebGL.data.br",
-    frameworkUrl: "Build/PizzaPanicWebGL.framework.js.br",
-    codeUrl: "Build/PizzaPanicWebGL.wasm.br",
-    // Same data with the textures in ASTC (games-host/tools/phone-textures.py): the build keeps
-    // 387 MB of them uncompressed, which alone is more than iOS Safari lets a page use.
-    phoneDataUrl: "Build/PizzaPanicWebGL.phone.data.br",
-    // ...and the module with a 256 MB starting heap (games-host/tools/presize-heap.mjs), what the
-    // game uses after Start with those textures, so the heap never grows in steps on a phone.
-    phoneCodeUrl: "Build/PizzaPanicWebGL.phone.wasm.br",
-    streamingAssetsUrl: "StreamingAssets",
-    companyName: "DefaultCompany",
-    productName: "Pizza Panic",
-    productVersion: "1.4",
-    width: 480,
-    height: 848,
-  },
   jellymerge: {
     // Game Surge Studios: reads its control panel (STUDIO_PANEL in headers.mjs).
     studioPanel: true,
@@ -255,8 +220,8 @@ const GAMES = {
   },
 };
 
-// Unity's own analytics (in Pizza Panic: config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com)
-// are not allowed to leave the browser: no privacy notice or consent covers them. The CSP would
+// Unity's own analytics (config.uca.cloud.unity3d.com, cdp.cloud.unity3d.com), which Unity builds
+// can call, are not allowed to leave the browser: no privacy notice or consent covers them. The CSP would
 // block them anyway, but every blocked attempt prints two console errors, so they are answered
 // here with an empty response instead: the game carries on, nothing is sent, the console stays
 // readable. Everything else goes to the real fetch (and the CSP still applies).

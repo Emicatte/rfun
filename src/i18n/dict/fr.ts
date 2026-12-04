@@ -235,6 +235,7 @@ export const fr: Dict = {
     scraplineNote: "Rien à associer : SCRAPLINE utilise un pseudo enregistré sur l'appareil sur lequel vous jouez.",
     ringShiftNote: "Aucun compte nécessaire. Votre record est enregistré dans ce navigateur.",
     unityGamesNote: "Aucun compte nécessaire. Les jeux enregistrent leur propre progression dans ce navigateur, indépendamment de votre compte {brand}.",
+    otherGames: "Autres jeux",
     recharges: "Recharges",
     noRecharges: "Aucune recharge pour l'instant.",
     ref: "réf. {ref}",

@@ -19,10 +19,6 @@ export const SHOWCASE: Record<string, Showcase> = {
       label: "In-engine capture",
     },
   },
-  "pizza-panic": {
-    tint: "#f4e4c9",
-    art: { src: "/media/pizza-panic/pizza-ready.webp", alt: "Pizza Panic: a pizza with sauce, cheese and onion on the counter, a customer waiting.", width: 480, height: 848 },
-  },
   rfun: {
     tint: "#ece5d8",
     art: {
@@ -32,10 +28,6 @@ export const SHOWCASE: Record<string, Showcase> = {
       height: 1400,
       label: "AI sample",
     },
-  },
-  dominobreak: {
-    tint: "#dde7f5",
-    art: { src: "/media/dominobreak/domino-field.webp", alt: "DominoBreak: a field of yellow dominoes, a few red and blue, the ball rolling between them.", width: 450, height: 800 },
   },
   jellymerge: {
     tint: "#e7e0f6",

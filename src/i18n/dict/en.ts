@@ -239,6 +239,7 @@ export const en = {
     scraplineNote: "Nothing to link: SCRAPLINE uses a callsign stored on the device you play on.",
     ringShiftNote: "No account needed. Your best score is kept in this browser.",
     unityGamesNote: "No account needed. The games keep their own progress in this browser, separate from your {brand} account.",
+    otherGames: "Other games",
     recharges: "Recharges",
     noRecharges: "No recharges yet.",
     ref: "ref {ref}",

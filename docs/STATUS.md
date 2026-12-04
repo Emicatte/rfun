@@ -323,3 +323,10 @@ colours side by side join and clear). Added like the earlier Game Surge Studios 
 - Card Stack's moves (beyond Deal) and Color Connect 3D's exact goal could not be played through in
   headless Chrome, and no real browser was available: their texts describe what was seen on screen.
 - Tests: 126 unit, 77 e2e (each game starts from its menu; touch taps on a phone for three of them).
+
+## 2026-12-04: DominoBreak and Pizza Panic removed
+
+Removed from Rfun at the owner's request: catalog entries (seed, homepage art, translations in 8
+languages), their builds on the games host and their media. Their pages, `/play/<slug>` and
+`/arcade/<slug>` now answer 404; the notes above about them are history. The homepage shelf is
+SCRAPLINE, Rfun Studio, Ring Shift and JellyMerge; 17 titles remain.
