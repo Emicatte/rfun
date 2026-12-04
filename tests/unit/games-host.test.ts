@@ -36,7 +36,7 @@ describe("games host headers", () => {
 
 describe("player config", () => {
   const player = readFileSync(join(root, "player.js"), "utf8");
-  it.each(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"])("every build file %s needs is present", (id) => {
+  it.each(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack", "park-inc", "rescue-animal", "tile-match", "vehicle-factory", "endless-runner", "puzzle-match", "water-sort-puzzle", "squad-shooter", "cube-jump", "brick-breaker", "connect", "match-fresh-juice", "fast-food-rush", "bus-stop-jam", "ball-hop", "tennis-smash", "foam-shooter", "boat-ride", "knife-hit", "merge-room", "stealth-assassins", "hide-find-seek"])("every build file %s needs is present", (id) => {
     const block = player.slice(player.indexOf(id.includes("-") ? `"${id}"` : `${id}:`));
     const dir = /dir: "\/([^"]+)\/"/.exec(block)![1]!;
     const files = ["loader", "dataUrl", "frameworkUrl", "codeUrl"].map((k) => new RegExp(`${k}: "([^"]+)"`).exec(block)![1]!);
@@ -50,7 +50,7 @@ describe("player config", () => {
   it("lets only Game Surge Studios' games reach their studio panel", () => {
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const withPanel = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
-    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"]);
+    expect(withPanel).toEqual(["jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack", "park-inc", "rescue-animal", "tile-match", "vehicle-factory", "endless-runner", "puzzle-match", "water-sort-puzzle", "squad-shooter", "cube-jump", "brick-breaker", "connect", "match-fresh-juice", "fast-food-rush", "bus-stop-jam", "ball-hop", "tennis-smash", "foam-shooter", "boat-ride", "knife-hit", "merge-room", "stealth-assassins", "hide-find-seek"]);
     // The exact origin, checked as an origin (not a suffix), and only for a game that has the flag.
     expect(player).toContain('currentGame?.studioPanel && url.origin === "https://panelstatus-default-rtdb.firebaseio.com"');
   });
@@ -59,7 +59,7 @@ describe("player config", () => {
     // player.js hands it the file's own URL instead. The CSP itself stays without blob: scripts.
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const fromBlob = blocks.filter((b) => b.includes("frameworkFromBlob: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]);
-    expect(fromBlob).toEqual(["tomino", "color-connect-3d"]);
+    expect(fromBlob).toEqual(["tomino", "color-connect-3d", "park-inc", "endless-runner", "puzzle-match"]);
     expect(readFileSync(join(root, "tomino/Build/GSS-0011 Tomino.loader.js"), "utf8")).toContain('URL.createObjectURL(new Blob([e],{type:"application/javascript"}))');
   });
 });
@@ -93,13 +93,8 @@ describe("privacy notice and the studio panel", () => {
     const player = readFileSync(join(root, "player.js"), "utf8");
     const blocks = player.slice(player.indexOf("const GAMES"), player.indexOf("\n};")).split(/\n  (?=[\w"-]+: \{)/).slice(1);
     const panelIds = blocks.filter((b) => b.includes("studioPanel: true")).map((b) => /^"?([\w-]+)"?:/.exec(b)![1]!);
-    const names: Record<string, string> = {
-      jellymerge: "JellyMerge", "emoji-down-the-hill": "Emoji Down The Hill", shootyclocks: "ShootyClocks",
-      "endless-turns": "EndlessTurns", minesweeping: "Minesweeping", "stack-it": "Stack It",
-      "bicycles-race": "Bicycles Race", "ball-sort": "Ball Sort", "rainbow-jump": "Rainbow Jump", tomino: "Tomino",
-      "arrow-escape": "Arrow Escape", "color-connect-3d": "Color Connect 3D", "card-stack": "Card Stack",
-      "hexagon-stack": "Hexagon Stack",
-    };
+    const { SEED_PRODUCTS } = await import("@/server/catalog/seed");
+    const names: Record<string, string> = Object.fromEntries(SEED_PRODUCTS.map((p) => [p.slug, p.name]));
     expect(panelIds.every((id) => id in names), "every panel game has a display name here").toBe(true);
     // The Privacy Notice (every language it is written in) is where those games are described.
     for (const [locale, doc] of Object.entries(LEGAL_DOCS.privacy)) {

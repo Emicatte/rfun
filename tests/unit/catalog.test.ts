@@ -13,7 +13,7 @@ beforeAll(async () => {
 
 describe("catalog", () => {
   it("seeds only real products, all launchable under the launch policy", () => {
-    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack"]);
+    expect(SEED_PRODUCTS.map((p) => p.slug)).toEqual(["scrapline", "rfun", "ring-shift", "jellymerge", "emoji-down-the-hill", "shootyclocks", "endless-turns", "minesweeping", "stack-it", "bicycles-race", "ball-sort", "rainbow-jump", "tomino", "arrow-escape", "color-connect-3d", "card-stack", "hexagon-stack", "park-inc", "rescue-animal", "tile-match", "vehicle-factory", "endless-runner", "puzzle-match", "water-sort-puzzle", "squad-shooter", "cube-jump", "brick-breaker", "connect", "match-fresh-juice", "fast-food-rush", "bus-stop-jam", "ball-hop", "tennis-smash", "foam-shooter", "boat-ride", "knife-hit", "merge-room", "stealth-assassins", "hide-find-seek"]);
     // Framed games point at GAMES_HOST_URL (localhost here); in production that is an https games host.
     const games = "https://games.example";
     const production = { production: true, frameOrigins: new Set([games]), appOrigin: "https://portal.example" };
@@ -36,12 +36,34 @@ describe("catalog", () => {
       "http://localhost:3400/player.html?game=color-connect-3d",
       "http://localhost:3400/player.html?game=card-stack",
       "http://localhost:3400/player.html?game=hexagon-stack",
+      "http://localhost:3400/player.html?game=park-inc",
+      "http://localhost:3400/player.html?game=rescue-animal",
+      "http://localhost:3400/player.html?game=tile-match",
+      "http://localhost:3400/player.html?game=vehicle-factory",
+      "http://localhost:3400/player.html?game=endless-runner",
+      "http://localhost:3400/player.html?game=puzzle-match",
+      "http://localhost:3400/player.html?game=water-sort-puzzle",
+      "http://localhost:3400/player.html?game=squad-shooter",
+      "http://localhost:3400/player.html?game=cube-jump",
+      "http://localhost:3400/player.html?game=brick-breaker",
+      "http://localhost:3400/player.html?game=connect",
+      "http://localhost:3400/player.html?game=match-fresh-juice",
+      "http://localhost:3400/player.html?game=fast-food-rush",
+      "http://localhost:3400/player.html?game=bus-stop-jam",
+      "http://localhost:3400/player.html?game=ball-hop",
+      "http://localhost:3400/player.html?game=tennis-smash",
+      "http://localhost:3400/player.html?game=foam-shooter",
+      "http://localhost:3400/player.html?game=boat-ride",
+      "http://localhost:3400/player.html?game=knife-hit",
+      "http://localhost:3400/player.html?game=merge-room",
+      "http://localhost:3400/player.html?game=stealth-assassins",
+      "http://localhost:3400/player.html?game=hide-find-seek",
     ]);
   });
   it("filters by category, type, device and search", async () => {
     expect((await listProducts(db, { category: "multiplayer" })).map((p) => p.slug)).toEqual(["scrapline"]);
     expect((await listProducts(db, { type: "ai-tool" })).map((p) => p.slug)).toEqual(["rfun"]);
-    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["arrow-escape", "ball-sort", "bicycles-race", "card-stack", "color-connect-3d", "emoji-down-the-hill", "endless-turns", "hexagon-stack", "jellymerge", "minesweeping", "rainbow-jump", "rfun", "ring-shift", "shootyclocks", "stack-it"]);
+    expect((await listProducts(db, { device: "mobile" })).map((p) => p.slug).sort()).toEqual(["arrow-escape", "ball-hop", "ball-sort", "bicycles-race", "boat-ride", "brick-breaker", "bus-stop-jam", "card-stack", "color-connect-3d", "connect", "cube-jump", "emoji-down-the-hill", "endless-runner", "endless-turns", "fast-food-rush", "foam-shooter", "hexagon-stack", "hide-find-seek", "jellymerge", "knife-hit", "match-fresh-juice", "merge-room", "minesweeping", "park-inc", "puzzle-match", "rainbow-jump", "rescue-animal", "rfun", "ring-shift", "shootyclocks", "squad-shooter", "stack-it", "stealth-assassins", "tennis-smash", "tile-match", "vehicle-factory", "water-sort-puzzle"]);
     // DominoBreak and Pizza Panic were removed from Rfun (2026-12-04).
     expect(await listProducts(db, { q: "pizza" })).toEqual([]);
     expect(await listProducts(db, { q: "domino" })).toEqual([]);
@@ -67,7 +89,7 @@ describe("catalog", () => {
     expect(cats.map((c) => c.slug)).toEqual(["multiplayer", "action", "arcade", "casual", "puzzle", "ai-creativity"]);
   });
   it("orders recently added by when titles joined the catalog", async () => {
-    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["hexagon-stack", "card-stack", "color-connect-3d", "arrow-escape", "tomino", "rainbow-jump"]);
+    expect((await listRecentlyAdded(db)).map((p) => p.slug)).toEqual(["hide-find-seek", "stealth-assassins", "merge-room", "knife-hit", "boat-ride", "foam-shooter"]);
   });
   it("public JSON launches through the portal, never exposes internal URLs", async () => {
     const p = toPublic((await getProduct(db, "scrapline"))!);

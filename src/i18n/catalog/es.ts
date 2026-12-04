@@ -12,6 +12,8 @@ export const CATALOG_ES: CatalogText = {
     "ai-creativity": { name: "Creatividad con IA", description: "Crea imágenes y video con IA." },
   },
   phrases: {
+    "Cartoon combat. No chat.": "Combates de estilo dibujos animados. Sin chat.",
+    "Game Surge Studios (their delivery)": "Game Surge Studios (entrega del estudio)",
     // Labels on the homepage art (src/content/showcase.ts).
     "In-engine capture": "Captura del motor del juego",
     "AI sample": "Ejemplo con IA",
@@ -376,6 +378,289 @@ export const CATALOG_ES: CatalogText = {
       ],
       featuredHeadline: "Combina las pilas.",
       featuredBlurb: "Arrastra pilas de hexágonos al tablero: colores iguales juntos se unen y desaparecen.",
+    },
+    "park-inc": {
+      tagline: "Resuelve un aparcamiento de ciudad, nivel a nivel.",
+      description:
+        "Park Inc empieza en una manzana con su aparcamiento visto desde arriba. Toca para jugar: los coches esperan en sus plazas y cada nivel es una nueva distribución. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Niveles que se abren uno tras otro",
+        "Un aparcamiento urbano visto desde arriba",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Jugar" },
+      ],
+    },
+    "rescue-animal": {
+      tagline: "Dirige una clínica de rescate de animales en tu calle.",
+      description:
+        "Mueve a tu personaje por una clínica de animales con el joystick en pantalla, cuida de los animales que llegan y desbloquea nuevas zonas con lo que ganas. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un joystick en pantalla",
+        "Zonas por desbloquear",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastra el joystick", action: "Moverte" },
+      ],
+    },
+    "tile-match": {
+      tagline: "Toca las fichas para despejar el campo.",
+      description:
+        "Fichas con imágenes se apilan en el campo. Toca una ficha para llevarla a la bandeja de abajo y despeja todo el campo para terminar el nivel. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un toque por ficha",
+        "Una bandeja al pie de la pantalla",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic en una ficha", action: "Llévala a la bandeja" },
+      ],
+    },
+    "vehicle-factory": {
+      tagline: "Pulsa Play y pon en marcha la fábrica de vehículos.",
+      description:
+        "Una fábrica de vehículos con una estación de pintura, un contador de monedas y una paleta de colores. Pulsa Play para arrancar la línea. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Monedas que ganar",
+        "Opciones de color",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Jugar" },
+      ],
+    },
+    "endless-runner": {
+      tagline: "Corre por la carretera, dispara a lo que bloquea el paso y mejora entre carreras.",
+      description:
+        "Tu corredor dispara mientras avanza por una carretera llena de obstáculos. El dinero de cada carrera compra mejoras de daño, cadencia y salud en la pantalla de inicio. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Mejoras: daño, cadencia, salud",
+        "Niveles en una carretera sin fin",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Botón Play", action: "Empezar una carrera" },
+      ],
+    },
+    "puzzle-match": {
+      tagline: "Puzles dulces a lo largo de un mapa de caramelos.",
+      description:
+        "Su pantalla de inicio lo llama Merge Sweet Pals. Los niveles se suceden en un mapa con temática de dulces, cada uno un puzle de golosinas para emparejar. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un mapa de niveles que recorrer",
+        "Vidas y monedas",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Elige un nivel y juega" },
+      ],
+    },
+    "water-sort-puzzle": {
+      tagline: "Vierte los colores hasta que cada tubo tenga uno solo.",
+      description:
+        "Vierte agua de colores de un tubo a otro hasta que cada tubo tenga un solo color. Elige Fácil, Normal, Difícil o Experto, y luego un nivel. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Cuatro dificultades",
+        "Niveles que se desbloquean uno a uno",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic en un tubo", action: "Viértelo en otro" },
+      ],
+    },
+    "squad-shooter": {
+      tagline: "Recorre cada zona y acaba con el enemigo.",
+      description:
+        "Zona a zona, mueve a tu tirador con el joystick en pantalla hacia el enemigo que marca el juego. Despeja una zona para pasar a la siguiente. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Zonas que despejar una tras otra",
+        "Un joystick en pantalla",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastra el joystick", action: "Moverte" },
+      ],
+    },
+    "cube-jump": {
+      tagline: "Haz saltar el cubo de bloque en bloque.",
+      description:
+        "Un cubo espera sobre bloques flotantes: pulsa Espacio, haz clic o toca para saltar al siguiente. Si fallas, la partida termina, con tu mejor puntuación y la última. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un solo control: saltar",
+        "Mejor puntuación y última",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Espacio, clic o toque", action: "Saltar" },
+      ],
+    },
+    "brick-breaker": {
+      tagline: "Haz rebotar la bola y rompe los ladrillos.",
+      description:
+        "Haz rebotar la bola para romper los ladrillos. Su pantalla de inicio lo llama Cartoon Bricks y pide un nombre de jugador antes de la primera partida. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un nombre de jugador para tus puntuaciones",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Empezar" },
+      ],
+    },
+    "connect": {
+      tagline: "Une puntos del mismo color antes de quedarte sin movimientos.",
+      description:
+        "Un tablero de puntos de colores, 20 movimientos y una puntuación. Une puntos del mismo color para sumar y aprovecha cada movimiento. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "20 movimientos por partida",
+        "Una puntuación que superar",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastra sobre los puntos", action: "Unirlos" },
+      ],
+    },
+    "match-fresh-juice": {
+      tagline: "Puzles de fruta a lo largo de un mapa sinuoso.",
+      description:
+        "Su pantalla de inicio lo llama Juice Fresh. Los niveles siguen un camino sinuoso, cada uno un puzle de fruta que resolver antes de que se abra el siguiente. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un mapa de niveles",
+        "Puzles de fruta",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Elige un nivel y juega" },
+      ],
+    },
+    "fast-food-rush": {
+      tagline: "Corre con una torre de hamburguesas sin que se caiga.",
+      description:
+        "Un corredor lleva una pila de hamburguesas en una bandeja. Toca para empezar y haz crecer la torre mientras corres. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Una pila que crece mientras corres",
+        "Toca para empezar",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Empezar" },
+      ],
+    },
+    "bus-stop-jam": {
+      tagline: "Sube a los pasajeros que esperan al autobús correcto.",
+      description:
+        "Los pasajeros hacen cola en la parada y los autobuses se detienen junto a la carretera. Manda cada grupo al autobús de su color antes de que la parada se llene. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Niveles cada vez más concurridos",
+        "Vidas y monedas",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Envía los pasajeros al autobús" },
+      ],
+    },
+    "ball-hop": {
+      tagline: "Arrastra para guiar la bola de baldosa en baldosa.",
+      description:
+        "Una bola salta sobre baldosas flotantes: arrastra para guiarla a la siguiente. Si fallas una baldosa, la partida termina. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un solo gesto: arrastrar",
+        "Baldosas flotantes de colores",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastra", action: "Guía la bola" },
+      ],
+    },
+    "tennis-smash": {
+      tagline: "Desliza para golpear la bola y ganar el torneo.",
+      description:
+        "Su pantalla de inicio lo llama Tropical Tennis. Desliza para jugar tus golpes en la pista y avanza en el torneo. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Desliza para golpear",
+        "Torneos",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Desliza o arrastra", action: "Golpea la bola" },
+      ],
+    },
+    "foam-shooter": {
+      tagline: "Toca para disparar espuma y superar el nivel.",
+      description:
+        "Un lanzador de espuma y un objetivo delante: toca para disparar, supera el nivel y recoge monedas. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un toque para disparar",
+        "Monedas en cada nivel",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Disparar" },
+      ],
+    },
+    "boat-ride": {
+      tagline: "Lleva un barco por un río de lava y recoge las monedas.",
+      description:
+        "Un barco corre por un río de lava entre rocas. Recoge las monedas y aguanta todo lo que puedas; al final ves tu puntuación y tu récord. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Monedas por el camino",
+        "Puntuación y récord",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Botón Play", action: "Empezar un viaje" },
+      ],
+    },
+    "knife-hit": {
+      tagline: "Lanza cuchillos al tronco que gira sin tocar otro.",
+      description:
+        "Un tronco gira en lo alto de la pantalla. Toca para lanzarle tus cuchillos uno a uno, fase tras fase, sin dar a un cuchillo ya clavado. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Un toque por cuchillo",
+        "Fases una tras otra",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Lanza un cuchillo" },
+      ],
+    },
+    "merge-room": {
+      tagline: "Elige una habitación y complétala.",
+      description:
+        "Elige una habitación de la lista: la primera está abierta y las demás se desbloquean jugando. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Habitaciones que se desbloquean una a una",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Elige una habitación" },
+      ],
+    },
+    "stealth-assassins": {
+      tagline: "Llega al objetivo sin que te vean.",
+      description:
+        "Guía a tu asesino por las habitaciones y llega al objetivo, como muestra la mano en la primera pantalla. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Niveles con un objetivo que alcanzar",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Arrastra", action: "Mueve al asesino" },
+      ],
+    },
+    "hide-find-seek": {
+      tagline: "Escondite en una arena de muros y monedas.",
+      description:
+        "Arena tras arena, los jugadores se esconden y se buscan entre muros rojos, con monedas repartidas por el suelo. Pulsa Play para empezar la ronda. Hecho en Unity, funciona en el navegador sin instalar nada.",
+      highlights: [
+        "Arenas una tras otra",
+        "Monedas que recoger",
+        "Se juega con mouse o pantalla táctil",
+      ],
+      controls: [
+        { input: "Toca o haz clic", action: "Jugar" },
+      ],
     },
   },
 };

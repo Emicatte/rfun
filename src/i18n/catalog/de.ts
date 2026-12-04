@@ -11,6 +11,8 @@ export const CATALOG_DE: CatalogText = {
     "ai-creativity": { name: "Kreativ mit KI", description: "Bilder und Videos mit KI erstellen." },
   },
   phrases: {
+    "Cartoon combat. No chat.": "Kämpfe im Cartoon-Stil. Kein Chat.",
+    "Game Surge Studios (their delivery)": "Game Surge Studios (Lieferung des Studios)",
     // Labels on the homepage art (src/content/showcase.ts).
     "In-engine capture": "Aufnahme aus der Engine",
     "AI sample": "KI-Beispiel",
@@ -375,6 +377,289 @@ export const CATALOG_DE: CatalogText = {
       ],
       featuredHeadline: "Kombiniere die Stapel.",
       featuredBlurb: "Zieh Sechseck-Stapel aufs Feld: gleiche Farben nebeneinander verbinden sich und verschwinden.",
+    },
+    "park-inc": {
+      tagline: "Löse einen Parkplatz in der Stadt, Level für Level.",
+      description:
+        "Park Inc beginnt mit einem Häuserblock und seinem Parkplatz von oben. Tippe zum Spielen: Die Autos warten in ihren Buchten, und jedes Level hat eine neue Anordnung. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Level, die sich nacheinander öffnen",
+        "Ein Stadtparkplatz von oben",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Spielen" },
+      ],
+    },
+    "rescue-animal": {
+      tagline: "Führe eine Tierrettungsklinik in deiner Straße.",
+      description:
+        "Bewege deine Figur mit dem Joystick auf dem Bildschirm durch eine Tierklinik, kümmere dich um die ankommenden Tiere und schalte mit dem Verdienten neue Bereiche frei. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Joystick auf dem Bildschirm",
+        "Bereiche zum Freischalten",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Joystick ziehen", action: "Bewegen" },
+      ],
+    },
+    "tile-match": {
+      tagline: "Tippe die Steine an, um das Feld zu räumen.",
+      description:
+        "Bildsteine liegen gestapelt auf dem Feld. Tippe einen Stein an, um ihn in die Ablage unten zu schicken, und räume das ganze Feld, um das Level zu beenden. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen pro Stein",
+        "Eine Ablage am unteren Rand",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Einen Stein antippen oder anklicken", action: "In die Ablage schicken" },
+      ],
+    },
+    "vehicle-factory": {
+      tagline: "Drück auf Play und bring die Fahrzeugfabrik ins Laufen.",
+      description:
+        "Eine Fahrzeugfabrik mit Lackierstation, Münzzähler und Farbpalette. Drück auf Play, um die Linie zu starten. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Münzen zu verdienen",
+        "Farbauswahl",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Spielen" },
+      ],
+    },
+    "endless-runner": {
+      tagline: "Lauf die Straße entlang, schieß frei, was im Weg steht, und rüste zwischen den Läufen auf.",
+      description:
+        "Dein Läufer feuert, während er eine Straße voller Hindernisse entlangläuft. Mit dem Geld aus jedem Lauf kaufst du auf dem Startbildschirm Upgrades für Schaden, Feuerrate und Gesundheit. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Upgrades: Schaden, Feuerrate, Gesundheit",
+        "Level auf einer endlosen Straße",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Play-Taste", action: "Einen Lauf starten" },
+      ],
+    },
+    "puzzle-match": {
+      tagline: "Süße Rätsel entlang einer Bonbon-Levelkarte.",
+      description:
+        "Der Startbildschirm nennt es Merge Sweet Pals. Die Level folgen nacheinander auf einer Karte im Süßigkeiten-Stil, jedes ein Rätsel mit Naschereien zum Zuordnen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Eine Levelkarte zum Durchspielen",
+        "Leben und Münzen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Level wählen und spielen" },
+      ],
+    },
+    "water-sort-puzzle": {
+      tagline: "Gieß die Farben um, bis jedes Röhrchen nur eine enthält.",
+      description:
+        "Gieß farbiges Wasser von Röhrchen zu Röhrchen, bis jedes nur noch eine Farbe enthält. Wähle Leicht, Normal, Schwer oder Experte und dann ein Level. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Vier Schwierigkeitsgrade",
+        "Level, die sich einzeln freischalten",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ein Röhrchen antippen oder anklicken", action: "In ein anderes gießen" },
+      ],
+    },
+    "squad-shooter": {
+      tagline: "Durchquere jedes Gebiet und schalte den Gegner aus.",
+      description:
+        "Gebiet für Gebiet steuerst du deinen Schützen mit dem Joystick auf dem Bildschirm zum Gegner, den das Spiel markiert. Räume ein Gebiet, um zum nächsten zu kommen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Gebiete, die nacheinander geräumt werden",
+        "Ein Joystick auf dem Bildschirm",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Joystick ziehen", action: "Bewegen" },
+      ],
+    },
+    "cube-jump": {
+      tagline: "Lass den Würfel von Block zu Block springen.",
+      description:
+        "Ein Würfel wartet auf schwebenden Blöcken: Drück die Leertaste, klick oder tippe, um auf den nächsten zu springen. Daneben, und das Spiel ist vorbei, mit deinem besten und letzten Punktestand. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Eine Eingabe: springen",
+        "Bester und letzter Punktestand",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Leertaste, Klick oder Tippen", action: "Springen" },
+      ],
+    },
+    "brick-breaker": {
+      tagline: "Lass den Ball abprallen und zerschlage die Steine.",
+      description:
+        "Lass den Ball abprallen, um die Steine zu zerschlagen. Der Startbildschirm nennt es Cartoon Bricks, und vor dem ersten Spiel fragt es nach einem Spielernamen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Spielername für deine Punkte",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Starten" },
+      ],
+    },
+    "connect": {
+      tagline: "Verbinde Punkte gleicher Farbe, bevor die Züge ausgehen.",
+      description:
+        "Ein Brett voller farbiger Punkte, 20 Züge und ein Punktestand. Verbinde Punkte derselben Farbe, um zu punkten, und nutze jeden Zug. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "20 Züge pro Spiel",
+        "Ein Punktestand zum Schlagen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Über Punkte ziehen", action: "Sie verbinden" },
+      ],
+    },
+    "match-fresh-juice": {
+      tagline: "Obsträtsel entlang einer verschlungenen Levelkarte.",
+      description:
+        "Der Startbildschirm nennt es Juice Fresh. Die Level folgen einem verschlungenen Weg, jedes ein Obsträtsel, das gelöst werden muss, bevor sich das nächste öffnet. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Eine Levelkarte",
+        "Obsträtsel",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Level wählen und spielen" },
+      ],
+    },
+    "fast-food-rush": {
+      tagline: "Lauf mit einem Burgerturm und halt ihn aufrecht.",
+      description:
+        "Ein Läufer trägt einen Stapel Burger auf einem Tablett. Tippe zum Starten und lass den Turm beim Laufen wachsen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Stapel, der beim Laufen wächst",
+        "Zum Starten tippen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Starten" },
+      ],
+    },
+    "bus-stop-jam": {
+      tagline: "Bring die wartenden Fahrgäste in den richtigen Bus.",
+      description:
+        "Fahrgäste stehen an der Haltestelle Schlange, und Busse halten an der Straße. Schick jede Gruppe in den Bus ihrer Farbe, bevor die Haltestelle voll ist. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Level, die immer voller werden",
+        "Leben und Münzen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Fahrgäste zum Bus schicken" },
+      ],
+    },
+    "ball-hop": {
+      tagline: "Zieh, um den Ball von Fliese zu Fliese zu lenken.",
+      description:
+        "Ein Ball hüpft über schwebende Fliesen: Zieh, um ihn auf die nächste zu lenken. Verfehlst du eine Fliese, ist der Lauf vorbei. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Eine Geste: ziehen",
+        "Bunte schwebende Fliesen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Den Ball lenken" },
+      ],
+    },
+    "tennis-smash": {
+      tagline: "Wisch, um den Ball zu schlagen und das Turnier zu gewinnen.",
+      description:
+        "Der Startbildschirm nennt es Tropical Tennis. Wisch, um deine Schläge auf dem Platz zu spielen, und kämpf dich durch das Turnier. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Zum Schlagen wischen",
+        "Turniere",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Wischen oder ziehen", action: "Den Ball schlagen" },
+      ],
+    },
+    "foam-shooter": {
+      tagline: "Tippe, um Schaum zu schießen und das Level zu schaffen.",
+      description:
+        "Ein Schaumblaster und ein Ziel vor dir: Tippe zum Schießen, schaff das Level und sammle Münzen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen zum Schießen",
+        "Münzen für jedes Level",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Schießen" },
+      ],
+    },
+    "boat-ride": {
+      tagline: "Fahr mit einem Boot einen Lavafluss hinunter und schnapp dir die Münzen.",
+      description:
+        "Ein Boot rast zwischen Felsen über einen Lavafluss. Sammle die Münzen und halte so lange durch, wie du kannst; am Ende siehst du deinen Punktestand und deinen Rekord. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Münzen unterwegs",
+        "Punktestand und Rekord",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Play-Taste", action: "Eine Fahrt starten" },
+      ],
+    },
+    "knife-hit": {
+      tagline: "Wirf Messer in den drehenden Stamm, ohne ein anderes zu treffen.",
+      description:
+        "Oben auf dem Bildschirm dreht sich ein Stamm. Tippe, um deine Messer einzeln hineinzuwerfen, Stufe für Stufe, ohne ein Messer zu treffen, das schon darin steckt. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Tippen pro Messer",
+        "Stufen nacheinander",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Ein Messer werfen" },
+      ],
+    },
+    "merge-room": {
+      tagline: "Wähle ein Zimmer und richte es ein.",
+      description:
+        "Wähle ein Zimmer aus der Liste: Das erste ist offen, die anderen werden beim Spielen freigeschaltet. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Zimmer, die sich einzeln freischalten",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Ein Zimmer wählen" },
+      ],
+    },
+    "stealth-assassins": {
+      tagline: "Erreiche das Ziel, ohne gesehen zu werden.",
+      description:
+        "Führe deinen Assassinen durch die Räume und erreiche das Ziel, wie es die Hand auf dem ersten Bildschirm zeigt. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Level mit einem Ziel, das zu erreichen ist",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Den Assassinen bewegen" },
+      ],
+    },
+    "hide-find-seek": {
+      tagline: "Verstecken und Suchen in einer Arena aus Mauern und Münzen.",
+      description:
+        "Arena für Arena verstecken und suchen sich die Spieler zwischen roten Mauern, und auf dem Boden liegen Münzen. Drück auf Play, um die Runde zu starten. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Arenen nacheinander",
+        "Münzen zum Sammeln",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Spielen" },
+      ],
     },
   },
 };

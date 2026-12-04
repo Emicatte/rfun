@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>BoatRide</title>
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=440 height=777 tabindex="-1"></canvas>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-footer-left">
+          <div id="unity-build-title">BoatRide</div>
+        </div>
+        <div id="unity-fullscreen-button" title="Maximize"></div>
+      </div>
+    </div>
+    <div id="rotate-hint">Please rotate your device to portrait</div>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var container = document.querySelector("#unity-container");
+      var footer = document.querySelector("#unity-footer");
+      var rotateHint = document.querySelector("#rotate-hint");
+      var gameWidth = 440;
+      var gameHeight = 777;
+      var footerHeight = 38;
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      function isBrowserFullscreen() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+      }
+
+      function requestBrowserFullscreen(element) {
+        if (element.requestFullscreen) {
+          return element.requestFullscreen({ navigationUI: "hide" });
+        }
+        if (element.webkitRequestFullscreen) {
+          return element.webkitRequestFullscreen();
+        }
+        if (element.msRequestFullscreen) {
+          return element.msRequestFullscreen();
+        }
+        return Promise.reject(new Error("Fullscreen API not supported"));
+      }
+
+      function exitBrowserFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+        return Promise.resolve();
+      }
+
+      function lockPortraitOrientation() {
+        var orientation = screen.orientation || screen.mozOrientation || screen.msOrientation;
+        if (orientation && orientation.lock) {
+          orientation.lock("portrait").catch(function () {});
+        }
+      }
+
+      function unlockOrientation() {
+        var orientation = screen.orientation;
+        if (orientation && orientation.unlock) {
+          try { orientation.unlock(); } catch (e) {}
+        }
+      }
+
+      function layoutGame() {
+        var viewW = window.innerWidth;
+        var viewH = window.innerHeight;
+
+        if (window.visualViewport) {
+          viewW = Math.floor(window.visualViewport.width);
+          viewH = Math.floor(window.visualViewport.height);
+        }
+
+        container.style.width = viewW + "px";
+        container.style.height = viewH + "px";
+        rotateHint.style.display = "none";
+        container.style.visibility = "visible";
+
+        // Mobile: no footer, fill the whole screen (maximized).
+        if (isMobile) {
+          footer.style.display = "none";
+          canvas.style.width = viewW + "px";
+          canvas.style.height = viewH + "px";
+          return;
+        }
+
+        // Desktop: portrait gameplay with footer under the portrait screen.
+        var availableH = Math.max(1, viewH - footerHeight);
+        var aspect = gameWidth / gameHeight;
+        var canvasH = availableH;
+        var canvasW = canvasH * aspect;
+
+        if (canvasW > viewW) {
+          canvasW = viewW;
+          canvasH = canvasW / aspect;
+        }
+
+        canvas.style.width = Math.floor(canvasW) + "px";
+        canvas.style.height = Math.floor(canvasH) + "px";
+        footer.style.width = Math.floor(canvasW) + "px";
+        footer.style.display = "flex";
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/GSS-0036 BoatRide.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/GSS-0036 BoatRide.data",
+        frameworkUrl: buildUrl + "/GSS-0036 BoatRide.framework.js",
+        codeUrl: buildUrl + "/GSS-0036 BoatRide.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "BoatRide",
+        productVersion: "0.1",
+        showBanner: unityShowBanner,
+        autoSyncPersistentDataPath: true,
+      };
+
+      if (isMobile) {
+        container.className = "unity-mobile";
+        canvas.className = "unity-mobile";
+        footer.style.display = "none";
+      } else {
+        container.className = "unity-desktop";
+      }
+
+      layoutGame();
+      window.addEventListener("resize", layoutGame);
+      window.addEventListener("orientationchange", layoutGame);
+      document.addEventListener("fullscreenchange", function () {
+        if (isBrowserFullscreen()) lockPortraitOrientation();
+        else unlockOrientation();
+        layoutGame();
+      });
+      document.addEventListener("webkitfullscreenchange", function () {
+        if (isBrowserFullscreen()) lockPortraitOrientation();
+        else unlockOrientation();
+        layoutGame();
+      });
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, () => {}).then((unityInstance) => {
+                layoutGame();
+                // Desktop only: maximize game + footer. Mobile already fills the screen.
+                if (!isMobile) {
+                  document.querySelector("#unity-fullscreen-button").onclick = () => {
+                    if (isBrowserFullscreen()) {
+                      exitBrowserFullscreen();
+                    } else {
+                      requestBrowserFullscreen(container).then(function () {
+                        lockPortraitOrientation();
+                        layoutGame();
+                      }).catch(function () {
+                        layoutGame();
+                      });
+                    }
+                  };
+                }
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>

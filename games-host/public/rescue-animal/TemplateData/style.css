@@ -1,0 +1,129 @@
+html, body {
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+#unity-container {
+  position: fixed;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #000;
+  z-index: 1;
+}
+
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: #000;
+  color: #fff;
+  font-family: arial, sans-serif;
+  font-size: 20px;
+}
+
+#unity-container.unity-desktop,
+#unity-container.unity-mobile {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  transform: none;
+}
+
+#unity-container:fullscreen,
+#unity-container:-webkit-full-screen {
+  width: 100% !important;
+  height: 100% !important;
+  background: #000;
+}
+
+#unity-canvas {
+  background: #262626;
+  display: block;
+  margin: 0 auto;
+}
+
+/* Mobile: maximized full-screen gameplay, no build footer */
+.unity-mobile {
+  justify-content: stretch;
+  align-items: stretch;
+}
+
+.unity-mobile #unity-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0;
+}
+
+.unity-mobile #unity-footer {
+  display: none !important;
+}
+
+/* Desktop footer under portrait screen */
+#unity-footer {
+  position: relative;
+  flex: 0 0 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: #202020;
+  z-index: 2;
+}
+
+#unity-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+#unity-build-title {
+  line-height: 38px;
+  font-family: arial;
+  font-size: 18px;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#unity-fullscreen-button {
+  cursor: pointer;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  margin-left: 8px;
+  background: url('fullscreen-button.png') no-repeat center;
+  background-size: 38px 38px;
+  display: block;
+  visibility: visible;
+  opacity: 1;
+}
+
+#unity-warning {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  transform: translate(-50%);
+  background: white;
+  padding: 10px;
+  display: none;
+}

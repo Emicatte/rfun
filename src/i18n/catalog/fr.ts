@@ -11,6 +11,8 @@ export const CATALOG_FR: CatalogText = {
     "ai-creativity": { name: "Créativité IA", description: "Créez des images et des vidéos avec l'IA." },
   },
   phrases: {
+    "Cartoon combat. No chat.": "Combats style dessin animé. Pas de chat.",
+    "Game Surge Studios (their delivery)": "Game Surge Studios (livré par le studio)",
     // Labels on the homepage art (src/content/showcase.ts).
     "In-engine capture": "Capture du moteur de jeu",
     "AI sample": "Exemple IA",
@@ -375,6 +377,289 @@ export const CATALOG_FR: CatalogText = {
       ],
       featuredHeadline: "Associez les piles.",
       featuredBlurb: "Faites glisser des piles d'hexagones : les mêmes couleurs côte à côte s'assemblent et disparaissent.",
+    },
+    "park-inc": {
+      tagline: "Résolvez un parking de ville, niveau après niveau.",
+      description:
+        "Park Inc s'ouvre sur un pâté de maisons et son parking vu du dessus. Touchez pour jouer : les voitures attendent à leur place et chaque niveau est une nouvelle disposition. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des niveaux qui s'ouvrent l'un après l'autre",
+        "Un parking de ville vu du dessus",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Jouer" },
+      ],
+    },
+    "rescue-animal": {
+      tagline: "Gérez une clinique de sauvetage d'animaux dans votre rue.",
+      description:
+        "Déplacez votre personnage dans une clinique vétérinaire avec le joystick à l'écran, occupez-vous des animaux qui arrivent et débloquez de nouvelles zones avec vos gains. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un joystick à l'écran",
+        "Des zones à débloquer",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser le joystick", action: "Se déplacer" },
+      ],
+    },
+    "tile-match": {
+      tagline: "Touchez les tuiles pour vider le terrain.",
+      description:
+        "Des tuiles illustrées sont empilées sur le terrain. Touchez une tuile pour l'envoyer dans le plateau du bas et videz tout le terrain pour finir le niveau. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un toucher par tuile",
+        "Un plateau en bas de l'écran",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer une tuile", action: "L'envoyer dans le plateau" },
+      ],
+    },
+    "vehicle-factory": {
+      tagline: "Appuyez sur Play et lancez l'usine de véhicules.",
+      description:
+        "Une usine de véhicules avec un poste de peinture, un compteur de pièces et une palette de couleurs. Appuyez sur Play pour démarrer la chaîne. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des pièces à gagner",
+        "Des choix de couleur",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Jouer" },
+      ],
+    },
+    "endless-runner": {
+      tagline: "Courez sur la route, tirez sur ce qui bloque le passage, améliorez-vous entre deux courses.",
+      description:
+        "Votre coureur tire en avançant sur une route pleine d'obstacles. L'argent de chaque course achète des améliorations de dégâts, de cadence de tir et de santé sur l'écran de départ. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Améliorations : dégâts, cadence, santé",
+        "Des niveaux sur une route sans fin",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Bouton Play", action: "Lancer une course" },
+      ],
+    },
+    "puzzle-match": {
+      tagline: "Des puzzles sucrés le long d'une carte de bonbons.",
+      description:
+        "Son écran titre l'appelle Merge Sweet Pals. Les niveaux se suivent sur une carte au thème sucré, chacun un puzzle de friandises à associer. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une carte de niveaux à parcourir",
+        "Des vies et des pièces",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Choisir un niveau et jouer" },
+      ],
+    },
+    "water-sort-puzzle": {
+      tagline: "Versez les couleurs jusqu'à ce que chaque tube n'en ait qu'une.",
+      description:
+        "Versez l'eau colorée d'un tube à l'autre jusqu'à ce que chaque tube ne contienne qu'une couleur. Choisissez Facile, Normal, Difficile ou Expert, puis un niveau. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Quatre difficultés",
+        "Des niveaux qui se débloquent un à un",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer un tube", action: "Le verser dans un autre" },
+      ],
+    },
+    "squad-shooter": {
+      tagline: "Traversez chaque zone et éliminez l'ennemi.",
+      description:
+        "Zone après zone, déplacez votre tireur avec le joystick à l'écran vers l'ennemi que le jeu indique. Nettoyez une zone pour passer à la suivante. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des zones à nettoyer l'une après l'autre",
+        "Un joystick à l'écran",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser le joystick", action: "Se déplacer" },
+      ],
+    },
+    "cube-jump": {
+      tagline: "Faites sauter le cube de bloc en bloc.",
+      description:
+        "Un cube attend sur des blocs flottants : appuyez sur Espace, cliquez ou touchez pour sauter sur le suivant. Raté, et la partie est finie, avec votre meilleur score et le dernier. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une seule commande : sauter",
+        "Meilleur score et dernier score",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Espace, clic ou toucher", action: "Sauter" },
+      ],
+    },
+    "brick-breaker": {
+      tagline: "Faites rebondir la balle et cassez les briques.",
+      description:
+        "Faites rebondir la balle pour casser les briques. Son écran titre l'appelle Cartoon Bricks, et il demande un nom de joueur avant la première partie. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un nom de joueur pour vos scores",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Commencer" },
+      ],
+    },
+    "connect": {
+      tagline: "Reliez les points de même couleur avant d'épuiser vos coups.",
+      description:
+        "Un plateau de points colorés, 20 coups et un score. Reliez les points de même couleur pour marquer et faites compter chaque coup. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "20 coups par partie",
+        "Un score à battre",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Glisser sur les points", action: "Les relier" },
+      ],
+    },
+    "match-fresh-juice": {
+      tagline: "Des puzzles de fruits le long d'une carte sinueuse.",
+      description:
+        "Son écran titre l'appelle Juice Fresh. Les niveaux suivent un chemin sinueux, chacun un puzzle de fruits à résoudre avant que le suivant s'ouvre. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une carte de niveaux",
+        "Des puzzles de fruits",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Choisir un niveau et jouer" },
+      ],
+    },
+    "fast-food-rush": {
+      tagline: "Courez avec une tour de burgers sans la faire tomber.",
+      description:
+        "Un coureur porte une pile de burgers sur un plateau. Touchez pour commencer et faites grandir la tour en courant. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une pile qui grandit pendant la course",
+        "Toucher pour commencer",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Commencer" },
+      ],
+    },
+    "bus-stop-jam": {
+      tagline: "Faites monter les passagers qui attendent dans le bon bus.",
+      description:
+        "Les passagers font la queue à l'arrêt et les bus s'arrêtent le long de la route. Envoyez chaque groupe dans le bus de sa couleur avant que l'arrêt soit plein. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des niveaux de plus en plus chargés",
+        "Des vies et des pièces",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Envoyer les passagers au bus" },
+      ],
+    },
+    "ball-hop": {
+      tagline: "Faites glisser pour guider la balle de dalle en dalle.",
+      description:
+        "Une balle saute sur des dalles flottantes : faites glisser pour la guider vers la suivante. Ratez une dalle et la partie est finie. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un seul geste : glisser",
+        "Des dalles flottantes colorées",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Guider la balle" },
+      ],
+    },
+    "tennis-smash": {
+      tagline: "Balayez pour frapper la balle et gagner le tournoi.",
+      description:
+        "Son écran titre l'appelle Tropical Tennis. Balayez pour jouer vos coups sur le court et avancez dans le tournoi. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Balayer pour frapper",
+        "Des tournois",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Balayer ou faire glisser", action: "Frapper la balle" },
+      ],
+    },
+    "foam-shooter": {
+      tagline: "Touchez pour tirer de la mousse et finir le niveau.",
+      description:
+        "Un lanceur de mousse et une cible devant : touchez pour tirer, finissez le niveau et ramassez des pièces. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un toucher pour tirer",
+        "Des pièces à chaque niveau",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Tirer" },
+      ],
+    },
+    "boat-ride": {
+      tagline: "Pilotez un bateau sur une rivière de lave et ramassez les pièces.",
+      description:
+        "Un bateau file sur une rivière de lave entre les rochers. Ramassez les pièces et tenez le plus longtemps possible ; à la fin, vous voyez votre score et votre record. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des pièces en chemin",
+        "Score et record",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Bouton Play", action: "Lancer une course" },
+      ],
+    },
+    "knife-hit": {
+      tagline: "Lancez des couteaux dans la bûche qui tourne sans en toucher un autre.",
+      description:
+        "Une bûche tourne en haut de l'écran. Touchez pour y lancer vos couteaux un par un, étape après étape, sans toucher un couteau déjà planté. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un toucher par couteau",
+        "Des étapes l'une après l'autre",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Lancer un couteau" },
+      ],
+    },
+    "merge-room": {
+      tagline: "Choisissez une pièce et assemblez-la.",
+      description:
+        "Choisissez une pièce dans la liste : la première est ouverte et les autres se débloquent au fil du jeu. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des pièces qui se débloquent une à une",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Choisir une pièce" },
+      ],
+    },
+    "stealth-assassins": {
+      tagline: "Atteignez la cible sans être vu.",
+      description:
+        "Guidez votre assassin à travers les pièces et atteignez la cible, comme le montre la main sur le premier écran. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des niveaux avec une cible à atteindre",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Déplacer l'assassin" },
+      ],
+    },
+    "hide-find-seek": {
+      tagline: "Cache-cache dans une arène de murs et de pièces.",
+      description:
+        "Arène après arène, les joueurs se cachent et se cherchent entre des murs rouges, avec des pièces éparpillées au sol. Appuyez sur Play pour lancer la manche. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des arènes l'une après l'autre",
+        "Des pièces à ramasser",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Jouer" },
+      ],
     },
   },
 };

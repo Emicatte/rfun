@@ -11,6 +11,8 @@ export const CATALOG_TR: CatalogText = {
     "ai-creativity": { name: "Yapay zekâ ile yaratıcılık", description: "Yapay zekâ ile görsel ve video oluştur." },
   },
   phrases: {
+    "Cartoon combat. No chat.": "Çizgi film tarzı dövüş. Sohbet yok.",
+    "Game Surge Studios (their delivery)": "Game Surge Studios (stüdyonun teslimi)",
     // Labels on the homepage art (src/content/showcase.ts).
     "In-engine capture": "Oyun motoru görüntüsü",
     "AI sample": "Yapay zekâ örneği",
@@ -375,6 +377,289 @@ export const CATALOG_TR: CatalogText = {
       ],
       featuredHeadline: "Yığınları eşleştir.",
       featuredBlurb: "Altıgen yığınlarını tahtaya sürükle: yan yana aynı renkler birleşip kaybolur.",
+    },
+    "park-inc": {
+      tagline: "Bir şehir otoparkını bölüm bölüm çöz.",
+      description:
+        "Park Inc, yukarıdan görülen otoparkıyla bir şehir bloğunda açılır. Oynamak için dokun: arabalar yerlerinde bekler ve her bölüm yeni bir düzendir. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Birbiri ardına açılan bölümler",
+        "Yukarıdan görülen bir şehir otoparkı",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Oyna" },
+      ],
+    },
+    "rescue-animal": {
+      tagline: "Sokağında bir hayvan kurtarma kliniği işlet.",
+      description:
+        "Karakterini ekrandaki joystick ile hayvan kliniğinde gezdir, gelen hayvanlarla ilgilen ve kazandıklarınla yeni alanların kilidini aç. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Ekranda bir joystick",
+        "Kilidi açılacak alanlar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Joystick'i sürükle", action: "Hareket et" },
+      ],
+    },
+    "tile-match": {
+      tagline: "Alanı temizlemek için taşlara dokun.",
+      description:
+        "Resimli taşlar alanda üst üste durur. Bir taşı alttaki tepsiye göndermek için ona dokun ve bölümü bitirmek için tüm alanı temizle. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Taş başına bir dokunuş",
+        "Ekranın altında bir tepsi",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir taşa dokun veya tıkla", action: "Tepsiye gönder" },
+      ],
+    },
+    "vehicle-factory": {
+      tagline: "Play'e bas ve araç fabrikasını çalıştır.",
+      description:
+        "Boya istasyonu, para sayacı ve renk paleti olan bir araç fabrikası. Hattı başlatmak için Play'e bas. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Kazanılacak paralar",
+        "Renk seçenekleri",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Oyna" },
+      ],
+    },
+    "endless-runner": {
+      tagline: "Yolda koş, yolu kapatanı vur, koşular arasında güçlen.",
+      description:
+        "Koşucun engellerle dolu bir yolda ilerlerken ateş eder. Her koşudan kazanılan para, başlangıç ekranında hasar, atış hızı ve can geliştirmeleri satın alır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Geliştirmeler: hasar, atış hızı, can",
+        "Sonsuz bir yolda bölümler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Play düğmesi", action: "Bir koşu başlat" },
+      ],
+    },
+    "puzzle-match": {
+      tagline: "Şeker temalı bir bölüm haritasında tatlı bulmacalar.",
+      description:
+        "Başlangıç ekranı ona Merge Sweet Pals der. Bölümler şeker temalı bir haritada art arda dizilir; her biri eşleştirilecek tatlılarla bir bulmacadır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "İlerlenecek bir bölüm haritası",
+        "Canlar ve paralar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Bir bölüm seç ve oyna" },
+      ],
+    },
+    "water-sort-puzzle": {
+      tagline: "Her tüpte tek renk kalana kadar renkleri dök.",
+      description:
+        "Her tüp tek bir renk içerene kadar renkli suyu tüpten tüpe dök. Kolay, Normal, Zor veya Uzman'ı, ardından bir bölümü seç. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Dört zorluk seviyesi",
+        "Tek tek açılan bölümler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Bir tüpe dokun veya tıkla", action: "Başka birine dök" },
+      ],
+    },
+    "squad-shooter": {
+      tagline: "Her alanı geç ve düşmanı alt et.",
+      description:
+        "Alan alan, nişancını ekrandaki joystick ile oyunun işaretlediği düşmana doğru götür. Sonrakine geçmek için alanı temizle. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Art arda temizlenecek alanlar",
+        "Ekranda bir joystick",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Joystick'i sürükle", action: "Hareket et" },
+      ],
+    },
+    "cube-jump": {
+      tagline: "Küpü bloktan bloğa zıplat.",
+      description:
+        "Bir küp havada duran blokların üstünde bekler: sonrakine zıplamak için Boşluk'a bas, tıkla veya dokun. Iskalarsan oyun biter; en iyi ve son skorun görünür. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Tek kontrol: zıpla",
+        "En iyi ve son skor",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Boşluk, tıklama veya dokunuş", action: "Zıpla" },
+      ],
+    },
+    "brick-breaker": {
+      tagline: "Topu sektir ve tuğlaları kır.",
+      description:
+        "Tuğlaları kırmak için topu sektir. Başlangıç ekranı ona Cartoon Bricks der ve ilk oyundan önce bir oyuncu adı ister. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Skorların için bir oyuncu adı",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Başla" },
+      ],
+    },
+    "connect": {
+      tagline: "Hamleler bitmeden aynı renkteki noktaları birleştir.",
+      description:
+        "Renkli noktalardan bir tahta, 20 hamle ve bir skor. Puan almak için aynı renkteki noktaları birleştir ve her hamleyi iyi kullan. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Oyun başına 20 hamle",
+        "Geçilecek bir skor",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Noktaların üzerinden sürükle", action: "Onları birleştir" },
+      ],
+    },
+    "match-fresh-juice": {
+      tagline: "Kıvrımlı bir bölüm haritasında meyve bulmacaları.",
+      description:
+        "Başlangıç ekranı ona Juice Fresh der. Bölümler kıvrımlı bir yolu izler; her biri bir sonraki açılmadan önce çözülecek bir meyve bulmacasıdır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Bir bölüm haritası",
+        "Meyve bulmacaları",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Bir bölüm seç ve oyna" },
+      ],
+    },
+    "fast-food-rush": {
+      tagline: "Bir hamburger kulesiyle koş ve devirme.",
+      description:
+        "Bir koşucu tepside bir hamburger yığını taşır. Başlamak için dokun ve koşarken kuleyi büyüt. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Koştukça büyüyen bir yığın",
+        "Başlamak için dokun",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Başla" },
+      ],
+    },
+    "bus-stop-jam": {
+      tagline: "Bekleyen yolcuları doğru otobüse bindir.",
+      description:
+        "Yolcular durakta sıraya girer ve otobüsler yol boyunca durur. Durak dolmadan her grubu kendi rengindeki otobüse gönder. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Giderek kalabalıklaşan bölümler",
+        "Canlar ve paralar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Yolcuları otobüse gönder" },
+      ],
+    },
+    "ball-hop": {
+      tagline: "Topu karodan karoya sürükleyerek yönlendir.",
+      description:
+        "Bir top havada duran karoların üzerinde zıplar: sonrakine yönlendirmek için sürükle. Bir karoyu ıskalarsan oyun biter. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Tek hareket: sürükle",
+        "Renkli, havada duran karolar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Topu yönlendir" },
+      ],
+    },
+    "tennis-smash": {
+      tagline: "Topa vurmak ve turnuvayı kazanmak için kaydır.",
+      description:
+        "Başlangıç ekranı ona Tropical Tennis der. Kortta vuruşlarını yapmak için kaydır ve turnuvada ilerle. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Vurmak için kaydır",
+        "Turnuvalar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Kaydır veya sürükle", action: "Topa vur" },
+      ],
+    },
+    "foam-shooter": {
+      tagline: "Köpük atmak ve bölümü geçmek için dokun.",
+      description:
+        "Bir köpük tabancası ve karşıda bir hedef: ateş etmek için dokun, bölümü geç ve para topla. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Ateş etmek için tek dokunuş",
+        "Her bölümde para",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Ateş et" },
+      ],
+    },
+    "boat-ride": {
+      tagline: "Bir lav nehrinde tekneyle ilerle ve paraları topla.",
+      description:
+        "Bir tekne kayalar arasında lav nehrinde hızla ilerler. Paraları topla ve olabildiğince uzun dayan; sonunda skorunu ve rekorunu görürsün. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Yol boyunca paralar",
+        "Skor ve rekor",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Play düğmesi", action: "Bir tur başlat" },
+      ],
+    },
+    "knife-hit": {
+      tagline: "Dönen kütüğe başka bir bıçağa değmeden bıçak at.",
+      description:
+        "Ekranın üstünde bir kütük döner. Bıçaklarını tek tek ona atmak için dokun; aşama aşama, saplanmış bir bıçağa değmeden. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Bıçak başına bir dokunuş",
+        "Art arda aşamalar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Bıçak at" },
+      ],
+    },
+    "merge-room": {
+      tagline: "Bir oda seç ve tamamla.",
+      description:
+        "Listeden bir oda seç: ilki açıktır, diğerlerinin kilidi oynadıkça açılır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Tek tek açılan odalar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Bir oda seç" },
+      ],
+    },
+    "stealth-assassins": {
+      tagline: "Görünmeden hedefe ulaş.",
+      description:
+        "Suikastçını odalar arasından geçir ve ilk ekrandaki elin gösterdiği gibi hedefe ulaş. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Ulaşılacak hedefi olan bölümler",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Suikastçıyı hareket ettir" },
+      ],
+    },
+    "hide-find-seek": {
+      tagline: "Duvarlar ve paralarla dolu bir arenada saklambaç.",
+      description:
+        "Arena arena, oyuncular kırmızı duvarlar arasında saklanır ve birbirini arar; yerde paralar dağılmıştır. Turu başlatmak için Play'e bas. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Art arda arenalar",
+        "Toplanacak paralar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Oyna" },
+      ],
     },
   },
 };

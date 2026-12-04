@@ -96,7 +96,8 @@ describe("catalog translations", () => {
       for (const p of products) {
         const t = c.products[p.slug]!;
         expect(t, p.slug).toBeTruthy();
-        expect(t.tagline && t.description && t.featuredHeadline && t.featuredBlurb, p.slug).toBeTruthy();
+        expect(t.tagline && t.description, p.slug).toBeTruthy();
+        if (p.featured) expect(t.featuredHeadline && t.featuredBlurb, p.slug).toBeTruthy();
         expect(t.highlights?.length, `${p.slug} highlights`).toBe(p.highlights.length);
         expect(t.controls?.length ?? 0, `${p.slug} controls`).toBe(p.controls.length);
       }
