@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { IconClose, IconMenu, IconUser } from "./icons";
+import { GameTimeBadge } from "./GameTimeBadge";
 import { LanguageMenu } from "./LanguageMenu";
 
 type Item = { href: string; label: string };
@@ -18,7 +19,18 @@ function isActive(href: string, path: string, category: string | null) {
 }
 
 /** signIn is false when this deployment has no sign-in (showcase): then no button that cannot work. */
-export function HeaderNav({ items, account, signIn }: { items: Item[]; account: { href: string; label: string; admin: boolean } | null; signIn: boolean }) {
+export function HeaderNav({
+  items,
+  account,
+  signIn,
+  gameTime = null,
+}: {
+  items: Item[];
+  account: { href: string; label: string; admin: boolean } | null;
+  signIn: boolean;
+  /** Seconds of game time, when it is metered and someone is signed in. */
+  gameTime?: number | null;
+}) {
   const { d, t } = useI18n();
   const path = usePathname();
   const params = useSearchParams();
@@ -61,6 +73,8 @@ export function HeaderNav({ items, account, signIn }: { items: Item[]; account: 
       </nav>
       <div className="ms-auto hidden items-center gap-2 md:flex">
         <LanguageMenu />
+        {/* Tablet widths have no room in this row: there the figure is in the game bar and on /game-time. */}
+        {gameTime !== null && <GameTimeBadge seconds={gameTime} className="max-lg:hidden" />}
         {account?.admin && (
           <Link href="/admin" className="btn btn-text btn-sm text-ink-2">
             {d.nav.admin}
@@ -111,6 +125,11 @@ export function HeaderNav({ items, account, signIn }: { items: Item[]; account: 
           <div className="page border-t border-line py-2">
             <LanguageMenu align="start" />
           </div>
+          {gameTime !== null && (
+            <div className="page border-t border-line py-2">
+              <GameTimeBadge seconds={gameTime} className="-ms-2" inMenu />
+            </div>
+          )}
           {(account || signIn) && (
             <div className="page flex gap-3 border-t border-line py-4">
               {account ? (

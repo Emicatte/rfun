@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { audit } from "../audit";
 import { type Db, schema } from "../db";
 import { sha256 } from "../http";
+import { applyEntry } from "../game-time/ledger";
 import type { EventType, RechargeProvider, WebhookEvent } from "./contract";
 
 type Txn = typeof schema.rechargeTransactions.$inferSelect;
@@ -141,22 +142,39 @@ export async function processEvent(db: Db, providerName: string, event: WebhookE
       })
       .where(eq(schema.rechargeTransactions.reference, txn.reference));
 
+    const e = txn.packageSnapshot.entitlement;
     if (rule.to === "succeeded") {
-      const e = txn.packageSnapshot.entitlement;
       await tx.insert(schema.entitlements).values({
         userId: txn.userId,
         productSlug: txn.productSlug,
         kind: e.kind,
-        quantity: e.kind === "credits" ? e.amount : null,
+        quantity: e.kind === "credits" ? e.amount : e.kind === "game_time" ? e.seconds : null,
         expiresAt: e.kind === "time_pass" ? new Date(Date.now() + e.days * 86_400_000) : null,
         sourceReference: txn.reference,
-        delivery: DELIVERY_REQUIRED.has(txn.productSlug) ? "pending" : "not_required",
+        delivery: DELIVERY_REQUIRED.has(txn.productSlug) && e.kind !== "game_time" ? "pending" : "not_required",
       });
     } else if (rule.to === "refunded" || rule.to === "reversed") {
       await tx
         .update(schema.entitlements)
         .set({ status: "revoked", updatedAt: new Date() })
         .where(eq(schema.entitlements.sourceReference, txn.reference));
+    }
+    // Game time bought directly goes into the same ledger as every other source, only after this
+    // verified event; a refund or reversal takes it back (never below zero).
+    if (e.kind === "game_time" && txn.userId && (rule.to === "succeeded" || rule.to === "refunded" || rule.to === "reversed")) {
+      await applyEntry(
+        tx as unknown as Db,
+        {
+          userId: txn.userId,
+          type: rule.to === "succeeded" ? "DIRECT_PURCHASE" : rule.to === "refunded" ? "REFUND" : "REVERSAL",
+          seconds: e.seconds,
+          source: `recharge:${providerName}`,
+          externalRef: txn.reference,
+          idempotencyKey: `recharge:${txn.reference}:${rule.to}`,
+          metadata: { package: txn.packageId, amountMinor: txn.amountMinor, currency: txn.currency },
+        },
+        new Date(),
+      );
     }
 
     await audit(tx as unknown as Db, {

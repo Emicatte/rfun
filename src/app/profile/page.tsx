@@ -1,11 +1,13 @@
 import { desc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GameTimeHistory } from "@/components/GameTimeHistory";
 import { Linked } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { currentUser } from "@/server/auth/current";
 import { oidcSettings } from "@/server/auth/oidc";
 import { getDb, schema } from "@/server/db";
+import { gameTimeOn } from "@/server/game-time/request";
 import { deleteAccount } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -101,6 +103,8 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           </li>
         </ul>
       </section>
+
+      {(await gameTimeOn()) && <GameTimeHistory db={db} userId={user.id} />}
 
       <section className="card mt-6 p-6" aria-labelledby="rech">
         <h2 id="rech" className="text-h4">

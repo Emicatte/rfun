@@ -2,6 +2,7 @@
 // Runs in a sandboxed iframe (opaque origin). The only channel to the portal is postMessage:
 //   game → parent  { type: "rworld:score", game: "ring-shift", best }
 //   parent → game  { type: "rworld:init", best }
+//   parent → game  { type: "rworld:pause" } / { type: "rworld:resume" } (metered play time)
 (() => {
   "use strict";
   const canvas = document.getElementById("game");
@@ -38,8 +39,13 @@
 
   let best = 0;
   try { best = Number(localStorage.getItem("ring-shift-best")) || 0; } catch { /* sandboxed: the portal keeps it */ }
+  // held: the portal paused the game (play time is metered); only the portal can resume it.
+  let held = false;
   window.addEventListener("message", (e) => {
-    if (e.source !== window.parent || !e.data || e.data.type !== "rworld:init") return;
+    if (e.source !== window.parent || !e.data) return;
+    if (e.data.type === "rworld:pause") { held = true; if (state === "play") state = "pause"; return; }
+    if (e.data.type === "rworld:resume") { held = false; return; }
+    if (e.data.type !== "rworld:init") return;
     const b = Number(e.data.best);
     if (Number.isFinite(b) && b > best) best = Math.floor(b);
   });
@@ -78,6 +84,7 @@
   }
 
   function press() {
+    if (held) return;
     if (state === "title" || state === "over") { reset(); state = "play"; return; }
     if (state === "pause") { state = "play"; return; }
     ring = ring === 1 ? 0 : 1;

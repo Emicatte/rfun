@@ -8,6 +8,7 @@ import { audit } from "@/server/audit";
 import { requireAdmin } from "@/server/auth/current";
 import { getDb, schema } from "@/server/db";
 import { checkLaunch } from "@/server/launch";
+import { flag } from "@/server/game-time/config";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean };
 
@@ -33,6 +34,8 @@ const packageSchema = z.object({
   entitlement: z.union([
     z.object({ kind: z.literal("credits"), amount: z.number().int().positive() }),
     z.object({ kind: z.literal("time_pass"), days: z.number().int().positive().max(366) }),
+    // Game time packages (credited to the user's game time ledger) only once direct purchases are enabled.
+    z.object({ kind: z.literal("game_time"), seconds: z.number().int().positive().max(6_000_000) }).refine(() => flag("GAME_TIME_PURCHASES"), "Game time purchases are not enabled"),
   ]),
   price: z.object({ amountMinor: z.number().int().positive(), currency: z.string().regex(/^[A-Z]{3}$/) }),
   test: z.boolean().optional(),

@@ -7,6 +7,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkRequest } from "./grant.mjs";
 import { commonHeaders, portalOrigins, typeFor } from "./headers.mjs";
 
 const root = fileURLToPath(new URL("./public/", import.meta.url));
@@ -33,8 +34,12 @@ const server = createServer(async (req, res) => {
   };
   if (req.method !== "GET" && req.method !== "HEAD") return send(405, "Method not allowed", { Allow: "GET, HEAD" });
 
-  const { pathname } = new URL(req.url ?? "/", "http://local");
+  const url = new URL(req.url ?? "/", "http://local");
+  const { pathname } = url;
   if (pathname === "/") return send(200, "RWorld games host\n");
+  // Play grants (games-host/grant.mjs): only checked when GAME_GRANT_SECRET is set.
+  const refused = await checkRequest(url, process.env);
+  if (refused) return send(refused.status, `Play grant ${refused.reason}\n`, { "Cache-Control": "no-store" });
   const file = resolvePath(pathname);
   if (!file) return send(400, "Bad path");
 

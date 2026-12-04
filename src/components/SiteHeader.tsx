@@ -2,11 +2,16 @@ import Link from "next/link";
 import { getI18n } from "@/i18n/server";
 import { currentUser } from "@/server/auth/current";
 import { oidcSettings } from "@/server/auth/oidc";
+import { getDb } from "@/server/db";
+import { gameTimeOn } from "@/server/game-time/request";
+import { getState } from "@/server/game-time/sessions";
 import { HeaderNav } from "./HeaderNav";
 import { Logo } from "./Logo";
 
 export async function SiteHeader() {
-  const [user, { d, t }] = await Promise.all([currentUser(), getI18n()]);
+  const [user, { d, t }, metered] = await Promise.all([currentUser(), getI18n(), gameTimeOn()]);
+  // The balance is read (and any abandoned session closed) on the server; the header only shows it.
+  const gameTime = user && metered ? (await getState(await getDb(), user.id)).availableSeconds : null;
   const nav = [
     { href: "/", label: d.nav.discover },
     { href: "/games", label: d.nav.games },
@@ -24,6 +29,7 @@ export async function SiteHeader() {
           items={nav}
           account={user ? { href: "/profile", label: user.displayName || user.email || d.common.account, admin: user.role === "admin" } : null}
           signIn={oidcSettings() !== null}
+          gameTime={gameTime}
         />
       </div>
     </header>

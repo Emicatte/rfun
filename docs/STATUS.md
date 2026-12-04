@@ -330,3 +330,14 @@ Removed from Rfun at the owner's request: catalog entries (seed, homepage art, t
 languages), their builds on the games host and their media. Their pages, `/play/<slug>` and
 `/arcade/<slug>` now answer 404; the notes above about them are history. The homepage shelf is
 SCRAPLINE, Rfun Studio, Ring Shift and JellyMerge; 17 titles remain.
+
+## 2026-12-04: game time (branch feat/game-time, not deployed)
+
+Central game time: balance in seconds per account, append-only ledger, server-timed sessions with
+10 s heartbeats and 30 s leases, one open session per user, no-time dialog, partner/purchase/loyalty
+foundations behind flags. Off by default (`GAME_TIME`); production needs PostgreSQL and sign-in
+first. Details, flags and residual limits: docs/GAME_TIME.md. The games host's Vercel proxy for play
+grants is written but not active.
+
+Also fixed: screenshots without a caption showed their English description as a label in other
+languages (gallery), and the language sweep flagged an empty string as an English leftover.

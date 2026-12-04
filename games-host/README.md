@@ -110,6 +110,21 @@ Live at https://rworld-games.vercel.app (Vercel project `rworld-games`, root dir
 no build step, output `public`). If the portal's domain changes, regenerate
 the config: `PORTAL_ORIGINS="https://<portal>" npm run games:vercel-json`.
 
+## Play grants (game time)
+
+When the portal meters game time (docs/GAME_TIME.md) it loads `player.html?game=<id>&grant=<grant>`;
+`player.js` sends the grant with the engine file (`*.framework.js*`) and `grant.mjs` checks it:
+HMAC with `GAME_GRANT_SECRET`, this game only, 5 minutes. Without the secret nothing is checked;
+with `GAME_GRANT_REQUIRED=1` engine files without a grant get 403.
+
+On Vercel the check needs a routing proxy, which is written (`edge/grant-proxy.mjs`) but **not
+active**. To enable it, on a preview deployment first: add `"proxy": {"entrypoint": "edge/grant-proxy.mjs"}`
+to the generated `vercel.json`, set `GAME_GRANT_SECRET` on this project, and check that builds
+still load and that a forged grant gets 403.
+
+The portal may also post `{type: "rworld:pause"}` / `{type: "rworld:resume"}`: `player.js` stops and
+restarts Unity's main loop (`Module.pauseMainLoop` / `resumeMainLoop`, present in all builds here).
+
 ## Adding another Unity build
 
 Unzip it into `public/<id>/` without changing anything, add an entry to `GAMES` in `player.js`

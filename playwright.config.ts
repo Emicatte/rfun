@@ -16,6 +16,11 @@ const env = {
   RECHARGE_WEBHOOK_SECRET: "dev-only-webhook-secret-0123456789abcdef",
   RWORLD_DB: "memory",
   GAMES_HOST_URL: "http://localhost:3400",
+  // Game time is metered only for requests with the rworld_game_time=1 cookie (game-time.spec.ts),
+  // so every other test plays as before. Grants are signed and checked by the games host.
+  GAME_TIME: "opt-in",
+  GAME_TIME_MOCK_PARTNER: "1",
+  GAME_GRANT_SECRET: "dev-only-game-grant-secret-0123456789abcdef",
 };
 
 // Unity games need WebGL; headless Chrome only offers it through SwiftShader with this flag.
@@ -44,7 +49,7 @@ export default defineConfig({
     {
       command: "node games-host/serve.mjs",
       url: "http://localhost:3400/",
-      env: { GAMES_PORT: "3400", PORTAL_ORIGINS: env.APP_ORIGIN },
+      env: { GAMES_PORT: "3400", PORTAL_ORIGINS: env.APP_ORIGIN, GAME_GRANT_SECRET: env.GAME_GRANT_SECRET },
       reuseExistingServer: false,
     },
     {

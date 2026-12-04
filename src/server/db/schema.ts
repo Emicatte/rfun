@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
+  check,
   date,
   index,
   integer,
@@ -31,7 +33,7 @@ export type OperatorInfo = {
 export type RechargePackage = {
   id: string;
   label: string;
-  entitlement: { kind: "credits"; amount: number } | { kind: "time_pass"; days: number };
+  entitlement: { kind: "credits"; amount: number } | { kind: "time_pass"; days: number } | { kind: "game_time"; seconds: number };
   price: { amountMinor: number; currency: string };
   /** Test packages exist only with the sandbox provider and are labelled as such everywhere. */
   test?: boolean;
@@ -215,7 +217,7 @@ export const entitlements = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     productSlug: text("product_slug").notNull(),
-    kind: text("kind", { enum: ["credits", "time_pass"] }).notNull(),
+    kind: text("kind", { enum: ["credits", "time_pass", "game_time"] }).notNull(),
     quantity: integer("quantity"),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
     sourceReference: uuid("source_reference")
@@ -230,6 +232,134 @@ export const entitlements = pgTable(
     updatedAt: updated(),
   },
   (t) => [uniqueIndex("entitlements_source_key").on(t.sourceReference)],
+);
+
+/* --------------------------------------------------------------- game time */
+
+/**
+ * Game time: one balance per portal user, in whole seconds, changed only through the ledger
+ * (src/server/game-time). Not money: it cannot be withdrawn, transferred or exchanged.
+ */
+export const LEDGER_TYPES = [
+  "PARTNER_CREDIT",
+  "DIRECT_PURCHASE",
+  "PROMOTIONAL_CREDIT",
+  "LOYALTY_REWARD",
+  "GAME_TIME_CONSUMPTION",
+  "REFUND",
+  "REVERSAL",
+  "ADMIN_ADJUSTMENT",
+] as const;
+export type LedgerType = (typeof LEDGER_TYPES)[number];
+
+const seconds = (name: string) => bigint(name, { mode: "number" }).notNull().default(0);
+
+export const gameTimeAccounts = pgTable(
+  "game_time_accounts",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Playable now. */
+    availableSeconds: seconds("available_seconds"),
+    /** Held by the open game session (authorized but not yet settled). */
+    reservedSeconds: seconds("reserved_seconds"),
+    /** Gross credits by source; consumed = time actually played (settled sessions only). */
+    purchasedSeconds: seconds("purchased_seconds"),
+    partnerSeconds: seconds("partner_seconds"),
+    promotionalSeconds: seconds("promotional_seconds"),
+    loyaltySeconds: seconds("loyalty_seconds"),
+    consumedSeconds: seconds("consumed_seconds"),
+    /** Removed by refunds and reversals (positive number). */
+    revokedSeconds: seconds("revoked_seconds"),
+    /** Net of admin adjustments (may be negative). */
+    adjustedSeconds: bigint("adjusted_seconds", { mode: "number" }).notNull().default(0),
+    updatedAt: updated(),
+  },
+  () => [check("game_time_accounts_non_negative", sql`available_seconds >= 0 AND reserved_seconds >= 0`)],
+);
+
+/** Append-only (a trigger refuses UPDATE and DELETE, except detaching a deleted user). */
+export const gameTimeLedger = pgTable(
+  "game_time_ledger",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    type: text("type", { enum: LEDGER_TYPES }).notNull(),
+    amountSeconds: bigint("amount_seconds", { mode: "number" }).notNull(),
+    /** available_seconds right after this entry. */
+    balanceAfter: bigint("balance_after", { mode: "number" }).notNull(),
+    source: text("source").notNull(),
+    externalRef: text("external_ref"),
+    idempotencyKey: text("idempotency_key").notNull(),
+    sessionId: uuid("session_id"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    createdAt: created(),
+  },
+  (t) => [
+    uniqueIndex("game_time_ledger_idempotency_key").on(t.idempotencyKey),
+    index("game_time_ledger_user_idx").on(t.userId, t.createdAt),
+    check("game_time_ledger_amount_not_zero", sql`amount_seconds <> 0`),
+  ],
+);
+
+export const GAME_SESSION_STATUSES = ["pending", "active", "paused", "completed", "expired", "insufficient_credits", "terminated"] as const;
+export type GameSessionStatus = (typeof GAME_SESSION_STATUSES)[number];
+
+export const gameSessions = pgTable(
+  "game_sessions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    productSlug: text("product_slug").notNull(),
+    status: text("status", { enum: GAME_SESSION_STATUSES }).notNull().default("pending"),
+    createdAt: created(),
+    /** When the game reported ready: charging starts here, never during loading. */
+    startedAt: timestamp("started_at", { withTimezone: true }),
+    /** Time is charged from here (server clock); sub-second remainders carry forward. */
+    checkpointAt: timestamp("checkpoint_at", { withTimezone: true, precision: 3 }),
+    /** The game may run until this instant without another heartbeat. */
+    leaseUntil: timestamp("lease_until", { withTimezone: true, precision: 3 }),
+    lastHeartbeatAt: timestamp("last_heartbeat_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    /** Seconds moved from the balance into the reserve for this session and not yet settled. */
+    heldSeconds: seconds("held_seconds"),
+    consumedSeconds: seconds("consumed_seconds"),
+    endReason: text("end_reason"),
+    updatedAt: updated(),
+  },
+  (t) => [
+    // One open session per user, enforced by the database (all tabs, devices and instances).
+    uniqueIndex("game_sessions_one_open_per_user").on(t.userId).where(sql`status in ('pending', 'active', 'paused')`),
+    index("game_sessions_user_idx").on(t.userId, t.createdAt),
+    check("game_sessions_held_covers_consumed", sql`held_seconds >= consumed_seconds AND consumed_seconds >= 0`),
+  ],
+);
+
+/** Every authenticated partner event, keyed by (partner, external transaction, kind): idempotency and audit. */
+export const partnerCreditEvents = pgTable(
+  "partner_credit_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    partnerId: text("partner_id").notNull(),
+    externalTransactionId: text("external_transaction_id").notNull(),
+    kind: text("kind", { enum: ["credit", "reversal"] }).notNull(),
+    externalUserId: text("external_user_id").notNull(),
+    amountMinor: bigint("amount_minor", { mode: "number" }).notNull(),
+    currency: text("currency").notNull(),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull(),
+    payloadSha256: text("payload_sha256").notNull(),
+    /** credited | reversed | unmapped | rejected | ignored */
+    result: text("result").notNull(),
+    reason: text("reason"),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+    seconds: bigint("seconds", { mode: "number" }),
+    ledgerEntryId: uuid("ledger_entry_id"),
+    receivedAt: created(),
+  },
+  (t) => [uniqueIndex("partner_credit_events_key").on(t.partnerId, t.externalTransactionId, t.kind)],
 );
 
 /* ------------------------------------------------------------------- audit */

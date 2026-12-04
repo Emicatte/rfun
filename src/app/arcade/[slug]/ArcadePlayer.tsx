@@ -2,7 +2,10 @@
 
 import { useI18n } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
-import { IconArrow, IconCollapse, IconExpand, IconRestart } from "@/components/icons";
+import { IconArrow, IconClock, IconCollapse, IconExpand, IconRestart } from "@/components/icons";
+import { NoTimeDialog } from "@/components/NoTimeDialog";
+import { formatGameTime } from "@/lib/duration";
+import { useGameSession } from "./useGameSession";
 
 type Mode = "embed" | "frame";
 type GameState = "loading" | "ready" | "error";
@@ -29,6 +32,9 @@ const fullscreenElement = () => {
  *  - frame: builds served by the separate games host. The iframe keeps them on that origin
  *    (allow-same-origin there is the games host's origin, never ours), so their own saves work.
  *    The player page tells us its aspect ratio and load state; nothing else is exchanged.
+ * With game time on (gameTime.enabled), the game loads only inside a session the server opened,
+ * charging starts when it reports ready, and it is paused (its loop stopped) or removed from the
+ * page when the server says so.
  */
 export function ArcadePlayer({
   slug,
@@ -36,12 +42,14 @@ export function ArcadePlayer({
   mode,
   src,
   controls,
+  gameTime = { enabled: false, partnerTopUpUrl: null },
 }: {
   slug: string;
   name: string;
   mode: Mode;
   src: string;
   controls: { input: string; action: string }[];
+  gameTime?: { enabled: boolean; partnerTopUpUrl: string | null };
 }) {
   const { d, t } = useI18n();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -52,6 +60,16 @@ export function ArcadePlayer({
   const [full, setFull] = useState<Full>("off");
   const key = `rworld:best:${slug}`;
   const frameOrigin = mode === "frame" ? new URL(src).origin : null;
+  const metered = gameTime.enabled;
+  const gs = useGameSession({
+    enabled: metered,
+    slug,
+    control: (msg) => frame.current?.contentWindow?.postMessage({ type: `rworld:${msg}` }, frameOrigin ?? "*"),
+  });
+  const readyRef = useRef(gs.ready);
+  readyRef.current = gs.ready;
+  const gameSrc = metered ? gs.src : src;
+  const showGame = gameSrc !== null && ["loading", "running", "paused", "reconnecting"].includes(gs.phase);
 
   // Ask the game page to report its state again. Only once it is there: before that the frame
   // still holds our own about:blank, and posting to it with the games origin logs a warning.
@@ -83,6 +101,7 @@ export function ArcadePlayer({
         const d = e.data as { type?: string; state?: unknown; aspect?: unknown };
         if (d?.type !== "rworld:frame") return;
         if (d.state === "loading" || d.state === "ready" || d.state === "error") setState(d.state);
+        if (d.state === "ready") readyRef.current();
         const a = Number(d.aspect);
         if (Number.isFinite(a) && a >= 0.2 && a <= 5) setAspect(a);
         return;
@@ -118,6 +137,7 @@ export function ArcadePlayer({
         /* storage blocked */
       }
       frame.current?.contentWindow?.postMessage({ type: "rworld:init", best: stored }, "*");
+      readyRef.current(); // our own small games are ready as soon as they load
     } else {
       pingFrame();
     }
@@ -125,10 +145,16 @@ export function ArcadePlayer({
   };
 
   const reload = () => {
-    if (!frame.current) return;
     setState("loading");
-    frame.current.src = src;
+    if (metered) return void gs.restart(); // a new session (and a fresh play grant)
+    if (frame.current) frame.current.src = src;
   };
+
+  // Out of time while in full screen: leave it so the dialog and the rest of the site are reachable.
+  useEffect(() => {
+    if (gs.phase === "no_time" && full !== "off") exitFull();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gs.phase]);
 
   const enterFull = async () => {
     const el = wrap.current as FsElement | null;
@@ -250,10 +276,19 @@ export function ArcadePlayer({
             <span className="truncate">{name}</span>
           </a>
           {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
-          <span className="ms-auto shrink-0 text-body-sm text-ink-2 max-sm:hidden" aria-live="polite">
+          {metered && gs.remaining !== null ? (
+            <span className="ms-auto flex shrink-0 items-center gap-1.5 text-body-sm tabular-nums" data-testid="game-time-left" data-phase={gs.phase} title={gs.synced ? d.gameTime.synced : d.gameTime.offline}>
+              <IconClock size={16} className="text-ink-2" />
+              <span className="max-sm:sr-only text-ink-2">{d.gameTime.timeLeft}</span>
+              <span className="font-semibold">{formatGameTime(gs.remaining)}</span>
+              <span aria-hidden className={`size-2 rounded-full ${gs.synced ? "bg-[var(--color-success,#3ecf8e)]" : "bg-[var(--color-warning,#f5a524)]"}`} />
+              <span className="sr-only">{gs.synced ? d.gameTime.synced : d.gameTime.offline}</span>
+            </span>
+          ) : null}
+          <span className={`${metered ? "" : "ms-auto"} shrink-0 text-body-sm text-ink-2 max-sm:hidden`} aria-live="polite">
             {mode === "embed" && best ? t(d.arcade.yourBest, { n: best }) : mode === "frame" && state === "loading" ? d.arcade.loading : ""}
           </span>
-          {mode === "frame" ? (
+          {mode === "frame" && (!metered || showGame) ? (
             <button type="button" className="btn btn-text btn-sm shrink-0 max-sm:ms-auto" onClick={reload} aria-label={d.arcade.restartGame}>
               <IconRestart size={18} /> <span className="max-sm:hidden">{d.arcade.restart}</span>
             </button>
@@ -268,11 +303,14 @@ export function ArcadePlayer({
           </button>
         </div>
       )}
-      {mode === "frame" ? (
-        <div className={`flex min-h-0 flex-1 items-center justify-center ${isFull ? "" : "sm:p-5"}`}>
+      {metered && !showGame ? (
+        <SessionPanel phase={gs.phase} other={gs.other} onRetry={gs.retry} onEndOther={() => void gs.endOtherAndStart()} />
+      ) : mode === "frame" ? (
+        <div className={`relative flex min-h-0 flex-1 items-center justify-center ${isFull ? "" : "sm:p-5"}`}>
+          {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} onResume={() => void gs.resume()} />}
           <iframe
             ref={frame}
-            src={src}
+            src={gameSrc!}
             title={t(d.arcade.gameTitle, { name })}
             sandbox="allow-scripts allow-same-origin allow-pointer-lock"
             allow="fullscreen; autoplay; gamepad"
@@ -284,9 +322,11 @@ export function ArcadePlayer({
           />
         </div>
       ) : (
+        <div className="relative flex min-h-0 flex-1">
+        {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} onResume={() => void gs.resume()} />}
         <iframe
           ref={frame}
-          src={src}
+          src={gameSrc!}
           title={t(d.arcade.gameTitle, { name })}
           sandbox="allow-scripts"
           allow="fullscreen"
@@ -295,7 +335,62 @@ export function ArcadePlayer({
           className="min-h-0 w-full flex-1 border-0 bg-media"
           data-testid="arcade-frame"
         />
+        </div>
       )}
+      {metered && gs.phase === "no_time" && <NoTimeDialog partnerTopUpUrl={gameTime.partnerTopUpUrl} />}
+    </div>
+  );
+}
+
+/** Over the (stopped) game: the loop is paused in the frame; this only explains it and offers Resume. */
+function PausedOverlay({ reconnecting, onResume }: { reconnecting: boolean; onResume: () => void }) {
+  const { d } = useI18n();
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/85 p-6 text-center text-on-media backdrop-blur-sm" data-testid="game-paused" role="status">
+      <div className="max-w-sm">
+        {reconnecting ? (
+          <p className="text-h4">{d.gameTime.reconnecting}</p>
+        ) : (
+          <>
+            <p className="text-h3">{d.gameTime.pausedTitle}</p>
+            <p className="mt-2 text-body-sm opacity-80">{d.gameTime.pausedBody}</p>
+            <button type="button" className="btn btn-primary mt-6" onClick={onResume} data-testid="game-resume">
+              {d.gameTime.resume}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Instead of the game: starting, another session open, closed, or an error. */
+function SessionPanel({ phase, other, onRetry, onEndOther }: { phase: string; other: { game: string } | null; onRetry: () => void; onEndOther: () => void }) {
+  const { d, t } = useI18n();
+  const box = "mx-auto mt-[12vh] max-w-lg px-[var(--gutter)] text-center";
+  if (phase === "starting" || phase === "no_time") {
+    return (
+      <div className={box} data-testid="game-session-panel" data-phase={phase} aria-live="polite">
+        <p className="text-body text-ink-2">{phase === "starting" ? d.gameTime.starting : null}</p>
+      </div>
+    );
+  }
+  const [title, body, action] =
+    phase === "active_elsewhere"
+      ? [d.gameTime.activeTitle, t(d.gameTime.activeBody, { game: other?.game ?? "" }), <button key="e" type="button" className="btn btn-primary" onClick={onEndOther} data-testid="end-other-session">{d.gameTime.endOther}</button>]
+      : phase === "ended"
+        ? [d.gameTime.endedTitle, d.gameTime.endedBody, <button key="p" type="button" className="btn btn-primary" onClick={onRetry}>{d.gameTime.playAgain}</button>]
+        : [d.gameTime.couldNotStart, "", <button key="r" type="button" className="btn btn-primary" onClick={onRetry}>{d.gameTime.tryAgain}</button>];
+  return (
+    <div className={box} data-testid="game-session-panel" data-phase={phase}>
+      <h2 className="text-h3">{title}</h2>
+      {body ? <p className="mt-3 text-body text-ink-2">{body}</p> : null}
+      <div className="mt-7 flex flex-wrap justify-center gap-3">
+        {action}
+        <a href="/games" className="btn btn-text">
+          {d.gameTime.backToGames}
+        </a>
+      </div>
     </div>
   );
 }

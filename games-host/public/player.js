@@ -597,9 +597,26 @@ function setState(state) {
 
 // The portal may attach its listener after we have already reported (it hydrates later than a
 // cached game starts), so it can ask again.
+// It may also pause and resume the game when the portal meters play time (the portal's own page is
+// the only parent the CSP frame-ancestors allows). Pausing stops Unity's main loop: no frame,
+// no game logic and no input handling run until the portal resumes it. Not a CSS overlay.
+let unity = null;
+let pauseWanted = false;
 window.addEventListener("message", (e) => {
-  if (e.source === window.parent && e.data && e.data.type === "rworld:frame-ping") setState(root.dataset.state);
+  if (e.source !== window.parent || !e.data) return;
+  if (e.data.type === "rworld:frame-ping") setState(root.dataset.state);
+  else if (e.data.type === "rworld:pause") setPaused(true);
+  else if (e.data.type === "rworld:resume") setPaused(false);
 });
+
+function setPaused(paused) {
+  pauseWanted = paused;
+  root.dataset.paused = paused ? "1" : "0";
+  const m = unity && unity.Module;
+  if (!m) return;
+  if (paused) m.pauseMainLoop && m.pauseMainLoop();
+  else m.resumeMainLoop && m.resumeMainLoop();
+}
 
 function showBanner(message, type) {
   const div = document.createElement("div");
@@ -647,10 +664,14 @@ function start() {
   // their design resolution on a phone.
   root.dataset.profile = phone ? "phone" : "computer";
   const dataUrl = game.dir + (phone && game.phoneDataUrl ? game.phoneDataUrl : game.dataUrl);
+  // A play grant from the portal (when it meters play time) goes with the engine file, the one
+  // the games host checks before serving.
+  const grant = params.get("grant");
+  const frameworkUrl = game.dir + game.frameworkUrl + (grant ? "?grant=" + encodeURIComponent(grant) : "");
   const config = {
     arguments: [],
     dataUrl,
-    frameworkUrl: game.dir + game.frameworkUrl,
+    frameworkUrl,
     codeUrl: game.dir + (phone && game.phoneCodeUrl ? game.phoneCodeUrl : game.codeUrl),
     ...(phone ? { devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) } : {}),
     streamingAssetsUrl: game.dir + game.streamingAssetsUrl,
@@ -677,6 +698,8 @@ function start() {
         text.textContent = pct < 100 ? `Loading… ${pct}%` : "Starting…";
       })
       .then((instance) => {
+        unity = instance;
+        if (pauseWanted) setPaused(true);
         setState("ready");
         canvas.focus();
         watchHeap(instance, dataUrl);
