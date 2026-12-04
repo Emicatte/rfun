@@ -52,7 +52,7 @@ function englishLeftovers(locale: Locale): string[] {
     const piece = en.split(/\{\w+\}/).map((s) => s.trim()).sort((a, b) => b.length - a.length)[0] ?? "";
     if (piece.length >= 14) out.push(piece);
   }
-  for (const p of SEED_PRODUCTS) out.push(p.tagline ?? "", p.featuredBlurb ?? "");
+  for (const p of SEED_PRODUCTS) for (const s of [p.tagline, p.featuredBlurb]) if (s) out.push(s);
   // Recurring catalog texts (captions, notes, art labels) that the language translates.
   for (const [en, local] of Object.entries(catalogText(locale)?.phrases ?? {})) if (local !== en && en.length >= 8) out.push(en);
   return [...new Set(out)];
