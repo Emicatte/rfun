@@ -19,6 +19,9 @@ export function Gallery({ items }: { items: Item[] }) {
     else if (!dialog.current?.open) dialog.current?.showModal();
   }, [index]);
 
+  // Alt texts are English only; where a screenshot has no (translated) caption, other languages
+  // label it by its position instead of showing the English description.
+  const label = (it: Item, i: number) => it.caption ?? (locale === "en" ? it.alt : `${i + 1} / ${items.length}`);
   const move = (d: number) => setIndex((i) => (i === null ? i : (i + d + items.length) % items.length));
   const current = index === null ? null : items[index]!;
   // Phone-shaped games (portrait captures) get a row of screens at their own shape; landscape
@@ -31,7 +34,7 @@ export function Gallery({ items }: { items: Item[] }) {
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 md:gap-4">
           {items.map((it, i) => (
             <li key={it.src}>
-              <button type="button" onClick={() => setIndex(i)} className="group block w-full text-start" aria-label={t(d.gallery.openLarger, { label: it.caption ?? it.alt })}>
+              <button type="button" onClick={() => setIndex(i)} className="group block w-full text-start" aria-label={t(d.gallery.openLarger, { label: label(it, i) })}>
                 <span className="media block rounded-[12px] shadow-[var(--shadow-card)]" style={{ aspectRatio: `${it.width ?? 9} / ${it.height ?? 16}` }}>
                   <Image src={it.src} alt={it.alt} fill sizes="(min-width:1024px) 15vw, (min-width:640px) 30vw, 45vw" className="media-zoom object-cover" />
                 </span>
@@ -44,7 +47,7 @@ export function Gallery({ items }: { items: Item[] }) {
       <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">
         {items.map((it, i) => (
           <li key={it.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
-            <button type="button" onClick={() => setIndex(i)} className="group media block h-full w-full rounded-[var(--radius-md)] text-start" aria-label={t(d.gallery.openLarger, { label: it.caption ?? it.alt })}>
+            <button type="button" onClick={() => setIndex(i)} className="group media block h-full w-full rounded-[var(--radius-md)] text-start" aria-label={t(d.gallery.openLarger, { label: label(it, i) })}>
               <span className="relative block aspect-[16/10] h-full">
                 <Image src={it.src} alt={it.alt} fill sizes={i === 0 ? "(min-width:1024px) 45vw, 100vw" : "(min-width:1024px) 22vw, 50vw"} className="media-zoom object-cover" />
               </span>
@@ -68,7 +71,7 @@ export function Gallery({ items }: { items: Item[] }) {
           <figure className="relative">
             <Image src={current.src} alt={current.alt} width={current.width ?? 1600} height={current.height ?? 900} sizes="92vw" className="max-h-[80vh] w-full rounded-xl object-contain" />
             <figcaption className="mt-3 flex items-center justify-between gap-4 text-body-sm text-on-media-2">
-              <span>{current.caption ?? current.alt}</span>
+              <span>{label(current, index!)}</span>
               <span className="flex gap-2">
                 <button type="button" className="btn btn-on-media btn-sm" onClick={() => move(-1)} aria-label={d.gallery.previous}>
                   <IconArrow size={16} className="rotate-180" />
