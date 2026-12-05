@@ -18,6 +18,17 @@ test("mobile menu opens and navigates", async ({ page }) => {
   await expect(page).toHaveURL(/\/games$/);
 });
 
+test("the page under the open menu is dimmed down to the bottom, and a tap there closes it", async ({ page }) => {
+  await page.goto("/games");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const scrim = page.getByTestId("menu-scrim");
+  const box = await scrim.boundingBox();
+  const viewport = page.viewportSize()!;
+  expect(box!.y + box!.height).toBeGreaterThanOrEqual(viewport.height - 1);
+  await page.mouse.click(viewport.width / 2, viewport.height - 20);
+  await expect(page.locator("#mobile-nav")).toHaveCount(0);
+});
+
 test("a desktop-only game is not launched from a phone", async ({ page }) => {
   // SCRAPLINE, and Tomino (played with the keyboard).
   for (const slug of ["scrapline", "tomino"]) {

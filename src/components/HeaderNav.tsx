@@ -105,8 +105,15 @@ export function HeaderNav({
         {open ? <IconClose /> : <IconMenu />}
       </button>
       {open && (
-        // The page under an open menu is dimmed and closes it when tapped.
-        <div className="fixed inset-0 top-[var(--header-h)] z-40 bg-black/40 md:hidden" aria-hidden="true" onClick={() => setOpen(false)} />
+        // The page under an open menu is dimmed and closes it when tapped. The header's backdrop
+        // blur makes it the box `fixed` children are placed in, so the height is explicit (with
+        // inset-0 the layer had no height and nothing was dimmed).
+        <div
+          className="fixed inset-x-0 top-[var(--header-h)] z-40 h-[calc(100dvh-var(--header-h))] bg-black/40 md:hidden"
+          aria-hidden="true"
+          data-testid="menu-scrim"
+          onClick={() => setOpen(false)}
+        />
       )}
       {open && (
         <div id="mobile-nav" className="sheet-enter fixed inset-x-0 top-[var(--header-h)] z-50 border-b border-line bg-surface shadow-[var(--shadow-pop)] md:hidden">
