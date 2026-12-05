@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
 import { json } from "@/server/http";
 import { getState } from "@/server/game-time/sessions";
-import { guard } from "@/server/game-time/request";
+import { gameTimeProblem, guard } from "@/server/game-time/request";
 
 export const dynamic = "force-dynamic";
 
@@ -9,5 +9,9 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const g = await guard(req, "read", 120);
   if ("error" in g) return g.error;
-  return json(await getState(await getDb(), g.user.id));
+  try {
+    return json(await getState(await getDb(), g.user.id));
+  } catch (err) {
+    return gameTimeProblem(err);
+  }
 }

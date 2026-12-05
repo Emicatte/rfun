@@ -86,6 +86,14 @@ describe("GAME_TIME: off, on, or switched on but unable to run", () => {
     expect(g.error?.status).toBe(401);
   });
 
+  it("a database socket that does not exist (Unix socket gone, as when the server stops) is unavailable too", async () => {
+    const pool = new pg.Pool({ connectionString: "postgres://nobody@localhost:5999/none?host=/nonexistent-dir", connectionTimeoutMillis: 1000 });
+    const err = await pool.query("select 1").catch((e: unknown) => e);
+    await pool.end();
+    expect((err as { syscall?: string }).syscall).toBe("connect");
+    expect(isUnavailable(err)).toBe(true);
+  });
+
   it("a session cannot start on an unreachable database: classified unavailable, so 503 and nothing charged", async () => {
     const { db, pool } = unreachableDb();
     const err = await startSession(db, { userId: "00000000-0000-4000-8000-000000000001", game: "tile-match" }).catch((e: unknown) => e);

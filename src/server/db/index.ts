@@ -57,6 +57,9 @@ async function open(): Promise<Db> {
       statement_timeout: 15_000,
       idle_in_transaction_session_timeout: 15_000,
     });
+    // An idle connection the server closes (restart, failover, admin) emits "error" on the pool;
+    // without a listener Node treats it as an uncaught exception. The pool replaces the connection.
+    holder.pool.on("error", (err) => console.error(JSON.stringify({ level: "error", msg: "database_idle_connection_lost", error: err.message })));
     return drizzlePg(holder.pool, { schema });
   }
   if (process.env.NODE_ENV === "production" && process.env.RWORLD_ALLOW_PGLITE !== "1") {

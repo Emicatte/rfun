@@ -57,7 +57,8 @@ export async function inTx<T>(db: Db, now: Date | undefined, fn: (tx: Db, now: D
 const UNREACHABLE = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "57P01", "57P02", "57P03", "53300"]);
 
 export function isUnavailable(err: unknown): boolean {
-  for (let e = err as { code?: unknown; message?: unknown; cause?: unknown } | undefined; e; e = e.cause as typeof e) {
+  for (let e = err as { code?: unknown; syscall?: unknown; message?: unknown; cause?: unknown } | undefined; e; e = e.cause as typeof e) {
+    if (e.syscall === "connect") return true; // any failure to open the socket (TCP or Unix)
     if (typeof e.code === "string" && (UNREACHABLE.has(e.code) || e.code.startsWith("08"))) return true;
     if (typeof e.message === "string" && /timeout exceeded when trying to connect|Connection terminated|connection error and is not queryable/i.test(e.message)) return true;
   }
