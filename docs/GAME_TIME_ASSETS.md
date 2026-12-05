@@ -25,7 +25,7 @@ does not use HTTP Range requests, so gating does not have to support them.
 | Option | What it protects | Fit with Vercel and Unity | Cost | Verdict |
 |---|---|---|---|---|
 | A. Authenticated launch page | Only the HTML; the build files stay public | Easy | none | Weak alone |
-| B. Signed short-lived grant on the engine file (implemented) | A build cannot start from a bare URL; the grant is per session, per game, 5 min | Query string on one small file; big files keep their cache | one proxy invocation per game load | **Use now** (proxy must be enabled and tried on a preview) |
+| B. Signed short-lived grant on the engine file (implemented) | A build cannot start from a bare URL; the grant is per session, per game, 5 min | Query string on one small file; big files keep their cache | `middleware.js` runs on every `/Build/` request (about 4 per game load) and checks only the framework | **Use now** (middleware verified on a preview; refusal on Vercel still to be tried with the secret set) |
 | B+. Signed grant on every build file via a cookie | All files, cache keys unchanged | Needs the games host on a sub-domain of rfun.io (`games.rfun.io`) so the cookie is first-party; third-party cookies in iframes are blocked by Safari | proxy invocation per file (~5 per load) | **Next step** |
 | C. Private storage + short-lived URLs (S3/R2 presigned) | All files | Presigned URLs change per session: 9–52 MB re-downloaded every session, Unity cache useless | storage + egress, slower loads | No |
 | D. CDN with token auth (Cloudflare signed tokens, CloudFront signed cookies) | All files at the edge | Works with cookies on a sub-domain | new provider, more setup | Only if B+ is not enough |
@@ -37,6 +37,7 @@ only checks and lets the static file through).
 ## Residual
 
 - Files fetched once can be saved and run offline: inherent to client-side games.
-- Until the proxy is active on Vercel, production checks nothing (the check exists only in the
-  local games host).
+- Until `GAME_GRANT_SECRET` and `GAME_GRANT_REQUIRED=1` are set on the games-host project, Vercel
+  checks nothing: the middleware lets every file through. It loads and serves files on the
+  feat/game-time preview (2026-12-05); a forged grant has not been tried there yet.
 - WASM and data stay public until B+.
