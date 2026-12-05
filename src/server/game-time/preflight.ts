@@ -43,7 +43,9 @@ export async function checkGamesHost(env: Env = process.env, fetchImpl: Fetch = 
   } catch {
     return { ok: false, reason: "unreachable" };
   }
-  if (bare.status === 401 || granted.status === 401) return { ok: false, reason: "deployment_protection", status: 401 };
+  // Vercel Deployment Protection answers 401, or redirects (3xx) to its sign-in page.
+  const shielded = (r: Response) => r.status === 401 || (r.status >= 300 && r.status < 400);
+  if (shielded(bare) || shielded(granted)) return { ok: false, reason: "deployment_protection", status: shielded(bare) ? bare.status : granted.status };
   if (bare.status === 503) return { ok: false, reason: "misconfigured", status: 503 };
   if (bare.status !== 403) return { ok: false, reason: "unprotected", status: bare.status };
   if (granted.status === 403) return { ok: false, reason: "secret_mismatch", status: 403 };

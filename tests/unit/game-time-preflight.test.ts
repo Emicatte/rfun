@@ -51,6 +51,9 @@ describe("games-host preflight (game time is switched on only if the games host 
     expect(await checkGamesHost(portal, down)).toEqual({ ok: false, reason: "unreachable" });
     const sso = vi.fn(async () => new Response("Authentication Required", { status: 401 }));
     expect(await checkGamesHost(portal, sso)).toEqual({ ok: false, reason: "deployment_protection", status: 401 });
+    // Seen on Vercel (2026-12-05): protected previews redirect to the sign-in page instead.
+    const redirect = vi.fn(async () => new Response(null, { status: 302, headers: { location: "https://vercel.com/sso-api?url=x" } }));
+    expect(await checkGamesHost(portal, redirect)).toEqual({ ok: false, reason: "deployment_protection", status: 302 });
   });
 
   it("sends the staging protection bypass only when one is configured", async () => {

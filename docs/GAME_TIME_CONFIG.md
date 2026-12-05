@@ -49,6 +49,13 @@ bound to it.
 | `GAME_TIME_PURCHASES`, `GAME_TIME_PARTNER_CREDITS`, `GAME_TIME_PARTNERS`, `GAME_TIME_PARTNER_<ID>_SECRET`, `GAME_TIME_PARTNER_TOPUP_URL`, `GAME_TIME_PROMOTIONS`, `GAME_TIME_LOYALTY`, `GAME_TIME_MOCK_PARTNER` | unset | unset | No | — | Commercial features and test partner, all off | — | Off (correct for now) |
 | `RWORLD_ALLOW_PGLITE`, `RWORLD_DB` | leave as they are | showcase values | No | — | Showcase in-memory catalog; ignored when `DATABASE_URL` is set | — | — |
 
+Setting them in the Vercel dashboard (seen on 2026-12-05): a variable of type **Secret** is offered
+for **Production** by default. Open **Environments**, untick Production, tick Preview, then use
+**Select a Custom Preview Branch** → `feat/game-time`, and check the list shows "Preview" after
+saving. A staging secret saved on Production is not used until a production deploy, but must be
+moved before one. After adding a variable Vercel offers **Redeploy**: dismiss it (it can redeploy
+production); staging redeploys come from a push to `feat/game-time`.
+
 Not Vercel variables (used only from a person's computer): `MIGRATION_DATABASE_URL` (Neon **direct**
 string for `neondb_owner`, for `npm run db:migrate`), and `DATABASE_URL` for the scripts
 `db:seed`, `game-time-adjust.ts`, `game-time-report.ts`. Keep them in a local, git-ignored file
@@ -122,6 +129,7 @@ JSON log lines (Vercel → project → Logs, search by `msg`):
 | `game_time_slow` | portal | A session action took more than 1 s (`action`, `ms`) |
 | `auth_callback_failed` | portal | Sign-in came back but failed (`reason`, error class; never tokens) |
 | `grant_rejected` | portal (Ring Shift), games host | A grant was refused (`game`, `reason`; never the grant) |
+| `grant_misconfigured` | games host | `GAME_GRANT_REQUIRED=1` but the secret is `unset` or `short` (never its value); engine files answer 503 |
 | `rate_limit_store_unavailable` | portal | Upstash failed; local limits for 30 s |
 
 `DATABASE_URL=<…> npx tsx scripts/game-time-report.ts [--since …] [--until …]` (read-only): sessions
