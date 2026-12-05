@@ -377,6 +377,8 @@ export const en = {
     pauseUnsupported: "This game cannot be paused, so the session was closed when you left the tab. Time stopped counting then.",
     timeAvailable: "You have game time again.",
     playNow: "Play now",
+    unavailableTitle: "Game temporarily unavailable",
+    unavailableBody: "This game can't be started right now. Your game time is safe and nothing has been charged. The rest of Rfun works as usual: try again later.",
   },
   notFound: {
     title: "Nothing in orbit here.",

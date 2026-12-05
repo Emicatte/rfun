@@ -37,7 +37,8 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://local");
   const { pathname } = url;
   if (pathname === "/") return send(200, "RWorld games host\n");
-  // Play grants (games-host/grant.mjs): only checked when GAME_GRANT_SECRET is set.
+  // Play grants (games-host/grant.mjs): checked when GAME_GRANT_SECRET is set; GAME_GRANT_REQUIRED=1
+  // without a usable secret refuses engine files (fails closed).
   const refused = await checkRequest(url, process.env);
   if (refused) return send(refused.status, `Play grant ${refused.reason}\n`, { "Cache-Control": "no-store" });
   const file = resolvePath(pathname);

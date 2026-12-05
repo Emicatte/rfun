@@ -373,6 +373,8 @@ export const fr: Dict = {
     pauseUnsupported: "Ce jeu ne peut pas être mis en pause : la session a été fermée quand vous avez quitté l'onglet. Le temps a cessé de compter à ce moment-là.",
     timeAvailable: "Vous avez de nouveau du temps de jeu.",
     playNow: "Jouer maintenant",
+    unavailableTitle: "Jeu temporairement indisponible",
+    unavailableBody: "Ce jeu ne peut pas être lancé pour le moment. Votre temps de jeu est préservé et rien n'a été décompté. Le reste de Rfun fonctionne normalement : réessayez plus tard.",
   },
   notFound: {
     title: "Rien en orbite ici.",

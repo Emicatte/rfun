@@ -50,6 +50,20 @@ export async function inTx<T>(db: Db, now: Date | undefined, fn: (tx: Db, now: D
   }
 }
 
+/**
+ * Connection-level failures: server unreachable or refusing connections, pool unable to connect,
+ * connection dropped. Game time is then unavailable (closed), never free.
+ */
+const UNREACHABLE = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "57P01", "57P02", "57P03", "53300"]);
+
+export function isUnavailable(err: unknown): boolean {
+  for (let e = err as { code?: unknown; message?: unknown; cause?: unknown } | undefined; e; e = e.cause as typeof e) {
+    if (typeof e.code === "string" && (UNREACHABLE.has(e.code) || e.code.startsWith("08"))) return true;
+    if (typeof e.message === "string" && /timeout exceeded when trying to connect|Connection terminated|connection error and is not queryable/i.test(e.message)) return true;
+  }
+  return false;
+}
+
 /** True for errors that mean "busy, try again" (lock or statement timeout, deadlock). */
 export function isBusy(err: unknown): boolean {
   const code = pgCode(err);

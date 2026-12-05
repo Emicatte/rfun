@@ -374,6 +374,8 @@ export const es: Dict = {
     pauseUnsupported: "Este juego no se puede pausar, así que la sesión se cerró cuando saliste de la pestaña. El tiempo dejó de contar en ese momento.",
     timeAvailable: "Vuelves a tener tiempo de juego.",
     playNow: "Jugar ahora",
+    unavailableTitle: "Juego no disponible temporalmente",
+    unavailableBody: "Este juego no se puede iniciar ahora mismo. Tu tiempo de juego está a salvo y no se ha descontado nada. El resto de Rfun funciona con normalidad: vuelve a intentarlo más tarde.",
   },
   notFound: {
     title: "Aquí no hay nada en órbita.",

@@ -272,8 +272,14 @@ export async function getState(db: Db, userId: string, now?: Date): Promise<{ av
   });
 }
 
-/** Closes every abandoned session (for a scheduled job; requests also do it per user). */
-export async function sweepStale(db: Db, now?: Date): Promise<number> {
+/**
+ * Closes abandoned sessions of up to `limit` users: expired leases are charged to their end,
+ * stale loads and pauses are closed uncharged, reserved time goes back to the balance and each
+ * consumption is booked. Safe to run on several instances at once (every user is settled under
+ * the same row locks as a request). Called after game-time requests (see sweepSoon) and usable
+ * from a scheduled job.
+ */
+export async function sweepStale(db: Db, now?: Date, limit = 100): Promise<number> {
   const t = now ?? (await dbNow(db));
   const candidates = await db
     .selectDistinct({ userId: schema.gameSessions.userId })
@@ -282,7 +288,8 @@ export async function sweepStale(db: Db, now?: Date): Promise<number> {
       sql`(${schema.gameSessions.status} = 'pending' and ${schema.gameSessions.createdAt} < ${new Date(t.getTime() - LOAD_TIMEOUT_SECONDS * 1000)})
        or (${schema.gameSessions.status} = 'active' and ${schema.gameSessions.leaseUntil} < ${t})
        or (${schema.gameSessions.status} = 'paused' and ${schema.gameSessions.updatedAt} < ${new Date(t.getTime() - PAUSE_TIMEOUT_SECONDS * 1000)})`,
-    );
+    )
+    .limit(limit);
   for (const { userId } of candidates) await getState(db, userId, t);
   return candidates.length;
 }

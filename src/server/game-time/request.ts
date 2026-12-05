@@ -1,28 +1,46 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { after } from "next/server";
+import { getDb } from "../db";
 import { currentUser } from "../auth/current";
-import { oidcSettings } from "../auth/oidc";
 import { json, problem, sameOrigin } from "../http";
 import { rateLimit, tooMany } from "../rate-limit";
-import { gameTimeEnabled, OPT_IN_COOKIE } from "./config";
-import { isBusy } from "./ledger";
-import { GameTimeError } from "./sessions";
+import { gameTimeState, OPT_IN_COOKIE, productionGaps, type GameTimeState } from "./config";
+import { isBusy, isUnavailable } from "./ledger";
+import { GameTimeError, sweepStale } from "./sessions";
 
-let warned = false;
+const warned = new Set<string>();
+function warnOnce(msg: string, detail: Record<string, unknown> = {}) {
+  if (warned.has(msg)) return;
+  warned.add(msg);
+  console.error(JSON.stringify({ level: "error", msg, ...detail }));
+}
 
 /**
- * Whether game time is metered for this request (server components and route handlers). In
- * production it also needs what makes the accounting real: a PostgreSQL database (not the
- * per-instance in-memory showcase) and sign-in. Missing either, it stays off and says so in the logs.
+ * Game time for this request (server components and route handlers): "off" keeps today's
+ * behaviour; "on" meters the METERED titles; "unavailable" means game time was switched on but
+ * cannot run (invalid GAME_TIME, or production without database, sign-in or grant secret). It fails
+ * closed: METERED titles are not playable, the rest of the portal works, and the logs say why.
  */
-export async function gameTimeOn(): Promise<boolean> {
-  if (!gameTimeEnabled((await cookies()).get(OPT_IN_COOKIE)?.value)) return false;
-  if (process.env.NODE_ENV === "production" && (!process.env.DATABASE_URL || !oidcSettings())) {
-    if (!warned) console.error(JSON.stringify({ level: "error", msg: "game_time_needs_database_and_sign_in" }));
-    warned = true;
-    return false;
+export async function gameTimeStatus(): Promise<GameTimeState> {
+  const state = gameTimeState((await cookies()).get(OPT_IN_COOKIE)?.value);
+  if (state === "unavailable") {
+    warnOnce("game_time_misconfigured", { setting: "GAME_TIME" });
+    return state;
   }
-  return true;
+  if (state === "on") {
+    const gaps = productionGaps();
+    if (gaps.length) {
+      warnOnce("game_time_misconfigured", { missing: gaps });
+      return "unavailable";
+    }
+  }
+  return state;
+}
+
+/** Whether game time is metering this request. */
+export async function gameTimeOn(): Promise<boolean> {
+  return (await gameTimeStatus()) === "on";
 }
 
 /**
@@ -30,16 +48,33 @@ export async function gameTimeOn(): Promise<boolean> {
  * limited per user. The user always comes from the session cookie, never from the request body.
  */
 export async function guard(req: Request, bucket: string, limit: number) {
-  if (!(await gameTimeOn())) return { error: problem(404, "not_found", "Not found") } as const;
+  const status = await gameTimeStatus();
+  if (status === "off") return { error: problem(404, "not_found", "Not found") } as const;
+  if (status === "unavailable") return { error: unavailable() } as const;
   if (req.method !== "GET" && !sameOrigin(req)) return { error: problem(403, "bad_origin", "Cross-origin request refused") } as const;
-  const user = await currentUser();
+  let user: Awaited<ReturnType<typeof currentUser>>;
+  try {
+    user = await currentUser();
+  } catch (err) {
+    if (isUnavailable(err)) return { error: unavailable() } as const;
+    throw err;
+  }
   if (!user) return { error: problem(401, "unauthenticated", "Sign in to play") } as const;
   const rl = await rateLimit(`gt:${bucket}:${user.id}`, limit, 60);
   if (!rl.ok) return { error: tooMany(rl.resetSeconds) } as const;
   return { user } as const;
 }
 
+/** Game time cannot run right now (configuration or database): try later; nothing was charged. */
+export function unavailable(): Response {
+  return json({ error: { code: "unavailable", message: "Game time is temporarily unavailable" } }, { status: 503, headers: { "Retry-After": "30" } });
+}
+
 export function gameTimeProblem(err: unknown): Response {
+  if (isUnavailable(err)) {
+    console.error(JSON.stringify({ level: "error", msg: "game_time_database_unavailable", error: (err as Error).message }));
+    return unavailable();
+  }
   // Database busy (lock wait or statement timeout): the browser retries; nothing was changed.
   if (isBusy(err)) return json({ error: { code: "busy", message: "Try again in a moment" } }, { status: 503, headers: { "Retry-After": "2" } });
   if (err instanceof GameTimeError) {
@@ -48,4 +83,26 @@ export function gameTimeProblem(err: unknown): Response {
     return problem(404, "not_found", "Session not found");
   }
   throw err;
+}
+
+let lastSweep = 0;
+
+/**
+ * Abandoned sessions of players who never come back are closed by whoever plays next: at most once
+ * a minute per server instance, after the response, up to 50 players per run. Without any game
+ * time traffic nothing is reserved that anyone is waiting for; a returning player is settled on
+ * their own first request anyway.
+ */
+export function sweepSoon(): void {
+  const t = Date.now();
+  if (t - lastSweep < 60_000) return;
+  lastSweep = t;
+  after(async () => {
+    try {
+      const n = await sweepStale(await getDb(), undefined, 50);
+      if (n) console.info(JSON.stringify({ level: "info", msg: "game_time_swept", users: n }));
+    } catch (err) {
+      console.error(JSON.stringify({ level: "error", msg: "game_time_sweep_failed", error: (err as Error).message }));
+    }
+  });
 }

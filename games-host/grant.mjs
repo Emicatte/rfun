@@ -37,22 +37,31 @@ export async function verifyGrant(grant, game, secret, nowSeconds = Math.floor(D
 
 /** Engine files are the only gated ones: without the framework a build cannot start. */
 export function gatedGame(pathname) {
-  const m = /^\/([a-z0-9-]+)\/Build\/[^/]*\.framework\.js(\.gz|\.br|\.unityweb)?$/.exec(decodeURIComponent(pathname));
+  let path;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return null; // malformed escape: matches no file
+  }
+  const m = /^\/([a-z0-9-]+)\/Build\/[^/]*\.framework\.js(\.gz|\.br|\.unityweb)?$/.exec(path);
   return m ? m[1] : null;
 }
 
 /**
- * GAME_GRANT_SECRET unset: nothing is checked (today's behaviour). Set: a grant, when present,
- * must be valid; GAME_GRANT_REQUIRED=1 also refuses requests without one.
+ * GAME_GRANT_SECRET unset and GAME_GRANT_REQUIRED unset: nothing is checked (today's behaviour).
+ * Secret set: a grant, when present, must be valid; GAME_GRANT_REQUIRED=1 also refuses requests
+ * without one. GAME_GRANT_REQUIRED=1 with no usable secret (unset or under 32 characters) fails
+ * closed: engine files are refused (503) rather than served to anyone.
  * @returns {Promise<null | { status: number, reason: string }>} null = serve the file
  */
 export async function checkRequest(url, env) {
   const secret = env.GAME_GRANT_SECRET;
-  if (!secret || secret.length < 32) return null;
+  const required = env.GAME_GRANT_REQUIRED === "1";
   const game = gatedGame(url.pathname);
   if (!game) return null;
+  if (!secret || secret.length < 32) return required ? { status: 503, reason: "misconfigured" } : null;
   const grant = url.searchParams.get("grant");
-  if (!grant) return env.GAME_GRANT_REQUIRED === "1" ? { status: 403, reason: "missing" } : null;
+  if (!grant) return required ? { status: 403, reason: "missing" } : null;
   const r = await verifyGrant(grant, game, secret);
   return r.ok ? null : { status: 403, reason: r.reason };
 }

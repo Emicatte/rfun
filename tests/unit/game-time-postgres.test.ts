@@ -1,12 +1,12 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Db, schema } from "@/server/db";
-import { getBalance, isBusy, postEntry, reconcile } from "@/server/game-time/ledger";
+import { getBalance, inTx, isBusy, isUnavailable, postEntry, reconcile } from "@/server/game-time/ledger";
 import { getPartner, linkPartnerUser, mockPartnerEvent, processPartnerEvent } from "@/server/game-time/partners";
-import { sessionAction, startSession } from "@/server/game-time/sessions";
+import { sessionAction, startSession, sweepStale } from "@/server/game-time/sessions";
 
 /**
  * Concurrency on a real PostgreSQL server with several connections (PGlite has one connection,
@@ -179,5 +179,53 @@ suite("game time under concurrency (PostgreSQL, 10 connections)", () => {
     expect(dup.rowCount).toBe(0);
     const open = await pool.query("select user_id from game_sessions where status in ('pending','active','paused') group by 1 having count(*) > 1");
     expect(open.rowCount).toBe(0);
+  });
+
+  it("sweeps running on two instances at once close every abandoned session exactly once", async () => {
+    const t0 = new Date(Date.now() - 3_600_000); // an hour ago, so every lease below has run out
+    const ids: string[] = [];
+    for (let i = 0; i < 30; i++) {
+      const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: `gone-${i}` }).returning();
+      await postEntry(db, { userId: u!.id, type: "ADMIN_ADJUSTMENT", seconds: 300, source: "test", idempotencyKey: `gone-${i}` }, t0);
+      const s = await startSession(db, { userId: u!.id, game: "g" }, t0);
+      await sessionAction(db, u!.id, s.id, "ready", t0);
+      await sessionAction(db, u!.id, s.id, "heartbeat", new Date(t0.getTime() + 10_000));
+      ids.push(s.id);
+    }
+    const [a, b, c] = await Promise.all([sweepStale(db), sweepStale(db2), sweepStale(db2)]);
+    expect(a + b + c).toBeGreaterThanOrEqual(30); // users may be counted by more than one sweep...
+    const rows = await pool.query("select status, consumed_seconds from game_sessions where id = any($1)", [ids]);
+    expect(rows.rows.map((r) => `${r.status}:${r.consumed_seconds}`)).toEqual(ids.map(() => "expired:25"));
+    // ...but each session is settled and booked once.
+    const booked = await pool.query("select session_id, count(*)::int as n from game_time_ledger where session_id = any($1) group by 1", [ids]);
+    expect(booked.rowCount).toBe(30);
+    expect(booked.rows.every((r) => r.n === 1)).toBe(true);
+    const reserved = await pool.query("select coalesce(sum(reserved_seconds),0)::int as r from game_time_accounts a join users u on u.id = a.user_id where u.subject like 'gone-%'");
+    expect(reserved.rows[0].r).toBe(0);
+  });
+
+  it("a server killed in the middle of a write leaves nothing half-written", async () => {
+    await postEntry(db, { userId: user, type: "ADMIN_ADJUSTMENT", seconds: 60, source: "test", idempotencyKey: "kill-seed" });
+    const before = await getBalance(db, user);
+    const killer = new pg.Client({ connectionString: url });
+    await killer.connect();
+    const victim = new pg.Pool({ connectionString: url, max: 1 });
+    // The killed connection reports its own death; the test reads it from the rejected write.
+    victim.on("error", () => {});
+    victim.on("connect", (c) => c.on("error", () => {}));
+    const vdb = drizzle(victim, { schema }) as unknown as Db;
+    const write = inTx(vdb, undefined, async (tx) => {
+      await tx.update(schema.gameTimeAccounts).set({ availableSeconds: 0 }).where(eq(schema.gameTimeAccounts.userId, user));
+      const pid = (await tx.execute(sql`select pg_backend_pid() as pid`)) as unknown as { rows: { pid: number }[] };
+      await killer.query("select pg_terminate_backend($1)", [pid.rows[0]!.pid]); // the process dies here
+      await tx.execute(sql`select 1`);
+    });
+    const err = await write.catch((e: unknown) => e);
+    expect(err).toMatchObject({ message: expect.any(String) });
+    expect(isUnavailable(err)).toBe(true); // answered 503 "unavailable", not 500
+    await victim.end().catch(() => {});
+    await killer.end();
+    expect(await getBalance(db, user)).toEqual(before);
+    expect((await reconcile(db, user)).problems).toEqual([]);
   });
 });

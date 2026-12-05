@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db, schema } from "@/server/db";
 import { LEASE_SECONDS } from "@/server/game-time/config";
 import { getBalance, postEntry, reconcile } from "@/server/game-time/ledger";
-import { getState, sessionAction, startSession } from "@/server/game-time/sessions";
+import { getState, sessionAction, startSession, sweepStale } from "@/server/game-time/sessions";
 
 /**
  * The billing scenarios of the production review, on the server clock (controllable here).
@@ -174,5 +174,127 @@ describe("balance changes during a session", () => {
       expect(end.consumedSeconds).toBe(7);
     }
     await books();
+  });
+});
+
+describe("repeated interruptions: what one user can be overcharged in total", () => {
+  // Each session: ready, 1–3 heartbeats 10 s apart, then the page dies without an end signal
+  // `gapMs` after its last heartbeat; the next session starts after the old lease has run out.
+  // played = what really ran (ready to the moment the page died); charged = ledger.
+  async function run(n: number, gapMs: (i: number) => number) {
+    await postEntry(db, { userId: user, type: "ADMIN_ADJUSTMENT", seconds: 10_000, source: "test", idempotencyKey: `more-${n}` }, T0);
+    let t = 0; // ms since T0
+    let played = 0;
+    const ids: string[] = [];
+    for (let i = 0; i < n; i++) {
+      const s = await startSession(db, { userId: user, game: "g" }, at(t / 1000));
+      await sessionAction(db, user, s.id, "ready", at(t / 1000));
+      const beats = 1 + (i % 3);
+      for (let b = 1; b <= beats; b++) await sessionAction(db, user, s.id, "heartbeat", at((t + b * 10_000) / 1000));
+      const runMs = beats * 10_000 + gapMs(i);
+      played += runMs;
+      ids.push(s.id);
+      t += runMs + LEASE_SECONDS * 1000 + 1000; // silence, then the next session
+    }
+    await getState(db, user, at(t / 1000 + 60));
+    let charged = 0;
+    for (const id of ids) charged += (await consumed(id)) * 1000;
+    await books();
+    return { n, playedS: played / 1000, chargedS: charged / 1000, overS: (charged - played) / 1000 };
+  }
+
+  it.each([10, 50, 100])("%i sessions cut right after a heartbeat (worst case): exactly one lease each", async (n) => {
+    const r = await run(n, () => 0);
+    expect(r.overS).toBe(n * LEASE_SECONDS);
+    console.info("interrupted sessions, worst case", r);
+  }, 120_000);
+
+  it.each([10, 50, 100])("%i sessions cut at a random moment between heartbeats: about two thirds of a lease each", async (n) => {
+    let seed = 7 + n;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    const r = await run(n, () => Math.floor(rnd() * 10_000));
+    expect(r.overS).toBeLessThanOrEqual(n * LEASE_SECONDS);
+    expect(r.overS).toBeGreaterThan(n * (LEASE_SECONDS - 10 - 1));
+    console.info("interrupted sessions, random cut", r);
+  }, 120_000);
+
+  it.each([10, 50, 100])("%i sessions ended normally with a fraction of a second: under one second each, never more", async (n) => {
+    await postEntry(db, { userId: user, type: "ADMIN_ADJUSTMENT", seconds: 10_000, source: "test", idempotencyKey: `frac-${n}` }, T0);
+    let t = 0;
+    let played = 0;
+    let charged = 0;
+    for (let i = 0; i < n; i++) {
+      const s = await startSession(db, { userId: user, game: "g" }, at(t / 1000));
+      await sessionAction(db, user, s.id, "ready", at(t / 1000));
+      const ms = 3_000 + ((i * 337) % 1000); // 3.000–3.999 s
+      const end = await sessionAction(db, user, s.id, "end", at((t + ms) / 1000));
+      played += ms;
+      charged += end.consumedSeconds * 1000;
+      t += ms + 1000;
+    }
+    const underS = (played - charged) / 1000;
+    expect(underS).toBeLessThan(n);
+    expect(underS).toBeGreaterThanOrEqual(0);
+    console.info("fractions at the end of sessions", { n, playedS: played / 1000, chargedS: charged / 1000, underS });
+    await books();
+  }, 120_000);
+});
+
+describe("players who never come back: sessions are closed without them", () => {
+  it("an abandoned session is closed by the sweep, charged to its lease end, its reserve released and booked", async () => {
+    const id = await active();
+    await sessionAction(db, user, id, "heartbeat", at(10));
+    const before = await getBalance(db, user);
+    expect(before.reservedSeconds).toBeGreaterThan(0);
+    // Nobody from this account ever calls again; the sweep runs on someone else's request.
+    expect(await sweepStale(db, at(600))).toBe(1);
+    const [s] = await db.select().from(schema.gameSessions).where(eq(schema.gameSessions.id, id));
+    expect(s).toMatchObject({ status: "expired", endReason: "heartbeat_timeout", consumedSeconds: 10 + LEASE_SECONDS, heldSeconds: 10 + LEASE_SECONDS });
+    expect(s!.endedAt).toEqual(at(10 + LEASE_SECONDS));
+    const after = await getBalance(db, user);
+    expect(after.reservedSeconds).toBe(0);
+    expect(after.availableSeconds).toBe(3600 - 10 - LEASE_SECONDS);
+    const rows = await db.select().from(schema.gameTimeLedger).where(eq(schema.gameTimeLedger.sessionId, id));
+    expect(rows.map((r) => [r.type, r.amountSeconds])).toEqual([["GAME_TIME_CONSUMPTION", -(10 + LEASE_SECONDS)]]);
+    expect(await sweepStale(db, at(700))).toBe(0); // nothing left to do; running again changes nothing
+    await books();
+  });
+
+  it("after a two-hour database outage the session is charged to its lease end, not for the outage", async () => {
+    const id = await active();
+    await sessionAction(db, user, id, "heartbeat", at(10));
+    // The database is unreachable for two hours: no heartbeat lands, the player freezes the game
+    // at the lease end. When requests work again, the first sweep settles it.
+    await sweepStale(db, at(10 + 7200));
+    expect(await consumed(id)).toBe(10 + LEASE_SECONDS);
+    await books();
+  });
+
+  it("stale loads and long pauses are closed uncharged; the sweep works in batches", async () => {
+    const users: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: `b${i}` }).returning();
+      users.push(u!.id);
+      await postEntry(db, { userId: u!.id, type: "ADMIN_ADJUSTMENT", seconds: 600, source: "test", idempotencyKey: `b${i}` }, T0);
+    }
+    await startSession(db, { userId: users[0]!, game: "g" }, at(0)); // never ready
+    const p = await startSession(db, { userId: users[1]!, game: "g" }, at(0));
+    await sessionAction(db, users[1]!, p.id, "ready", at(0));
+    await sessionAction(db, users[1]!, p.id, "pause", at(4.5)); // paused, never resumed
+    const a = await startSession(db, { userId: users[2]!, game: "g" }, at(0));
+    await sessionAction(db, users[2]!, a.id, "ready", at(0)); // never heard from again
+    expect(await sweepStale(db, at(3600), 2)).toBe(2);
+    expect(await sweepStale(db, at(3600), 2)).toBe(1);
+    expect(await sweepStale(db, at(3600), 2)).toBe(0);
+    const all = await db.select().from(schema.gameSessions);
+    expect(all.filter((s) => ["pending", "active", "paused"].includes(s.status))).toEqual([]);
+    const byUser = new Map(all.map((s) => [s.userId, s]));
+    expect(byUser.get(users[0]!)).toMatchObject({ status: "expired", endReason: "load_timeout", consumedSeconds: 0 });
+    expect(byUser.get(users[1]!)).toMatchObject({ status: "expired", endReason: "pause_timeout", consumedSeconds: 4 });
+    expect(byUser.get(users[2]!)).toMatchObject({ status: "expired", endReason: "heartbeat_timeout", consumedSeconds: LEASE_SECONDS });
+    for (const u of users) {
+      expect((await reconcile(db, u)).problems).toEqual([]);
+      expect((await getBalance(db, u)).reservedSeconds).toBe(0);
+    }
   });
 });

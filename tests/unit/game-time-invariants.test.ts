@@ -16,7 +16,15 @@ import { getState, OPEN, sessionAction, startSession, sweepStale } from "@/serve
  *  I4  one consumption entry per session at most, and it never changes once written
  *  I5  a credit's idempotency key is applied once, however often it is sent
  *  I6  a closed session never becomes open again, and its consumption never grows
- *  I7  a session is never charged more than the wall-clock time it was active
+ *  I7  the lease semantics, per session (all times on the server clock):
+ *        observed   = time from ready/resume to the last signal the server accepted while the
+ *                     lease was valid (heartbeat, pause, end, replace)
+ *        authorized = time from ready/resume to where the run stopped: that accepted signal, or the
+ *                     lease end when the page went silent (abnormal close)
+ *      I7a charged ≤ authorized                       (never beyond what the server allowed)
+ *      I7b charged ≤ observed, unless closed abnormally (normal close: only what was seen)
+ *      I7c charged > observed − 1 s                   (at most one second free per session)
+ *      I7d charged − observed ≤ lease, when closed abnormally (the estimate at an abnormal close)
  *  I8  operations on another user's session fail and change nothing
  */
 
@@ -46,27 +54,67 @@ describe(`accounting invariants under ${OPS} random operations`, () => {
     const now = () => new Date(clock);
     const sessionsOf = new Map<string, string[]>(users.map((u) => [u, []]));
     const closed = new Map<string, number>(); // session id → consumed when it closed
-    const activeSince = new Map<string, number>(); // session id → when it last became active
-    const activeTotal = new Map<string, number>(); // session id → ms active so far (upper bound)
+    type Life = { activeFrom: number | null; leaseUntil: number; lastSignal: number; observed: number; authorized: number; abnormal: boolean; runs: number };
+    const life = new Map<string, Life>();
+    const lifeOf = (id: string) => {
+      let x = life.get(id);
+      if (!x) life.set(id, (x = { activeFrom: null, leaseUntil: 0, lastSignal: 0, observed: 0, authorized: 0, abnormal: false, runs: 0 }));
+      return x;
+    };
     const keys: string[] = [];
     const counts: Record<string, number> = {};
     let violations = 0;
-
-    const track = async (id: string, before: string | undefined, after: string, at: number) => {
-      // Upper bound of active time: from ready/resume to the moment the server saw it stop,
-      // capped at one lease past the last activity the server accepted.
-      if (before !== "active" && after === "active") activeSince.set(id, at);
-      if (before === "active" && after !== "active") {
-        const since = activeSince.get(id)!;
-        activeTotal.set(id, (activeTotal.get(id) ?? 0) + (at - since));
-        activeSince.delete(id);
-      }
+    const violation = (what: string, detail: unknown) => {
+      violations++;
+      if (violations <= 5) console.error("violation", what, detail);
     };
+    const closeAbnormally = (x: Life) => {
+      x.authorized += x.leaseUntil - x.activeFrom!;
+      x.activeFrom = null;
+      x.abnormal = true;
+    };
+
+    /** Follows one session from the server's answers: what was observed and what was authorized. */
+    const track = (id: string, op: string, before: string | undefined, after: { status: string; leaseRemainingMs: number }, t: number) => {
+      const x = lifeOf(id);
+      const nowActive = after.status === "active";
+      if (before !== "active") {
+        if (nowActive) {
+          x.activeFrom = t;
+          x.runs++;
+          x.lastSignal = t;
+          x.leaseUntil = t + after.leaseRemainingMs;
+        }
+        return;
+      }
+      if (x.activeFrom === null) return violation("untracked active session", id);
+      if (t > x.leaseUntil) {
+        // The lease had run out: the server closes the session at the lease end before this request.
+        if (nowActive) violation("signal accepted after the lease ended", id);
+        return closeAbnormally(x);
+      }
+      if (nowActive) {
+        if (op === "heartbeat") {
+          x.observed += t - x.lastSignal;
+          x.lastSignal = t;
+          x.leaseUntil = t + after.leaseRemainingMs;
+        }
+        return;
+      }
+      // Accepted stop: pause, end, replace, or a heartbeat that found no time left.
+      x.observed += t - x.lastSignal;
+      x.authorized += t - x.activeFrom;
+      x.activeFrom = null;
+    };
+    const overcharge: number[] = []; // ms charged beyond observed, per abnormally closed session
+    const undercharge: number[] = []; // ms observed but not charged, per closed session
 
     for (let i = 0; i < OPS; i++) {
       const u = pick(users);
       const own = sessionsOf.get(u)!;
-      const op = pick(["credit", "credit-dup", "reversal", "start", "start-replace", "ready", "heartbeat", "heartbeat", "heartbeat", "pause", "resume", "end", "tick", "tick", "sweep", "foreign"] as const);
+      // Weighted towards sessions that run, pause and resume several times, with sub-second steps,
+      // so the lease, the pause carry and abnormal closes are all exercised.
+      const op = pick(["credit", "credit-dup", "reversal", "start", "start-replace", "ready", "ready", "heartbeat", "heartbeat", "heartbeat", "heartbeat", "pause", "pause", "resume", "resume", "resume", "end", "tick", "tick-small", "tick-small", "tick-small", "sweep", "foreign"] as const);
       counts[op] = (counts[op] ?? 0) + 1;
       const statusBefore = async (id: string) => (await db.select({ s: schema.gameSessions.status }).from(schema.gameSessions).where(eq(schema.gameSessions.id, id)))[0]?.s;
       try {
@@ -88,7 +136,7 @@ describe(`accounting invariants under ${OPS} random operations`, () => {
             const replace = op === "start-replace" && own.length ? own.at(-1) : null;
             const before = replace ? await statusBefore(replace) : undefined;
             const v = await startSession(db, { userId: u, game: "g", replace }, now());
-            if (replace) await track(replace, before, (await statusBefore(replace))!, clock);
+            if (replace) track(replace, "replace", before, { status: (await statusBefore(replace))!, leaseRemainingMs: 0 }, clock);
             own.push(v.id);
             break;
           }
@@ -101,11 +149,14 @@ describe(`accounting invariants under ${OPS} random operations`, () => {
             const id = rand() < 0.8 ? own.at(-1)! : pick(own);
             const before = await statusBefore(id);
             const v = await sessionAction(db, u, id, op, now());
-            await track(id, before, v.status, Math.min(clock, before === "active" && v.status !== "active" ? clock : clock));
+            track(id, op, before, v, clock);
             break;
           }
           case "tick":
             clock += Math.floor(rand() * (rand() < 0.1 ? 120_000 : 12_000));
+            break;
+          case "tick-small":
+            clock += Math.floor(rand() * 2_500);
             break;
           case "sweep":
             await sweepStale(db, now());
@@ -129,39 +180,44 @@ describe(`accounting invariants under ${OPS} random operations`, () => {
 
       // I1, I3, I6 (cheap, every operation)
       const accts = await db.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, u));
-      for (const a of accts) if (a.availableSeconds < 0 || a.reservedSeconds < 0) violations++;
+      for (const a of accts) if (a.availableSeconds < 0 || a.reservedSeconds < 0) violation("I1", a);
       const open = await db.select().from(schema.gameSessions).where(sql`${schema.gameSessions.userId} = ${u} and ${schema.gameSessions.status} in ('pending','active','paused')`);
-      if (open.length > 1) violations++;
+      if (open.length > 1) violation("I3", u);
       for (const s of await db.select().from(schema.gameSessions).where(eq(schema.gameSessions.userId, u))) {
+        const x = lifeOf(s.id);
+        const charged = s.consumedSeconds * 1000;
         if (!OPEN.includes(s.status)) {
-          if (activeSince.has(s.id)) {
-            // Closed while we thought it active (abandoned: closed by a later request): at most
-            // until the end of its lease, which the server enforces.
-            activeTotal.set(s.id, (activeTotal.get(s.id) ?? 0) + (clock - activeSince.get(s.id)!));
-            activeSince.delete(s.id);
+          if (x.activeFrom !== null) {
+            // Closed by another request (sweep, a later start): only possible once its lease ran out.
+            if (clock <= x.leaseUntil) violation("closed inside its lease by nobody", s.id);
+            closeAbnormally(x);
           }
           const prev = closed.get(s.id);
-          if (prev === undefined) closed.set(s.id, s.consumedSeconds);
-          else if (prev !== s.consumedSeconds) violations++;
-        } else if (closed.has(s.id)) violations++;
-        // I7: never more than the active wall-clock time (plus nothing: whole seconds, floored)
-        const bound = (activeTotal.get(s.id) ?? 0) + (activeSince.has(s.id) ? clock - activeSince.get(s.id)! : 0);
-        if (s.consumedSeconds * 1000 > bound + 1) violations++;
+          if (prev === undefined) {
+            closed.set(s.id, s.consumedSeconds);
+            if (charged > x.authorized) violation("I7a", { id: s.id, charged, authorized: x.authorized });
+            if (!x.abnormal && charged > x.observed) violation("I7b", { id: s.id, charged, observed: x.observed });
+            if (charged <= x.observed - 1000) violation("I7c", { id: s.id, charged, observed: x.observed });
+            if (x.abnormal && charged - x.observed > LEASE_SECONDS * 1000) violation("I7d", { id: s.id, charged, observed: x.observed });
+            if (x.abnormal) overcharge.push(Math.max(0, charged - x.observed));
+            undercharge.push(Math.max(0, x.observed - charged));
+          } else if (prev !== s.consumedSeconds) violation("I6 consumption changed", s.id);
+        } else {
+          if (closed.has(s.id)) violation("I6 reopened", s.id);
+          if (charged > x.observed) violation("I7b open", { id: s.id, charged, observed: x.observed });
+        }
       }
 
       if (i % 250 === 0 || i === OPS - 1) {
         for (const x of users) {
           const r = await reconcile(db, x); // I2
-          if (!r.ok) {
-            violations++;
-            console.error(i, r.problems);
-          }
+          if (!r.ok) violation("I2", { i, problems: r.problems });
         }
         // I4 + I5
         const dupConsumption = await db.execute(sql`select session_id from game_time_ledger where type = 'GAME_TIME_CONSUMPTION' group by session_id having count(*) > 1`);
-        if ((dupConsumption as unknown as { rows: unknown[] }).rows.length) violations++;
+        if ((dupConsumption as unknown as { rows: unknown[] }).rows.length) violation("I4", dupConsumption);
         const dupKeys = await db.execute(sql`select idempotency_key from game_time_ledger group by idempotency_key having count(*) > 1`);
-        if ((dupKeys as unknown as { rows: unknown[] }).rows.length) violations++;
+        if ((dupKeys as unknown as { rows: unknown[] }).rows.length) violation("I5", dupKeys);
       }
     }
 
@@ -170,7 +226,27 @@ describe(`accounting invariants under ${OPS} random operations`, () => {
     for (const u of users) await getState(db, u, now());
     for (const u of users) expect((await reconcile(db, u)).problems).toEqual([]);
     const totals = await db.execute(sql`select count(*)::int as sessions, coalesce(sum(consumed_seconds),0)::int as consumed from game_sessions`);
-    console.info("game-time property test", { ops: OPS, counts, totals: (totals as unknown as { rows: unknown[] }).rows[0], lease: LEASE_SECONDS });
+    // Sessions still open at the end were closed by the last getState: check them too.
+    for (const s of await db.select().from(schema.gameSessions)) {
+      if (closed.has(s.id)) continue;
+      const x = lifeOf(s.id);
+      if (x.activeFrom !== null) closeAbnormally(x);
+      const charged = s.consumedSeconds * 1000;
+      if (charged > x.authorized || charged <= x.observed - 1000 || (x.abnormal && charged - x.observed > LEASE_SECONDS * 1000) || (!x.abnormal && charged > x.observed)) violation("I7 final", s.id);
+      if (x.abnormal) overcharge.push(Math.max(0, charged - x.observed));
+      undercharge.push(Math.max(0, x.observed - charged));
+    }
+    const runsPerSession = [...life.values()].reduce((m, x) => ({ ...m, [x.runs]: (m[x.runs] ?? 0) + 1 }), {} as Record<number, number>);
+    const stats = (xs: number[]) => ({ n: xs.length, max: Math.max(0, ...xs), mean: xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : 0 });
+    console.info("game-time property test", {
+      ops: OPS,
+      counts,
+      totals: (totals as unknown as { rows: unknown[] }).rows[0],
+      lease: LEASE_SECONDS,
+      runsPerSession,
+      overchargeMsAbnormal: stats(overcharge),
+      underchargeMs: stats(undercharge),
+    });
     expect(violations).toBe(0);
   }, 900_000);
 });

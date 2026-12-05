@@ -5,7 +5,7 @@ import { json, problem } from "@/server/http";
 import { checkLaunch } from "@/server/launch";
 import { contentPolicy, grantSecret } from "@/server/game-time/config";
 import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
-import { gameTimeProblem, guard } from "@/server/game-time/request";
+import { gameTimeProblem, guard, sweepSoon } from "@/server/game-time/request";
 import { GameTimeError, startSession } from "@/server/game-time/sessions";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,7 @@ const body = z.object({ game: z.string().regex(/^[a-z0-9-]{1,60}$/), replace: z.
 export async function POST(req: Request) {
   const g = await guard(req, "start", 30);
   if ("error" in g) return g.error;
+  sweepSoon();
   const parsed = body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return problem(400, "bad_request", "Invalid request");
 

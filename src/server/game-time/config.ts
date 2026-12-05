@@ -17,6 +17,8 @@
  *   GAME_TIME_POLICY            per-title FREE / METERED / DISABLED overrides (see contentPolicy)
  */
 
+import { oidcSettings } from "../auth/oidc";
+
 type Env = Record<string, string | undefined>;
 
 /**
@@ -36,28 +38,41 @@ export const GRANT_TTL_SECONDS = 300;
 
 export const OPT_IN_COOKIE = "rworld_game_time";
 
-export type GameTimeMode = "off" | "on" | "opt-in";
+export type GameTimeMode = "off" | "on" | "opt-in" | "invalid";
 
+/** Values that switch game time off explicitly (unset counts too): today's behaviour, games free. */
+const OFF_VALUES = new Set(["", "off", "false", "0"]);
+
+/**
+ * GAME_TIME as written. Anything that is neither clearly off nor a valid "on" is "invalid", and an
+ * invalid setting fails closed: metered titles become unavailable, never free (a typo such as
+ * GAME_TIME=true, or opt-in in production, must not open every metered game).
+ */
 export function gameTimeMode(env: Env = process.env): GameTimeMode {
-  const v = env.GAME_TIME?.trim().toLowerCase();
+  const v = env.GAME_TIME?.trim().toLowerCase() ?? "";
+  if (OFF_VALUES.has(v)) return "off";
   if (v === "on") return "on";
-  if (v === "opt-in") {
-    if (env.NODE_ENV === "production") throw new Error("GAME_TIME=opt-in is for development and tests only");
-    return "opt-in";
-  }
-  return "off";
+  if (v === "opt-in" && env.NODE_ENV !== "production") return "opt-in";
+  return "invalid";
 }
 
-/** Whether this request is metered. `cookie` is the value of OPT_IN_COOKIE, if any. */
+/**
+ * Game time for one request: "off" (today's behaviour), "on" (metered titles need a session) or
+ * "unavailable" (game time was asked for but cannot run: metered titles are closed, everything
+ * else works). `cookie` is the value of OPT_IN_COOKIE, if any.
+ */
+export type GameTimeState = "off" | "on" | "unavailable";
+
+export function gameTimeState(cookie: string | undefined, env: Env = process.env): GameTimeState {
+  const mode = gameTimeMode(env);
+  if (mode === "invalid") return "unavailable";
+  if (mode === "opt-in") return cookie === "1" ? "on" : "off";
+  return mode;
+}
+
+/** Whether this request is metered (state "on"). */
 export function gameTimeEnabled(cookie: string | undefined, env: Env = process.env): boolean {
-  let mode: GameTimeMode;
-  try {
-    mode = gameTimeMode(env);
-  } catch (err) {
-    console.error(JSON.stringify({ level: "error", msg: "game_time_misconfigured", error: (err as Error).message }));
-    return false;
-  }
-  return mode === "on" || (mode === "opt-in" && cookie === "1");
+  return gameTimeState(cookie, env) === "on";
 }
 
 /**
@@ -91,6 +106,20 @@ export function contentPolicy(product: { slug: string; launchMode: string; type:
 export function grantSecret(env: Env = process.env): string | null {
   const s = env.GAME_GRANT_SECRET;
   return s && s.length >= 32 ? s : null;
+}
+
+/**
+ * What production needs for the accounting to be real: PostgreSQL (not the per-instance in-memory
+ * showcase), sign-in, and the secret that signs play grants. Returns the names of what is missing,
+ * never values. With any gap, GAME_TIME=on makes game time "unavailable" (closed), not off (free).
+ */
+export function productionGaps(env: Env = process.env): string[] {
+  if (env.NODE_ENV !== "production") return [];
+  const gaps: string[] = [];
+  if (!env.DATABASE_URL) gaps.push("DATABASE_URL");
+  if (!oidcSettings(env)) gaps.push("OIDC_ISSUER/OIDC_CLIENT_ID/OIDC_CLIENT_SECRET");
+  if (!grantSecret(env)) gaps.push("GAME_GRANT_SECRET");
+  return gaps;
 }
 
 export function flag(name: "GAME_TIME_PARTNER_CREDITS" | "GAME_TIME_PURCHASES" | "GAME_TIME_PROMOTIONS" | "GAME_TIME_LOYALTY", env: Env = process.env): boolean {

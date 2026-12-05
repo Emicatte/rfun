@@ -373,6 +373,8 @@ export const de: Dict = {
     pauseUnsupported: "Dieses Spiel lässt sich nicht pausieren, deshalb wurde die Sitzung beendet, als du den Tab verlassen hast. Ab da lief keine Zeit mehr.",
     timeAvailable: "Du hast wieder Spielzeit.",
     playNow: "Jetzt spielen",
+    unavailableTitle: "Spiel vorübergehend nicht verfügbar",
+    unavailableBody: "Dieses Spiel kann gerade nicht gestartet werden. Deine Spielzeit ist sicher, und es wurde nichts abgebucht. Der Rest von Rfun funktioniert wie gewohnt: versuche es später erneut.",
   },
   notFound: {
     title: "Hier ist nichts im Orbit.",

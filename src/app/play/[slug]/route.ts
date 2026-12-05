@@ -3,7 +3,7 @@ import { getProduct } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
 import { appOrigin, problem } from "@/server/http";
 import { contentPolicy } from "@/server/game-time/config";
-import { gameTimeOn } from "@/server/game-time/request";
+import { gameTimeStatus } from "@/server/game-time/request";
 import { checkLaunch } from "@/server/launch";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ slug: string }>
     return NextResponse.redirect(new URL(product ? `/games/${product.slug}` : "/games", appOrigin(req)), 303);
   }
   // Game time on: a title the content policy disables is not launched (see game-time/config.ts).
-  if (contentPolicy(product) === "DISABLED" && (await gameTimeOn())) {
+  if (contentPolicy(product) === "DISABLED" && (await gameTimeStatus()) !== "off") {
     return NextResponse.redirect(new URL(`/games/${product.slug}`, appOrigin(req)), 303);
   }
   const launch = checkLaunch(product);

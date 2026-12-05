@@ -373,6 +373,8 @@ export const tr: Dict = {
     pauseUnsupported: "Bu oyun duraklatılamıyor, bu yüzden sekmeden ayrıldığınızda oturum kapatıldı. Süre o andan itibaren işlemedi.",
     timeAvailable: "Yeniden oyun süreniz var.",
     playNow: "Şimdi oyna",
+    unavailableTitle: "Oyun geçici olarak kullanılamıyor",
+    unavailableBody: "Bu oyun şu anda başlatılamıyor. Oyun süreniz güvende ve hiçbir şey düşülmedi. Rfun'un geri kalanı normal çalışıyor: daha sonra tekrar deneyin.",
   },
   notFound: {
     title: "Burada yörüngede hiçbir şey yok.",

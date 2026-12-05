@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db, schema } from "@/server/db";
-import { contentPolicy, gameTimeEnabled, gameTimeMode, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
+import { contentPolicy, gameTimeEnabled, gameTimeMode, gameTimeState, productionGaps, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
 import { convertToSeconds } from "@/server/game-time/conversion";
 import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
 import { creditedSeconds, getBalance, LedgerError, listLedger, postEntry, reconcile } from "@/server/game-time/ledger";
@@ -397,6 +397,42 @@ describe("direct purchases reuse the recharge pipeline (test package, sandbox on
   });
 });
 
+describe("game time fails closed when it is switched on but cannot run", () => {
+  const ready = {
+    NODE_ENV: "production",
+    GAME_TIME: "on",
+    DATABASE_URL: "postgres://staging.invalid/gt",
+    OIDC_ISSUER: "https://id.invalid",
+    OIDC_CLIENT_ID: "rfun",
+    OIDC_CLIENT_SECRET: "x",
+    GAME_GRANT_SECRET: "g".repeat(32),
+  };
+  it("off only when switched off explicitly (unset, empty, off, false, 0): today's behaviour", () => {
+    for (const v of [undefined, "", "off", "OFF", " false ", "0"]) {
+      expect(gameTimeMode({ GAME_TIME: v })).toBe("off");
+      expect(gameTimeState("1", { GAME_TIME: v })).toBe("off");
+    }
+  });
+  it("a value that is neither off nor on is invalid: metered titles closed, not free", () => {
+    for (const v of ["true", "1", "yes", "onn", "enabled"]) {
+      expect(gameTimeMode({ GAME_TIME: v })).toBe("invalid");
+      expect(gameTimeState(undefined, { GAME_TIME: v })).toBe("unavailable");
+      expect(gameTimeEnabled(undefined, { GAME_TIME: v })).toBe(false);
+    }
+    expect(gameTimeState("1", { GAME_TIME: "opt-in", NODE_ENV: "production" })).toBe("unavailable");
+    expect(gameTimeState(undefined, { GAME_TIME: " On " })).toBe("on");
+  });
+  it("production needs database, sign-in and grant secret; it names what is missing, never values", () => {
+    expect(productionGaps(ready)).toEqual([]);
+    expect(productionGaps({ ...ready, DATABASE_URL: undefined })).toEqual(["DATABASE_URL"]);
+    expect(productionGaps({ ...ready, OIDC_CLIENT_SECRET: undefined })).toEqual(["OIDC_ISSUER/OIDC_CLIENT_ID/OIDC_CLIENT_SECRET"]);
+    expect(productionGaps({ ...ready, GAME_GRANT_SECRET: "short" })).toEqual(["GAME_GRANT_SECRET"]);
+    expect(productionGaps({ NODE_ENV: "production", GAME_TIME: "on" })).toHaveLength(3);
+    expect(JSON.stringify(productionGaps({ ...ready, GAME_GRANT_SECRET: "short" }))).not.toContain("short");
+    expect(productionGaps({ NODE_ENV: "development" })).toEqual([]); // local PGlite and the dev IdP are fine
+  });
+});
+
 describe("flags, metering and play grants", () => {
   it("is off unless switched on; opt-in is refused in production", () => {
     expect(gameTimeMode({})).toBe("off");
@@ -444,5 +480,76 @@ describe("flags, metering and play grants", () => {
     expect(await checkRequest(url("?grant=bad.sig"), { GAME_GRANT_SECRET: secret })).toMatchObject({ status: 403 });
     const g = signGrant({ sessionId: "s", game: "tile-match" }, secret);
     expect(await checkRequest(url(`?grant=${encodeURIComponent(g)}`), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toBeNull();
+  });
+
+  it("the games host fails closed when grants are required but the secret is missing or too short", async () => {
+    const url = (q = "") => new URL(`http://h/tile-match/Build/T.framework.js.br${q}`);
+    const g = signGrant({ sessionId: "s", game: "tile-match" }, "g".repeat(40));
+    for (const secret of [undefined, "", "short-secret"]) {
+      expect(await checkRequest(url(), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured" });
+      // Even a grant that would be valid with the right secret is refused: nothing to check it against.
+      expect(await checkRequest(url(`?grant=${encodeURIComponent(g)}`), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured" });
+      // Other files are not gated, and without GAME_GRANT_REQUIRED nothing changes from today.
+      expect(await checkRequest(new URL("http://h/tile-match/Build/T.data.br"), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toBeNull();
+      expect(await checkRequest(url(), { GAME_GRANT_SECRET: secret })).toBeNull();
+    }
+    // A secret that differs from the portal's: every grant fails its signature (403), so no build starts.
+    expect(await checkRequest(url(`?grant=${encodeURIComponent(g)}`), { GAME_GRANT_SECRET: "h".repeat(40), GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 403, reason: "signature" });
+    expect(gatedGame("/tile-match/Build/%E0%A4%A.framework.js")).toBeNull(); // malformed escape: no throw
+  });
+});
+
+describe("reversals and shortfalls: what happens today (no debt, no recovery)", () => {
+  // The owner's example: 100 minutes credited, 80 played, the credit reversed, a new credit later.
+  it("100 min credited, 80 played, credit reversed: 20 min taken, 80 recorded as shortfall; a later credit is untouched", async () => {
+    const p = mock();
+    await linkPartnerUser(db, { partnerId: "mock", externalUserId: "ext-r", userId: user, verifiedVia: "test" });
+    const c = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "10000", externalTransactionId: "dep-100" }); // $100.00
+    expect(await processPartnerEvent(db, p, c.event, c.raw, T0)).toMatchObject({ result: "credited", seconds: 6000 });
+    const s = await startSession(db, { userId: user, game: "g" }, at(0));
+    await sessionAction(db, user, s.id, "ready", at(0));
+    for (let t = 10; t <= 4800; t += 10) await sessionAction(db, user, s.id, "heartbeat", at(t));
+    expect((await sessionAction(db, user, s.id, "end", at(4800))).consumedSeconds).toBe(4800); // 80 min played
+
+    const r = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "10000", externalTransactionId: "dep-100", kind: "reversal" });
+    expect(await processPartnerEvent(db, p, r.event, r.raw, at(5000))).toMatchObject({ result: "reversed", seconds: 1200, reason: "shortfall_4800" });
+    let b = await getBalance(db, user);
+    // The per-source total keeps what was credited; what was taken back is counted as revoked.
+    expect(b).toMatchObject({ availableSeconds: 0, partnerSeconds: 6000, revokedSeconds: 1200, consumedSeconds: 4800 });
+    const [rev] = (await listLedger(db, user)).filter((e) => e.type === "REVERSAL");
+    expect(rev).toMatchObject({ amountSeconds: -1200, metadata: expect.objectContaining({ shortfallSeconds: 4800 }) });
+
+    // The same reversal again: nothing changes.
+    expect(await processPartnerEvent(db, p, r.event, r.raw, at(5001))).toMatchObject({ result: "duplicate" });
+    // A partial reversal (different amount) is refused, not guessed.
+    const partial = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "5000", externalTransactionId: "dep-100", kind: "reversal" });
+    expect(await processPartnerEvent(db, p, partial.event, partial.raw, at(5002))).toMatchObject({ result: "duplicate" });
+    const partial2 = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "100", externalTransactionId: "dep-7", kind: "reversal" });
+    const c7 = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "500", externalTransactionId: "dep-7" });
+    expect(await processPartnerEvent(db, p, c7.event, c7.raw, at(5003))).toMatchObject({ result: "credited", seconds: 300 });
+    expect(await processPartnerEvent(db, p, partial2.event, partial2.raw, at(5004))).toMatchObject({ result: "rejected", reason: "amount_mismatch" });
+    // Today a rejected reversal also blocks a corrected one with the same transaction id (it is a
+    // duplicate): correcting it is a manual adjustment until the partner contract says otherwise.
+    const full7 = mockPartnerEvent({ externalUserId: "ext-r", amountMinor: "500", externalTransactionId: "dep-7", kind: "reversal" });
+    expect(await processPartnerEvent(db, p, full7.event, full7.raw, at(5005))).toMatchObject({ result: "duplicate" });
+
+    // A later credit is available in full: the earlier shortfall is not recovered from it.
+    b = await getBalance(db, user);
+    expect(b.availableSeconds).toBe(300);
+    await books();
+  });
+
+  it("a reversal while a game runs cannot take the running lease; its unused part returns to the player at the end", async () => {
+    await credit(100, "small");
+    const s = await startSession(db, { userId: user, game: "g" }, at(0));
+    await sessionAction(db, user, s.id, "ready", at(0)); // 15 s reserved, 85 available
+    const r = await postEntry(db, { userId: user, type: "REVERSAL", seconds: 100, source: "t", idempotencyKey: "rev-live" }, at(2));
+    expect(r).toMatchObject({ status: "applied", shortfall: 15 });
+    const end = await sessionAction(db, user, s.id, "end", at(5));
+    expect(end.consumedSeconds).toBe(5);
+    // 10 of the 15 reserved seconds were not played and go back to the balance: today the reversal
+    // does not follow them (its shortfall of 15 s stays recorded on the reversal entry).
+    expect((await getBalance(db, user)).availableSeconds).toBe(10);
+    await books();
   });
 });
