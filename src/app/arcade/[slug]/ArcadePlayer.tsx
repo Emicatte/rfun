@@ -293,21 +293,24 @@ export function ArcadePlayer({
             </span>
           ) : null}
           <span className={`${metered ? "" : "ms-auto"} shrink-0 text-body-sm text-ink-2 max-sm:hidden`} aria-live="polite">
-            {mode === "embed" && best ? t(d.arcade.yourBest, { n: best }) : mode === "frame" && state === "loading" ? d.arcade.loading : ""}
+            {mode === "embed" && best ? t(d.arcade.yourBest, { n: best }) : mode === "frame" && state === "loading" && (!metered || showGame) ? d.arcade.loading : ""}
           </span>
           {mode === "frame" && (!metered || showGame) ? (
             <button type="button" className="btn btn-text btn-sm shrink-0 max-sm:ms-auto" onClick={reload} aria-label={d.arcade.restartGame}>
               <IconRestart size={18} /> <span className="max-sm:hidden">{d.arcade.restart}</span>
             </button>
           ) : null}
-          <button
-            type="button"
-            className={`btn btn-secondary btn-sm shrink-0 ${mode === "frame" ? "" : "max-sm:ms-auto"}`}
-            onClick={() => void enterFull()}
-            data-testid="arcade-fullscreen"
-          >
-            <IconExpand size={18} /> {d.arcade.fullscreen}
-          </button>
+          {/* No game on screen (no time, another session, closed): nothing loading, nothing to enlarge. */}
+          {!metered || showGame ? (
+            <button
+              type="button"
+              className={`btn btn-secondary btn-sm shrink-0 ${mode === "frame" ? "" : "max-sm:ms-auto"}`}
+              onClick={() => void enterFull()}
+              data-testid="arcade-fullscreen"
+            >
+              <IconExpand size={18} /> {d.arcade.fullscreen}
+            </button>
+          ) : null}
         </div>
       )}
       {metered && !showGame ? (

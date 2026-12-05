@@ -48,6 +48,7 @@ test("no time: the game does not start, the dialog offers the way out, the site 
   await expect(dialog.getByRole("link", { name: "Back to Games" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Partner Top-Up" })).toHaveCount(0); // not configured
   await expect(page.getByTestId("arcade-frame")).toHaveCount(0);
+  await expect(page.getByTestId("arcade-fullscreen")).toHaveCount(0);
   await dialog.getByRole("link", { name: "Back to Games" }).click();
   await expect(page).toHaveURL(/\/games$/);
   await expect(page.getByTestId("game-time-badge")).toHaveText(/(^|\s)0s$/);
@@ -112,6 +113,7 @@ test("one session per user: a second tab is told, and can take over", async ({ p
   const panel = second.getByTestId("game-session-panel");
   await expect(panel).toHaveAttribute("data-phase", "active_elsewhere");
   await expect(second.getByTestId("arcade-frame")).toHaveCount(0);
+  await expect(second.getByTestId("arcade-fullscreen")).toHaveCount(0); // no game on screen to enlarge
   await second.getByTestId("end-other-session").click();
   await expect(second.getByTestId("game-time-left")).toHaveAttribute("data-phase", "running");
   // The first tab learns at its next heartbeat and removes its game.
