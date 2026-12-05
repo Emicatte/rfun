@@ -7,6 +7,7 @@
 //
 // It refuses to run unless BASE_URL is localhost/127.0.0.1 and the database name contains "test",
 // "load" or "staging", so it cannot be pointed at production by accident.
+import { appendFileSync } from "node:fs";
 import pg from "pg";
 import { createSession } from "../src/server/auth/session";
 import { getDb, schema } from "../src/server/db";
@@ -27,7 +28,7 @@ const db = await getDb();
 const pool = new pg.Pool({ connectionString: dbUrl, max: 2 });
 const stats = async () => (await pool.query("select xact_commit::bigint as x, tup_inserted::bigint as i, tup_updated::bigint as u from pg_stat_database where datname = current_database()")).rows[0];
 
-type Sample = { kind: string; ms: number; status: number };
+type Sample = { kind: string; ms: number; status: number; at: number };
 const samples: Sample[] = [];
 async function call(kind: string, cookie: string, path: string, body?: unknown) {
   const t = performance.now();
@@ -44,7 +45,7 @@ async function call(kind: string, cookie: string, path: string, body?: unknown) 
   } catch {
     status = -1;
   }
-  samples.push({ kind, ms: performance.now() - t, status });
+  samples.push({ kind, ms: performance.now() - t, status, at: Date.now() });
   return { status, data };
 }
 
@@ -99,6 +100,8 @@ for (const n of stages) {
   };
   report.push(row);
   console.log(JSON.stringify(row));
+  // LOAD_SAMPLES_FILE: every request of the stage (time, kind, ms, status) for later analysis.
+  if (process.env.LOAD_SAMPLES_FILE) appendFileSync(process.env.LOAD_SAMPLES_FILE, samples.map((x) => JSON.stringify({ players: n, ...x })).join("\n") + "\n");
 }
 let bad = 0;
 for (const u of users) if (!(await reconcile(db, u.id)).ok) bad++;
