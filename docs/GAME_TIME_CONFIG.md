@@ -20,7 +20,7 @@ bound to it.
 
 | | Local development | Staging | Production |
 | --- | --- | --- | --- |
-| Database | PGlite in `var/` (or Postgres via `DATABASE_URL`) | Neon project `rfun-staging` (Free) | none today (showcase, in-memory catalog) |
+| Database | PGlite in `var/` (or Postgres via `DATABASE_URL`) | Neon project `rfun-game-time-staging` (Free), created from Vercel → Storage (the Neon organization is managed by Vercel), connected to no Vercel project | none today (showcase, in-memory catalog) |
 | Sign-in | `npm run dev:idp` (development-only provider) | Auth0 tenant for staging, one Regular Web Application | none today |
 | Rate limits | in-process | Upstash database for staging | in-process |
 | Secrets | dev values in `playwright.config.ts` / `.env.local` | generated for staging only | generated separately before go-live, never the staging ones |
@@ -88,6 +88,9 @@ The migration script refuses `DATABASE_URL`, pooled hosts, Vercel builds, a mism
 `--allow-destructive`). All migrations so far are additive (a unit test checks it).
 
 ## Database roles
+
+The other Neon project in the same organization (`neon-apricot-xylophone`) belongs to another
+application: never use it for game time.
 
 `scripts/sql/runtime-role.sql`, run once by `neondb_owner` after the first migration: creates
 `rfun_app` (rows only: no DDL, no UPDATE/DELETE on the ledger) with `statement_timeout` and
