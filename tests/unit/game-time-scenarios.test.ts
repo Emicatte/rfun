@@ -166,12 +166,17 @@ describe("balance changes during a session", () => {
   });
 
   it("pause and heartbeat at the same instant, in either order, charge the same", async () => {
+    // 7.5 s played each time. The half second left over by the first session is charged with the
+    // second one (account carry), so: 7 s + 500 ms carried, then 8 s + nothing carried.
+    const carry = async () => (await db.select({ c: schema.gameTimeAccounts.carryMs }).from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, user)))[0]!.c;
     for (const [i, order] of ([["pause", "heartbeat"], ["heartbeat", "pause"]] as const).entries()) {
       const base = 100 + i * 1000;
+      const before = await carry();
       const id = await active(base);
       for (const a of order) await sessionAction(db, user, id, a, at(base + 7.5));
       const end = await sessionAction(db, user, id, "end", at(base + 100));
-      expect(end.consumedSeconds).toBe(7);
+      expect(end.consumedSeconds * 1000 + (await carry()) - before).toBe(7500);
+      expect(end.consumedSeconds).toBe([7, 8][i]);
     }
     await books();
   });
@@ -218,7 +223,7 @@ describe("repeated interruptions: what one user can be overcharged in total", ()
     console.info("interrupted sessions, random cut", r);
   }, 120_000);
 
-  it.each([10, 50, 100])("%i sessions ended normally with a fraction of a second: under one second each, never more", async (n) => {
+  it.each([10, 50, 100])("%i sessions ended normally with a fraction of a second: under one second in total (account carry)", async (n) => {
     await postEntry(db, { userId: user, type: "ADMIN_ADJUSTMENT", seconds: 10_000, source: "test", idempotencyKey: `frac-${n}` }, T0);
     let t = 0;
     let played = 0;
@@ -233,11 +238,86 @@ describe("repeated interruptions: what one user can be overcharged in total", ()
       t += ms + 1000;
     }
     const underS = (played - charged) / 1000;
-    expect(underS).toBeLessThan(n);
+    // Before V4 each session dropped its fraction (100 sessions: 48.2 s free). Now the fraction moves
+    // to the next session: whatever is uncharged is exactly the account carry, always < 1 s.
+    expect(underS).toBeLessThan(1);
     expect(underS).toBeGreaterThanOrEqual(0);
+    expect(played - charged).toBe(await carryOf(user));
     console.info("fractions at the end of sessions", { n, playedS: played / 1000, chargedS: charged / 1000, underS });
     await books();
   }, 120_000);
+});
+
+const carryOf = async (u: string) => (await db.select({ c: schema.gameTimeAccounts.carryMs }).from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, u)))[0]?.c ?? 0;
+
+describe("fractions of a second carried between sessions of the same account", () => {
+  async function session(startS: number, playMs: number, how: "end" | "replace" = "end", replace?: string) {
+    const s = await startSession(db, { userId: user, game: "g", replace: how === "replace" ? replace : null }, at(startS));
+    await sessionAction(db, user, s.id, "ready", at(startS));
+    if (how === "end") return { id: s.id, view: await sessionAction(db, user, s.id, "end", at(startS + playMs / 1000)) };
+    return { id: s.id, view: null };
+  }
+
+  it("750 ms + 750 ms + 500 ms = 2 s charged, nothing left over", async () => {
+    const a = await session(0, 750);
+    expect([a.view!.consumedSeconds, await carryOf(user)]).toEqual([0, 750]);
+    const b = await session(10, 750);
+    expect([b.view!.consumedSeconds, await carryOf(user)]).toEqual([1, 500]);
+    const c = await session(20, 500);
+    expect([c.view!.consumedSeconds, await carryOf(user)]).toEqual([1, 0]);
+    const rows = await db.select().from(schema.gameTimeLedger).where(eq(schema.gameTimeLedger.type, "GAME_TIME_CONSUMPTION"));
+    expect(rows.reduce((m, r) => m - r.amountSeconds, 0)).toBe(2);
+    await books();
+  });
+
+  it("opening and closing sessions every 0.99 s never plays for free", async () => {
+    let played = 0;
+    let charged = 0;
+    for (let i = 0; i < 100; i++) {
+      const r = await session(i * 5, 990);
+      played += 990;
+      charged += r.view!.consumedSeconds * 1000;
+    }
+    expect(played).toBe(99_000);
+    expect(charged).toBe(99_000 - (await carryOf(user)));
+    expect(played - charged).toBeLessThan(1000);
+    await books();
+  });
+
+  it("the carry survives a pause that times out, a refresh (replace) and an abnormal close", async () => {
+    // Paused at 2.4 s and never resumed: 2 s charged, 400 ms carried by the session, then the account.
+    const p = await startSession(db, { userId: user, game: "g" }, at(0));
+    await sessionAction(db, user, p.id, "ready", at(0));
+    await sessionAction(db, user, p.id, "pause", at(2.4));
+    await getState(db, user, at(5000));
+    expect([await consumed(p.id), await carryOf(user)]).toEqual([2, 400]);
+    // Refresh: the same tab replaces its session after 1.3 s (+ 400 ms carried in = 1.7 s).
+    const r = await startSession(db, { userId: user, game: "g" }, at(6000));
+    await sessionAction(db, user, r.id, "ready", at(6000));
+    await startSession(db, { userId: user, game: "g", replace: r.id }, at(6001.3));
+    expect([await consumed(r.id), await carryOf(user)]).toEqual([1, 700]);
+    // The page dies: charged to the lease end, which already includes the 700 ms carried in.
+    const open = (await getState(db, user, at(6001.3))).session!;
+    await sessionAction(db, user, open.id, "ready", at(6002));
+    await getState(db, user, at(7000));
+    expect([await consumed(open.id), await carryOf(user)]).toEqual([LEASE_SECONDS, 0]);
+    await books();
+  });
+
+  it("a session that cannot start for lack of time gives the carry back untouched", async () => {
+    await session(0, 600);
+    expect(await carryOf(user)).toBe(600);
+    const b = await getBalance(db, user);
+    await postEntry(db, { userId: user, type: "REVERSAL", seconds: b.availableSeconds, source: "test", idempotencyKey: "empty" }, at(1));
+    // A session opened before the balance ran out reaches "ready" with nothing left to hold.
+    await postEntry(db, { userId: user, type: "ADMIN_ADJUSTMENT", seconds: 1, source: "test", idempotencyKey: "one" }, at(2));
+    const s = await startSession(db, { userId: user, game: "g" }, at(3));
+    await postEntry(db, { userId: user, type: "REVERSAL", seconds: 1, source: "test", idempotencyKey: "none" }, at(4));
+    const v = await sessionAction(db, user, s.id, "ready", at(5));
+    expect(v.status).toBe("insufficient_credits");
+    expect([v.consumedSeconds, await carryOf(user)]).toEqual([0, 600]);
+    await books();
+  });
 });
 
 describe("players who never come back: sessions are closed without them", () => {

@@ -1,0 +1,2 @@
+ALTER TABLE "game_time_accounts" ADD COLUMN "carry_ms" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "game_time_accounts" ADD CONSTRAINT "game_time_accounts_carry_range" CHECK (carry_ms >= 0 AND carry_ms < 1000);

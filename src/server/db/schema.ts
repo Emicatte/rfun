@@ -274,9 +274,18 @@ export const gameTimeAccounts = pgTable(
     revokedSeconds: seconds("revoked_seconds"),
     /** Net of admin adjustments (may be negative). */
     adjustedSeconds: bigint("adjusted_seconds", { mode: "number" }).notNull().default(0),
+    /**
+     * Part of a second already played and not yet charged when the last session closed (0–999 ms).
+     * The next session starts its clock this much earlier, so repeated short sessions never play
+     * for free: at most 999 ms per account is ever left uncharged.
+     */
+    carryMs: integer("carry_ms").notNull().default(0),
     updatedAt: updated(),
   },
-  () => [check("game_time_accounts_non_negative", sql`available_seconds >= 0 AND reserved_seconds >= 0`)],
+  () => [
+    check("game_time_accounts_non_negative", sql`available_seconds >= 0 AND reserved_seconds >= 0`),
+    check("game_time_accounts_carry_range", sql`carry_ms >= 0 AND carry_ms < 1000`),
+  ],
 );
 
 /** Append-only (a trigger refuses UPDATE and DELETE, except detaching a deleted user). */

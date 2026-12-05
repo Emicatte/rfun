@@ -138,7 +138,7 @@ Definitions, invariants and measurements: [GAME_TIME_ACCOUNTING.md](GAME_TIME_AC
 | Quantity | Bound | Where it comes from |
 |---|---|---|
 | Charged but not played | ≤ 15 s per session that ends without its "end" request (crash, power cut, network down at close) | The lease is charged when nothing says the game stopped |
-| Played but not charged | < 1 s per session | The last fraction of a second is dropped (pauses carry it) |
+| Played but not charged | < 1 s per account | The last fraction of a second moves to the account and is charged with its next session (pauses carry it within a session) |
 | Authorized but not charged | 0 | An unused lease returns to the balance when the session settles |
 | Request latency | tens of ms per start/end | Times are taken when the server processes the request |
 

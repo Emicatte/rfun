@@ -22,3 +22,32 @@ and self-exclusion checks are done. No reward is tied to gambling deposits, and 
 | Reconciliation | Every event is stored (`partner_credit_events`, with payload hash and result). To add before go-live: a daily export per partner (credited, reversed, unmapped, rejected, seconds) to compare with the partner's records |
 | Enable / disable | Per partner by listing it in `GAME_TIME_PARTNERS`; globally with `GAME_TIME_PARTNER_CREDITS` |
 | Test adapter | Partner `mock` (`GAME_TIME_MOCK_PARTNER=1`): development and tests only, refused when `NODE_ENV=production` |
+
+## Reversals: what the engine does today and what the contract still has to decide (V4)
+
+Seconds are one pool per account: the ledger does not tag a second with the credit it came from. A
+reversal removes what is available, never below zero, and records the rest as a shortfall on the
+entry (no debt, no recovery from later credits).
+
+During a running game the lease (up to 15 s) is held by the session, outside the reversal's reach:
+
+| Case (`tests/unit/game-time.test.ts`, "reversals and shortfalls") | Consumed | Reserved at the reversal | Returned at the end | Kept from the reversed credit |
+| --- | --- | --- | --- | --- |
+| Only the reversed credit, ended 5 s after the reversal | 5 s | 15 s | 10 s | 10 s (the shortfall entry says 15 s) |
+| Another credit also on the account | 5 s | 15 s | 10 s | 0 s: the reversal took the full amount from the other time |
+| Only the reversed credit, played to the end of the lease | 15 s | 15 s | 0 s | 0 s |
+
+So a reversal during a game can leave the player at most the unplayed part of one lease (≤ 15 s),
+only when nothing else covers it, and only once per reversal (reversals come from the partner, not
+the player). It is small next to the shortfall a reversal already records for time played before it
+(the 80 of 100 minutes in the owner's example). Applying returned reserve to an open shortfall would
+be a recovery rule: not done without a contractual decision.
+
+Rules still needed before a real partner (none implemented):
+
+- Partial reversals: today any amount different from the credit is `rejected` for review.
+- Corrections: a rejected reversal blocks a corrected one with the same transaction id; today the
+  fix is an `ADMIN_ADJUSTMENT` (`scripts/game-time-adjust.ts`).
+- Duplicate or reused transaction ids across different amounts or users: refused today; the contract
+  must say whether ids are unique per partner forever.
+- What to do with a recorded shortfall (absorb, net against future credits, report to the partner).

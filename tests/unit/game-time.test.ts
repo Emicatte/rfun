@@ -552,4 +552,50 @@ describe("reversals and shortfalls: what happens today (no debt, no recovery)", 
     expect((await getBalance(db, user)).availableSeconds).toBe(10);
     await books();
   });
+
+  it("with time from another credit, the same reversal is taken in full and nothing of it is kept", async () => {
+    // Seconds are not tagged with the credit they came from: the balance is one pool. A reversal
+    // takes what is available; only what is held by the running lease is out of its reach.
+    await credit(100, "partner-like");
+    await credit(300, "other-source");
+    const s = await startSession(db, { userId: user, game: "g" }, at(0));
+    await sessionAction(db, user, s.id, "ready", at(0)); // 15 s reserved, 385 available
+    const r = await postEntry(db, { userId: user, type: "REVERSAL", seconds: 100, source: "t", idempotencyKey: "rev-covered" }, at(2));
+    expect(r).toMatchObject({ status: "applied", shortfall: 0 });
+    const end = await sessionAction(db, user, s.id, "end", at(5));
+    expect(end.consumedSeconds).toBe(5);
+    // 400 credited − 100 reversed − 5 played = 295: the 10 unused reserved seconds return and are
+    // simply part of the other credit's time.
+    expect((await getBalance(db, user)).availableSeconds).toBe(295);
+    await books();
+  });
+
+  it("what a reversal during a game can leave to the player: at most the unplayed part of one lease", async () => {
+    // Played after the reversal p (0..15 s) of a 15 s lease: kept = 15 − p, never more, and only
+    // when no other time covers the reversal (previous tests). The rest is the recorded shortfall.
+    for (const [i, played] of [0, 5, 15].entries()) {
+      const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: `rev-lease-${i}` }).returning();
+      await postEntry(db, { userId: u!.id, type: "ADMIN_ADJUSTMENT", seconds: 100, source: "t", idempotencyKey: `rl-${i}` }, at(0));
+      const s = await startSession(db, { userId: u!.id, game: "g" }, at(0));
+      await sessionAction(db, u!.id, s.id, "ready", at(0));
+      await postEntry(db, { userId: u!.id, type: "REVERSAL", seconds: 100, source: "t", idempotencyKey: `rl-rev-${i}` }, at(0));
+      await sessionAction(db, u!.id, s.id, played === 15 ? "heartbeat" : "end", at(played));
+      await getState(db, u!.id, at(100));
+      expect((await getBalance(db, u!.id)).availableSeconds).toBe(15 - played);
+      expect((await reconcile(db, u!.id)).problems).toEqual([]);
+    }
+  });
+});
+
+describe("lease comparison in staging (12 s vs 15 s)", () => {
+  it("only a non-production deployment can try 12 s, and only 12 s", async () => {
+    const { leaseSeconds } = await import("@/server/game-time/config");
+    expect(leaseSeconds({})).toBe(15);
+    expect(leaseSeconds({ VERCEL_ENV: "preview", NODE_ENV: "production", GAME_TIME_LEASE_SECONDS: "12" })).toBe(12);
+    expect(leaseSeconds({ NODE_ENV: "development", GAME_TIME_LEASE_SECONDS: "12" })).toBe(12);
+    expect(leaseSeconds({ VERCEL_ENV: "production", NODE_ENV: "production", GAME_TIME_LEASE_SECONDS: "12" })).toBe(15);
+    expect(leaseSeconds({ NODE_ENV: "production", GAME_TIME_LEASE_SECONDS: "12" })).toBe(15);
+    expect(leaseSeconds({ VERCEL_ENV: "preview", GAME_TIME_LEASE_SECONDS: "5" })).toBe(15);
+    expect(leaseSeconds({ VERCEL_ENV: "preview", GAME_TIME_LEASE_SECONDS: "60" })).toBe(15);
+  });
 });

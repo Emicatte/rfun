@@ -27,6 +27,17 @@ type Env = Record<string, string | undefined>;
 export const HEARTBEAT_SECONDS = 10;
 export const LEASE_GRACE_SECONDS = 5;
 export const LEASE_SECONDS = HEARTBEAT_SECONDS + LEASE_GRACE_SECONDS;
+/** The only other lease that may be tried, for the staging comparison (docs/GAME_TIME_CONFIG.md). */
+export const STAGING_LEASE_SECONDS = 12;
+
+/**
+ * The lease in use: LEASE_SECONDS, except on a staging (Vercel preview) or local deployment that
+ * sets GAME_TIME_LEASE_SECONDS=12 to compare the two. Production always uses LEASE_SECONDS.
+ */
+export function leaseSeconds(env: Env = process.env): number {
+  const staging = env.VERCEL_ENV === "preview" || (env.NODE_ENV !== "production" && env.VERCEL_ENV !== "production");
+  return staging && env.GAME_TIME_LEASE_SECONDS === String(STAGING_LEASE_SECONDS) ? STAGING_LEASE_SECONDS : LEASE_SECONDS;
+}
 /** A game that never reports ready is closed after this (loading is never charged). */
 export const LOAD_TIMEOUT_SECONDS = 300;
 /** A paused session is closed after this (nothing is held while paused). */

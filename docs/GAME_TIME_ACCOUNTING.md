@@ -14,26 +14,34 @@ follow from the lease. All times are on the database clock. Code: `src/server/ga
 | Booked | The session's single `GAME_TIME_CONSUMPTION` ledger row, written when it closes; equal to Confirmed at that moment | `game_time_ledger` |
 | Released | Reserved seconds not charged, returned to the balance at a pause or at the close | `available_seconds` |
 | Estimated at an abnormal close | A session that went silent (no end, no heartbeat) is charged up to its `lease_until`: the latest moment an unmodified player can still be running, since the player stops the game when its lease runs out | Charged by `settleStale` |
-| Carry | The fraction of a second played before a pause, kept for the resume so pausing never gives free time | `game_sessions.carry_ms` |
+| Carry (session) | The fraction of a second played before a pause, kept for the resume so pausing never gives free time | `game_sessions.carry_ms` |
+| Carry (account) | The fraction of a second played when the last session closed (0–999 ms), moved into the account's next session at "ready" so it is charged there (V4) | `game_time_accounts.carry_ms` |
 
 Balance identity, per user: `available + reserved = sum(ledger)`; `reserved = sum(held) of open sessions`.
 
 ## Invariants (generative test, `tests/unit/game-time-invariants.test.ts`)
 
 I1–I6 and I8 are unchanged from V2. I7 was too loose in V2: it compared a session's charge with the
-time until the abandoned session was *noticed*, which can be long after its lease ended. It is now
-four checks, per session:
+time until the abandoned session was *noticed*, which can be long after its lease ended. Since V4 a
+session also starts with the fraction its account carried in ("carry in", < 1 s), so the per-session
+checks include it, and one exact per-account check was added:
 
 | Check | Statement |
 | --- | --- |
-| I7a | charged ≤ authorized: never beyond what the server allowed |
-| I7b | charged ≤ observed, for sessions closed normally (end, pause, replace, out of time) and for open sessions |
-| I7c | charged > observed − 1 s: at most one second free per session |
-| I7d | charged − observed ≤ lease, for sessions closed abnormally |
+| I7a | charged ≤ authorized + carry in: never beyond what the server allowed |
+| I7b | charged ≤ observed + carry in, for sessions closed normally (end, pause, replace, out of time) and for open sessions |
+| I7c | charged > observed + carry in − 1 s: less than one second left uncharged by a session |
+| I7d | charged − observed − carry in ≤ lease, for sessions closed abnormally |
+| I7e | per account, whenever no session is open: Σ charged + account carry = Σ authorized, to the millisecond, with 0 ≤ carry < 1 s |
 
-Result with 10,000 seeded operations: 444 sessions, 0 violations; 92 abnormal closes, overcharge
-max 15.000 s, mean 13.85 s; undercharge max 0.990 s, mean 0.091 s. The test fails when the pause
-carry is removed (I7c) and when a signal is accepted 3 s after the lease ended (I7b, lease check).
+I7e means nothing played is lost or invented between sessions, and at most 999 ms per account is
+ever uncharged, however many sessions it opens.
+
+Result with 10,000 seeded operations (V4): 444 sessions, 0 violations; 92 abnormal closes, overcharge
+max 15.000 s, mean 13.84 s; per-session undercharge max 0.990 s, mean 0.105 s (carried, not lost);
+account carry left at the end max 0.499 s. The test fails when the pause carry is removed (I7c), when
+a signal is accepted after the lease ended (I7b), when the account carry is not moved into the next
+session (I7e, I7c) and when it is not stored at the close (I7e).
 
 ## Overcharge per user
 
@@ -50,11 +58,14 @@ Measured (`tests/unit/game-time-scenarios.test.ts`, "repeated interruptions"):
 
 Per abrupt end: at most one lease (15 s), on average lease − heartbeat/2 = 10 s.
 
-Final fractions (sessions ended normally): under 1 s each, in the player's favour; 100 sessions of
-3.0–3.9 s left 48 s uncharged. There is no cross-session carry, so a modified client that opens and
-ends sessions every 0.99 s would play for free; it is the same class of attack as a modified client
-that ignores the lease altogether (see "Residual" in GAME_TIME_ASSETS.md), bounded only by
-the start rate limit (30 a minute per user).
+Final fractions (sessions ended normally): since V4 the fraction left when a session closes is stored
+on the account and charged with the account's next session (`carry_ms`, moved under the account row
+lock at "ready"). Before V4, 100 sessions of 3.0–3.9 s left 48.2 s uncharged and a modified client
+opening and ending sessions every 0.99 s played for free; now both leave less than 1 s per account
+in total (`tests/unit/game-time-scenarios.test.ts`, "fractions of a second carried"). Example: 750 ms,
+750 ms and 500 ms in three sessions are charged 0 s, 1 s and 1 s: 2 s in total. The carry is time
+played, not credit: reversals do not touch it, and an account that never plays again keeps < 1 s
+uncharged.
 
 ## Ways to reduce the overcharge (not applied)
 
@@ -65,7 +76,7 @@ the start rate limit (30 a minute per user).
 | Heartbeat 5 s, lease 8 s | max 8 s, mean 5.5 s | Twice the heartbeat requests and writes (800 players = 160 a second, the level where one 2-CPU instance degraded in the V2 load test) | Only if the product needs it |
 | Charge an abandoned session only to its last heartbeat | 0 s | A modified client stops heartbeating and plays the whole lease free, session after session: unlimited free time | Rejected |
 | Charge half the lease on an abandoned session | max 7.5 s | 7.5 s free per session for a modified client, same unlimited pattern | Rejected |
-| Carry the final fraction to the user's next session | Free time from fractions ≤ 1 s per user instead of per session | One column on the account and a migration | Not needed for honest clients |
+| Carry the final fraction to the user's next session | Free time from fractions ≤ 1 s per user instead of per session | One column on the account and a migration | **Applied in V4** (migration 0003) |
 
 The figures for the alternative leases are computed from the same model (max = lease, mean = lease −
 heartbeat/2 for a uniform cut), which the measurement for the current lease confirms (10.03 s mean

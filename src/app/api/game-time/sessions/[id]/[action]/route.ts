@@ -19,7 +19,15 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string; ac
   const p = params.safeParse(await ctx.params);
   if (!p.success) return problem(404, "not_found", "Not found");
   try {
-    return json({ session: await sessionAction(await getDb(), g.user.id, p.data.id, p.data.action) });
+    const started = Date.now();
+    const session = await sessionAction(await getDb(), g.user.id, p.data.id, p.data.action);
+    const ms = Date.now() - started;
+    if (ms > 1000) console.warn(JSON.stringify({ level: "warn", msg: "game_time_slow", action: p.data.action, ms }));
+    // A heartbeat that arrived after its lease had run out: the session was closed as expired.
+    if (p.data.action === "heartbeat" && session.status === "expired" && session.endReason === "heartbeat_timeout") {
+      console.info(JSON.stringify({ level: "info", msg: "game_time_heartbeat_expired", session: session.id }));
+    }
+    return json({ session });
   } catch (err) {
     return gameTimeProblem(err);
   }

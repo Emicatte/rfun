@@ -1,16 +1,16 @@
 import { and, eq, or, sql } from "drizzle-orm";
 import { type Db, schema } from "../db";
-import { HEARTBEAT_SECONDS, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS } from "./config";
+import { HEARTBEAT_SECONDS, leaseSeconds, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS } from "./config";
 import { type Account, dbNow, inTx, insertConsumption, lockAccount, saveAccount } from "./ledger";
 
 /**
  * Game sessions, charged on the database clock.
  *
  *  start      a session in "pending": nothing is held or charged while the game loads
- *  ready      "active": up to LEASE_SECONDS move from the balance into the reserve (the lease);
+ *  ready      "active": up to the lease (15 s) moves from the balance into the reserve (the lease);
  *             the game may run until lease_until
  *  heartbeat  charges the whole seconds elapsed since the checkpoint (never past lease_until),
- *             then tops the lease back up to LEASE_SECONDS, or to whatever is left
+ *             then tops the lease back up to 15 s, or to whatever is left
  *  pause      charges whole seconds up to now, keeps the fraction of a second for the resume and
  *             gives the rest of the lease back; nothing runs and nothing is held while paused
  *  end        charges up to now (at most lease_until) and settles
@@ -21,9 +21,10 @@ import { type Account, dbNow, inTx, insertConsumption, lockAccount, saveAccount 
  * transaction holding the account row lock, so tabs, devices and server instances serialize per
  * user; a partial unique index allows one open session per user.
  *
- * Accounting bounds (docs/GAME_TIME.md): a page that disappears without its "end" is charged at
- * most LEASE_SECONDS it did not use; a session's final fraction of a second (< 1 s) is never
- * charged; nothing else is rounded.
+ * Accounting bounds (docs/GAME_TIME_ACCOUNTING.md): a page that disappears without its "end" is
+ * charged at most one lease (15 s) it did not use; a session's final fraction of a second moves to the
+ * account (carry_ms) and is charged with the next session, so at most 999 ms per account is ever
+ * left uncharged; nothing else is rounded.
  */
 
 export type Session = typeof schema.gameSessions.$inferSelect;
@@ -90,7 +91,20 @@ function topUp(s: Session, acct: Account, want: number): number {
   return outstanding + add;
 }
 
+/**
+ * The part of a second played but not charged when a session stops at `endedAt`: the time since the
+ * checkpoint (never past the lease end) for a running session, the pause carry for a paused one.
+ */
+function unchargedMs(s: Session, endedAt: Date): number {
+  if (!s.checkpointAt) return s.carryMs;
+  const until = s.leaseUntil && s.leaseUntil < endedAt ? s.leaseUntil : endedAt;
+  return Math.max(0, Math.min(999, until.getTime() - s.checkpointAt.getTime()));
+}
+
 async function settle(tx: Db, acct: Account, s: Session, status: Status, reason: string, endedAt: Date, now: Date) {
+  // The fraction of a second already played goes to the account: the next session starts its
+  // clock that much earlier (see "ready"), so short sessions repeated never play for free.
+  acct.carryMs = Math.min(999, acct.carryMs + unchargedMs(s, endedAt));
   const unused = s.heldSeconds - s.consumedSeconds;
   acct.availableSeconds += unused;
   acct.reservedSeconds -= s.heldSeconds;
@@ -196,6 +210,9 @@ export async function sessionAction(db: Db, userId: string, id: string, action: 
       case "ready":
         if (s.status === "pending") {
           s.startedAt = now;
+          // The previous session's uncharged fraction moves into this one (same row lock).
+          s.carryMs = acct.carryMs;
+          acct.carryMs = 0;
           await activate(tx, acct, s, now);
         }
         break;
@@ -204,9 +221,13 @@ export async function sessionAction(db: Db, userId: string, id: string, action: 
         break;
       case "heartbeat":
         if (s.status === "active") {
+          // Lease comparison in staging: how late heartbeats arrive (accepted ones; expired ones are
+          // logged by the route). Due every HEARTBEAT_SECONDS; more than 1 s late is worth counting.
+          const gapMs = s.lastHeartbeatAt ? now.getTime() - s.lastHeartbeatAt.getTime() : 0;
+          if (gapMs > (HEARTBEAT_SECONDS + 1) * 1000 && process.env.NODE_ENV !== "test") console.info(JSON.stringify({ level: "info", msg: "game_time_heartbeat_late", gapMs, leaseSeconds: leaseSeconds() }));
           charge(s, now);
           s.lastHeartbeatAt = now;
-          const lease = topUp(s, acct, LEASE_SECONDS);
+          const lease = topUp(s, acct, leaseSeconds());
           if (lease === 0) await settle(tx, acct, s, "insufficient_credits", "no_time", now, now);
           else {
             s.leaseUntil = new Date(s.checkpointAt!.getTime() + lease * 1000);
@@ -245,7 +266,7 @@ async function activate(tx: Db, acct: Account, s: Session, now: Date) {
   s.checkpointAt = new Date(now.getTime() - s.carryMs);
   s.carryMs = 0;
   s.lastHeartbeatAt = now;
-  const lease = topUp(s, acct, LEASE_SECONDS);
+  const lease = topUp(s, acct, leaseSeconds());
   if (lease === 0) return settle(tx, acct, s, "insufficient_credits", "no_time", now, now);
   s.status = "active";
   s.leaseUntil = new Date(s.checkpointAt.getTime() + lease * 1000);
