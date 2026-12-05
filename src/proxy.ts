@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, LOCALE_PARAM } from "@/i18n/config";
+import { contentPolicy, gameTimeState, grantSecret, OPT_IN_COOKIE, productionGaps } from "@/server/game-time/config";
+import { embedEngineGame, verifyGrant } from "@/server/game-time/grant";
 import { trustedFrameOrigins } from "@/server/launch";
 
 // Games served by the separate games host are framed from these origins only.
@@ -10,6 +12,9 @@ const frameSources = ["'self'", ...trustedFrameOrigins()].join(" ");
  * lets Next's own chunks load); styles allow inline attributes because React renders style="".
  */
 export function proxy(request: NextRequest) {
+  const embedded = embedEngineGame(request.nextUrl.pathname);
+  if (embedded) return embedGate(request, embedded);
+
   // ?lang=xx (the language menu's links): remember the choice, then show the same page without it.
   const lang = request.nextUrl.searchParams.get(LOCALE_PARAM);
   if (lang !== null) {
@@ -49,8 +54,30 @@ export function proxy(request: NextRequest) {
   return response;
 }
 
+/**
+ * game.js of a game embedded from /embed/<game>/: with game time on and the title METERED it is
+ * served only with a valid play grant from the portal (same rules as the games host's engine files).
+ * Game time off: served as today. Switched on but unable to run: refused (fails closed).
+ */
+function embedGate(request: NextRequest, game: string) {
+  const refuse = (status: number, reason: string) =>
+    new NextResponse(`Play grant ${reason}\n`, { status, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
+  let state = gameTimeState(request.cookies.get(OPT_IN_COOKIE)?.value);
+  if (state === "on" && productionGaps().length) state = "unavailable";
+  if (state === "off") return NextResponse.next();
+  const policy = contentPolicy({ slug: game, launchMode: "embed", type: "game" });
+  if (policy === "FREE") return NextResponse.next();
+  if (policy === "DISABLED") return refuse(404, "disabled");
+  if (state === "unavailable") return refuse(503, "unavailable");
+  const secret = grantSecret();
+  if (!secret) return NextResponse.next(); // development without a secret: nothing to check against (production requires one)
+  const check = verifyGrant(request.nextUrl.searchParams.get("grant"), game, secret);
+  return check.ok ? NextResponse.next() : refuse(403, check.reason);
+}
+
 export const config = {
   matcher: [
+    "/embed/:game/game.js",
     {
       source: "/((?!api|auth|play|_next/static|_next/image|media|embed/|favicon|icon).*)",
       missing: [

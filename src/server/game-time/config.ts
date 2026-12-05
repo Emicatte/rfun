@@ -17,8 +17,6 @@
  *   GAME_TIME_POLICY            per-title FREE / METERED / DISABLED overrides (see contentPolicy)
  */
 
-import { oidcSettings } from "../auth/oidc";
-
 type Env = Record<string, string | undefined>;
 
 /**
@@ -117,7 +115,9 @@ export function productionGaps(env: Env = process.env): string[] {
   if (env.NODE_ENV !== "production") return [];
   const gaps: string[] = [];
   if (!env.DATABASE_URL) gaps.push("DATABASE_URL");
-  if (!oidcSettings(env)) gaps.push("OIDC_ISSUER/OIDC_CLIENT_ID/OIDC_CLIENT_SECRET");
+  // The same three variables as oidcSettings() (auth/oidc.ts), read here so that src/proxy.ts does not
+  // load the OpenID client.
+  if (!env.OIDC_ISSUER || !env.OIDC_CLIENT_ID || !env.OIDC_CLIENT_SECRET) gaps.push("OIDC_ISSUER/OIDC_CLIENT_ID/OIDC_CLIENT_SECRET");
   if (!grantSecret(env)) gaps.push("GAME_GRANT_SECRET");
   return gaps;
 }

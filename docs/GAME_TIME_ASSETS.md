@@ -15,7 +15,8 @@ session, and copying should take deliberate effort rather than a shared link.
 | WebAssembly | `.wasm.{br,gz}` | 5.6–16 MB | yes | no |
 | Data | `.data.{br,gz}` | 3.5–36 MB | yes (also Unity's IndexedDB cache) | no |
 | Streaming assets | `/<id>/StreamingAssets/…` | small | yes | no |
-| Ring Shift | portal `/embed/ring-shift/*` | small | yes | no |
+| Ring Shift page and style | portal `/embed/ring-shift/{index.html,boot.js,style.css}` | small | yes | no |
+| Ring Shift engine | portal `/embed/ring-shift/game.js` | 11 KB | per grant URL | **yes, when game time is on and the title is METERED** (`src/proxy.ts`) |
 
 There is no service worker. Files are served with `Content-Encoding` set by the host; Unity's loader
 does not use HTTP Range requests, so gating does not have to support them.
@@ -41,3 +42,25 @@ only checks and lets the static file through).
   checks nothing: the middleware lets every file through. It loads and serves files on the
   feat/game-time preview (2026-12-05); a forged grant has not been tried there yet.
 - WASM and data stay public until B+.
+
+## Grant review (V3)
+
+Checked on the local games host with `GAME_GRANT_SECRET` and `GAME_GRANT_REQUIRED=1`
+(`scripts/game-time-grant-check.ts`, which can run against staging too), and in unit tests
+(`tests/unit/game-time-grants.test.ts`, `tests/unit/game-time.test.ts`).
+
+| Case | Result | Kind |
+| --- | --- | --- |
+| No grant, forged, other secret, other game, expired | 403, `no-store` | Enforced |
+| Valid grant | 200, `no-cache`: the browser revalidates, so a cached copy is not reused after expiry | Enforced |
+| `GAME_GRANT_REQUIRED=1` without a usable secret | 503 on engine files | Fails closed (fixed in V3) |
+| Same grant used 10 times at once, or by another person | All 200 until it expires | Limit: a grant is a bearer token for 5 minutes; it is not tied to the browser (the games host never sees the portal's cookie) |
+| Grant of a session that has ended, been replaced or run out of time | Still valid until its 5 minutes end | Correctable in part: a shorter TTL (60 s would cover the engine download, which starts right after the loader) narrows the window; checking the session from the games host would need a call to the portal per load. Not changed: measure download start times on slow phones in staging first |
+| CDN cache | Middleware runs before Vercel serves the static file; refusals are `no-store` | To confirm on staging with the secret set |
+| Grant in logs, analytics, referrers | Games host sends `Referrer-Policy: no-referrer`; the portal sends only its origin; no analytics on either; CSP blocks third-party calls from builds. Request logs (Vercel, log drains) contain URLs, so a grant can appear there for its 5 minutes | Acceptable |
+| Ring Shift (embedded on the portal, not on the games host) | Was not covered: its files were public and `/embed/ring-shift/index.html` played without a session. Now `index.html` loads `boot.js`, which passes the grant to `game.js`; `src/proxy.ts` checks it when game time is on and the title is METERED | Fixed in V3 |
+| Coverage | 36 Unity builds: all engine files match the gated pattern `/<id>/Build/*.framework.js(.gz/.br/.unityweb)`; Ring Shift: `game.js`. SCRAPLINE and Rfun Studio are FREE (external sites) | Complete for METERED titles |
+
+What no grant can prevent: a player who downloads the files during a valid session (or copies them
+from the browser cache) can run the game later without Rfun. Gating makes that a deliberate act, not
+a shared link.

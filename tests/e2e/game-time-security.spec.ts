@@ -52,7 +52,12 @@ test("another user's session: same 404 as a missing one, nothing changes", async
   expect(start.status()).toBe(201);
   const { session, src } = await start.json();
   expect(start.headers()["cache-control"]).toContain("no-store");
-  expect(src).toBe("/embed/ring-shift/index.html");
+  // Embedded games get a play grant too (src/proxy.ts checks it on game.js).
+  expect(src).toMatch(/^\/embed\/ring-shift\/index\.html\?grant=[\w-]+\.[\w-]+$/);
+  const grant = decodeURIComponent(new URL(src, ORIGIN).searchParams.get("grant")!);
+  expect((await pa.request.get(`/embed/ring-shift/game.js?grant=${encodeURIComponent(grant)}`)).status()).toBe(200);
+  expect((await pa.request.get("/embed/ring-shift/game.js")).status()).toBe(403);
+  expect((await pa.request.get("/embed/ring-shift/game.js?grant=forged.value")).status()).toBe(403);
   for (const action of ["ready", "heartbeat", "pause", "resume", "end"]) {
     const res = await pb.request.post(`/api/game-time/sessions/${session.id}/${action}`, { headers: { origin: ORIGIN } });
     expect(res.status(), action).toBe(404);

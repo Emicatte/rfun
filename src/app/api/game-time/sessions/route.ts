@@ -4,7 +4,7 @@ import { getDb } from "@/server/db";
 import { json, problem } from "@/server/http";
 import { checkLaunch } from "@/server/launch";
 import { contentPolicy, grantSecret } from "@/server/game-time/config";
-import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
+import { embedGameId, frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
 import { gameTimeProblem, guard, sweepSoon } from "@/server/game-time/request";
 import { GameTimeError, startSession } from "@/server/game-time/sessions";
 
@@ -36,6 +36,11 @@ export async function POST(req: Request) {
     if (launch.mode === "frame" && secret) {
       const gameId = frameGameId(launch.url);
       if (gameId) src = withGrant(launch.url, signGrant({ sessionId: session.id, game: gameId }, secret));
+    }
+    if (launch.mode === "embed" && secret) {
+      // Our own embedded games: the grant goes to the page, which passes it to game.js (src/proxy.ts checks it).
+      const gameId = embedGameId(launch.path);
+      if (gameId) src = `${launch.path}?grant=${encodeURIComponent(signGrant({ sessionId: session.id, game: gameId }, secret))}`;
     }
     return json({ session, src }, { status: 201 });
   } catch (err) {
