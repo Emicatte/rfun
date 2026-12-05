@@ -15,9 +15,10 @@ async function topUp(page: Page, amountMinor: string) {
   expect((await res.json()).result).toBe("credited");
 }
 
+/** "2h 05m 09s", "5m 09s" or "9s" → seconds (the display shows only the units it needs). */
 const seconds = (text: string) => {
-  const m = /(\d+)h (\d+)m (\d+)s/.exec(text)!;
-  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  const m = /(?:(\d+)h )?(?:(\d+)m )?(\d+)s/.exec(text)!;
+  return Number(m[1] ?? 0) * 3600 + Number(m[2] ?? 0) * 60 + Number(m[3]);
 };
 
 test.describe.configure({ mode: "serial" });
@@ -47,7 +48,7 @@ test("no time: the game does not start, the dialog offers the way out, the site 
   await expect(page.getByTestId("arcade-frame")).toHaveCount(0);
   await dialog.getByRole("link", { name: "Back to Games" }).click();
   await expect(page).toHaveURL(/\/games$/);
-  await expect(page.getByTestId("game-time-badge")).toContainText("00h 00m 00s");
+  await expect(page.getByTestId("game-time-badge")).toHaveText(/(^|\s)0s$/);
   await page.goto("/profile");
   await expect(page.getByTestId("game-time-history")).toContainText("No game time movements yet.");
   await page.goto("/game-time");
@@ -59,7 +60,7 @@ test("plays, counts down from the server's figure, pauses for real and records t
   await signIn(page, who("player"));
   await topUp(page, "200"); // $2 = 2 minutes
   await page.goto("/games");
-  await expect(page.getByTestId("game-time-badge")).toContainText("00h 02m 00s");
+  await expect(page.getByTestId("game-time-badge")).toContainText("2m 00s");
   await page.goto("/arcade/ring-shift");
   const left = page.getByTestId("game-time-left");
   await expect(left).toHaveAttribute("data-phase", "running");
@@ -67,7 +68,7 @@ test("plays, counts down from the server's figure, pauses for real and records t
   const after = seconds((await left.textContent())!);
   expect(after).toBeLessThanOrEqual(116);
   expect(after).toBeGreaterThanOrEqual(110);
-  await expect(page.getByTestId("game-time-badge")).toContainText(`${String(Math.floor(after / 60)).padStart(2, "0")}m`);
+  await expect(page.getByTestId("game-time-badge")).toContainText(`${Math.floor(after / 60)}m`);
 
   // Hidden tab: the game is paused (server stops counting) and resumes only on request.
   await page.evaluate(() => {
@@ -122,16 +123,53 @@ test("running out mid-game removes the game and shows the dialog; new time allow
   await signIn(page, who("short"));
   await topUp(page, "9"); // 9 cents = 5.4 s → 5 s (never rounded up)
   await page.goto("/arcade/ring-shift");
-  await expect(page.getByTestId("game-time-left")).toContainText("00h 00m 05s");
+  await expect(page.getByTestId("game-time-figure")).toHaveText("5s");
   await expect(page.getByTestId("no-time-dialog")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("arcade-frame")).toHaveCount(0);
-  await expect(page.getByTestId("game-time-badge")).toContainText("00h 00m 00s");
-  // New credit: nothing starts by itself; the player starts again.
+  await expect(page.getByTestId("game-time-badge")).toHaveText(/(^|\s)0s$/);
+  // New credit while the dialog is open: the dialog and the header update, nothing starts by itself.
   await topUp(page, "100");
-  await page.goto("/games");
-  await expect(page.getByTestId("game-time-badge")).toContainText("00h 01m 00s");
-  await page.goto("/arcade/ring-shift");
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const dialog = page.getByTestId("no-time-dialog");
+  await expect(dialog.getByRole("heading")).toHaveText("You have game time again.");
+  await expect(page.getByTestId("game-time-badge")).toContainText("1m 00s");
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId("arcade-frame")).toHaveCount(0);
+  await dialog.getByTestId("play-again-with-time").click();
   await expect(page.getByTestId("game-time-left")).toHaveAttribute("data-phase", "running");
+});
+
+test("the dialog and the game bar speak the player's language (Italian, Arabic)", async ({ page, context }) => {
+  await meter(context);
+  await signIn(page, who("lang"));
+  for (const [lang, title, dir] of [
+    ["it", "Tempo di gioco esaurito", "ltr"],
+    ["ar", "لم يتبقَّ وقت لعب", "rtl"],
+  ] as const) {
+    await context.addCookies([{ name: "lang", value: lang, url: "http://localhost:3100" }]);
+    await page.goto("/arcade/ring-shift");
+    const dialog = page.getByTestId("no-time-dialog");
+    await expect(dialog.getByRole("heading")).toHaveText(title);
+    await expect(page.locator("html")).toHaveAttribute("dir", dir);
+    await expect(dialog).not.toContainText("Buy Game Time");
+  }
+  await context.addCookies([{ name: "lang", value: "en", url: "http://localhost:3100" }]);
+});
+
+test("keyboard: the dialog takes focus and traps it; Escape does not dismiss it", async ({ page, context }) => {
+  await meter(context);
+  await signIn(page, who("keys"));
+  await page.goto("/arcade/ring-shift");
+  const dialog = page.getByTestId("no-time-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Buy Game Time" })).toBeFocused();
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press("Tab");
+    // The page behind is inert: focus stays in the dialog (or leaves to the browser's own UI).
+    expect(await page.evaluate(() => { const a = document.activeElement; return !a || a === document.body || !!a.closest("[data-testid=no-time-dialog]"); })).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
 });
 
 for (const game of ["tile-match", "park-inc"]) {

@@ -1,0 +1,24 @@
+# Partner credit contract (internal draft)
+
+Not active. No partner is connected; nothing here was agreed with a partner. Partner credits stay
+off (`GAME_TIME_PARTNER_CREDITS` unset) until the legal, contractual, territorial, age, eligibility
+and self-exclusion checks are done. No reward is tied to gambling deposits, and no wheel exists.
+
+| Topic | Rule |
+|---|---|
+| Transport | `POST /api/game-time/partners/<partnerId>/events`, HTTPS, JSON body ≤ 16 KB |
+| Authentication | Header `rw-signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`; one secret per partner (`GAME_TIME_PARTNER_<ID>_SECRET`, ≥ 32 chars, comma-separated during rotation) |
+| Timestamp | Refused outside ±300 s of the server clock (`stale`) |
+| Replay | Within the window, the same event is a duplicate (below); outside it, refused |
+| Event schema | `{ partnerId, kind: "credit"\|"reversal", externalTransactionId (≤200), externalUserId (≤200), amountMinor: "<integer string>", currency: "<ISO 4217>", occurredAt: "<ISO 8601>" }` |
+| Transaction id | Unique per partner; a reversal reuses the id of the credit it undoes |
+| Idempotency | Key = partner + transaction + kind. A resend answers `duplicate` and changes nothing |
+| User mapping | `linked_accounts(product_slug = 'partner:<id>', external_account_id)`, created only by a verified linking flow (to be designed with the partner). Unknown user → `unmapped`, kept, credited if resent after linking |
+| Currency | Only currencies listed in the policy. Today: USD, 1 USD = 60 s. EUR and others are refused (`unsupported_currency`), never assumed equal to USD |
+| Conversion | Integer minor units, BigInt; fractions of a second dropped; ≤ 6,000,000 s per event (`amount_too_large`), ≥ 1 s (`amount_too_small`) |
+| Reversal | Removes exactly the seconds the credit gave, never below zero; the shortfall is recorded on the entry. Amount or currency different from the credit → `rejected` (`amount_mismatch`) for review. A reversal before its credit → `orphan_reversal`; the late credit is then `ignored` |
+| Answers | 200 `{received, result, reason?, seconds?}` for every processed event (including duplicates and rejections); 401 bad signature; 404 partner unknown or disabled; 413 too large; 422 bad schema; 429 rate limit; 503 busy (`Retry-After`) |
+| Retry policy (partner side) | Retry on network errors, 429 and 5xx with backoff (e.g. 5 s, 30 s, 5 min, 1 h), same body and transaction id; never retry 401/404/413/422 without fixing the request |
+| Reconciliation | Every event is stored (`partner_credit_events`, with payload hash and result). To add before go-live: a daily export per partner (credited, reversed, unmapped, rejected, seconds) to compare with the partner's records |
+| Enable / disable | Per partner by listing it in `GAME_TIME_PARTNERS`; globally with `GAME_TIME_PARTNER_CREDITS` |
+| Test adapter | Partner `mock` (`GAME_TIME_MOCK_PARTNER=1`): development and tests only, refused when `NODE_ENV=production` |

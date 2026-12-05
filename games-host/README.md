@@ -117,13 +117,15 @@ When the portal meters game time (docs/GAME_TIME.md) it loads `player.html?game=
 HMAC with `GAME_GRANT_SECRET`, this game only, 5 minutes. Without the secret nothing is checked;
 with `GAME_GRANT_REQUIRED=1` engine files without a grant get 403.
 
-On Vercel the check needs a routing proxy, which is written (`edge/grant-proxy.mjs`) but **not
-active**. To enable it, on a preview deployment first: add `"proxy": {"entrypoint": "edge/grant-proxy.mjs"}`
-to the generated `vercel.json`, set `GAME_GRANT_SECRET` on this project, and check that builds
-still load and that a forged grant gets 403.
+On Vercel the same check runs in `middleware.js` (Routing Middleware, matcher `/:game/Build/:file*`,
+so it is invoked once per game load for the engine file and passes everything else through). It does
+nothing until `GAME_GRANT_SECRET` is set on this project.
 
 The portal may also post `{type: "rworld:pause"}` / `{type: "rworld:resume"}`: `player.js` stops and
-restarts Unity's main loop (`Module.pauseMainLoop` / `resumeMainLoop`, present in all builds here).
+restarts Unity's main loop (`Module.pauseMainLoop` / `resumeMainLoop`, present in all builds here),
+suspends and resumes the game's Web Audio contexts, and stops input events before they reach the game
+while paused. It answers `{type: "rworld:paused", paused, supported}`; the portal closes the session
+of a build that cannot pause. `tests/e2e/unity-matrix.spec.ts` measures all of this per build.
 
 ## Adding another Unity build
 

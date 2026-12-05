@@ -600,6 +600,10 @@ function setState(state) {
 // It may also pause and resume the game when the portal meters play time (the portal's own page is
 // the only parent the CSP frame-ancestors allows). Pausing stops Unity's main loop: no frame,
 // no game logic and no input handling run until the portal resumes it. Not a CSS overlay.
+// A pause is three things, all real: Unity's main loop stops (no frame, no game logic), its Web
+// Audio contexts are suspended (looping music would otherwise keep playing), and input events are
+// stopped before they reach the game (Unity queues them and would apply them on resume). The
+// portal is told whether the pause took effect; a build without pauseMainLoop is closed instead.
 let unity = null;
 let pauseWanted = false;
 window.addEventListener("message", (e) => {
@@ -609,13 +613,48 @@ window.addEventListener("message", (e) => {
   else if (e.data.type === "rworld:resume") setPaused(false);
 });
 
+const audioContexts = [];
+for (const name of ["AudioContext", "webkitAudioContext"]) {
+  const Real = window[name];
+  if (typeof Real !== "function") continue;
+  const Tracked = function (...args) {
+    const ctx = new Real(...args);
+    audioContexts.push(ctx);
+    return ctx;
+  };
+  Tracked.prototype = Real.prototype;
+  window[name] = Tracked;
+}
+
+const INPUT = ["pointerdown", "pointerup", "pointermove", "mousedown", "mouseup", "mousemove", "click", "dblclick", "contextmenu", "wheel", "touchstart", "touchmove", "touchend", "touchcancel", "keydown", "keyup", "keypress"];
+// Registered before Unity's own listeners, in the capture phase of the window: runs first.
+for (const type of INPUT) {
+  window.addEventListener(
+    type,
+    (e) => {
+      if (!pauseWanted) return;
+      e.stopImmediatePropagation();
+      if (e.cancelable) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
+}
+
 function setPaused(paused) {
   pauseWanted = paused;
   root.dataset.paused = paused ? "1" : "0";
+  for (const ctx of audioContexts) {
+    if (paused && ctx.state === "running") ctx.suspend().catch(() => {});
+    else if (!paused && ctx.state === "suspended") ctx.resume().catch(() => {});
+  }
   const m = unity && unity.Module;
-  if (!m) return;
-  if (paused) m.pauseMainLoop && m.pauseMainLoop();
-  else m.resumeMainLoop && m.resumeMainLoop();
+  // Not loaded yet: the pause is applied as soon as the instance exists (see start()).
+  const supported = !m || (typeof m.pauseMainLoop === "function" && typeof m.resumeMainLoop === "function");
+  if (m && supported) {
+    if (paused) m.pauseMainLoop();
+    else m.resumeMainLoop();
+  }
+  if (window.parent !== window) window.parent.postMessage({ type: "rworld:paused", paused, supported }, "*");
 }
 
 function showBanner(message, type) {

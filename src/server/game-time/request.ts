@@ -1,15 +1,28 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { currentUser } from "../auth/current";
+import { oidcSettings } from "../auth/oidc";
 import { json, problem, sameOrigin } from "../http";
 import { rateLimit, tooMany } from "../rate-limit";
 import { gameTimeEnabled, OPT_IN_COOKIE } from "./config";
 import { isBusy } from "./ledger";
 import { GameTimeError } from "./sessions";
 
-/** Whether game time is metered for this request (server components and route handlers). */
+let warned = false;
+
+/**
+ * Whether game time is metered for this request (server components and route handlers). In
+ * production it also needs what makes the accounting real: a PostgreSQL database (not the
+ * per-instance in-memory showcase) and sign-in. Missing either, it stays off and says so in the logs.
+ */
 export async function gameTimeOn(): Promise<boolean> {
-  return gameTimeEnabled((await cookies()).get(OPT_IN_COOKIE)?.value);
+  if (!gameTimeEnabled((await cookies()).get(OPT_IN_COOKIE)?.value)) return false;
+  if (process.env.NODE_ENV === "production" && (!process.env.DATABASE_URL || !oidcSettings())) {
+    if (!warned) console.error(JSON.stringify({ level: "error", msg: "game_time_needs_database_and_sign_in" }));
+    warned = true;
+    return false;
+  }
+  return true;
 }
 
 /**

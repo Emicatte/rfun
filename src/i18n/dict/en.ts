@@ -373,6 +373,10 @@ export const en = {
     noCashValue: "Game time has no cash value: it cannot be withdrawn, transferred to another account or exchanged for money.",
     seeHistory: "See your history",
     meteredNote: "Time is counted only while a game is running: not while you browse, while a game loads or while it is paused.",
+    endedElsewhere: "This session was closed from another tab or device.",
+    pauseUnsupported: "This game cannot be paused, so the session was closed when you left the tab. Time stopped counting then.",
+    timeAvailable: "You have game time again.",
+    playNow: "Play now",
   },
   notFound: {
     title: "Nothing in orbit here.",

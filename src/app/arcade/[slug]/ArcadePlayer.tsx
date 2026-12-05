@@ -68,6 +68,8 @@ export function ArcadePlayer({
   });
   const readyRef = useRef(gs.ready);
   readyRef.current = gs.ready;
+  const unsupportedRef = useRef(gs.pauseUnsupported);
+  unsupportedRef.current = gs.pauseUnsupported;
   const gameSrc = metered ? gs.src : src;
   const showGame = gameSrc !== null && ["loading", "running", "paused", "reconnecting"].includes(gs.phase);
 
@@ -98,7 +100,12 @@ export function ArcadePlayer({
       if (e.source !== frame.current?.contentWindow) return;
       if (mode === "frame") {
         if (e.origin !== frameOrigin) return;
-        const d = e.data as { type?: string; state?: unknown; aspect?: unknown };
+        const d = e.data as { type?: string; state?: unknown; aspect?: unknown; paused?: unknown; supported?: unknown };
+        // The player confirms each pause; one it could not apply closes the session instead.
+        if (d?.type === "rworld:paused") {
+          if (d.paused === true && d.supported === false) unsupportedRef.current();
+          return;
+        }
         if (d?.type !== "rworld:frame") return;
         if (d.state === "loading" || d.state === "ready" || d.state === "error") setState(d.state);
         if (d.state === "ready") readyRef.current();
@@ -277,10 +284,10 @@ export function ArcadePlayer({
           </a>
           {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
           {metered && gs.remaining !== null ? (
-            <span className="ms-auto flex shrink-0 items-center gap-1.5 text-body-sm tabular-nums" data-testid="game-time-left" data-phase={gs.phase} title={gs.synced ? d.gameTime.synced : d.gameTime.offline}>
+            <span role="timer" className="ms-auto flex shrink-0 items-center gap-1.5 text-body-sm tabular-nums" data-testid="game-time-left" data-phase={gs.phase} title={gs.synced ? d.gameTime.synced : d.gameTime.offline}>
               <IconClock size={16} className="text-ink-2" />
               <span className="max-sm:sr-only text-ink-2">{d.gameTime.timeLeft}</span>
-              <span className="font-semibold">{formatGameTime(gs.remaining)}</span>
+              <span className="font-semibold" data-testid="game-time-figure">{formatGameTime(gs.remaining)}</span>
               <span aria-hidden className={`size-2 rounded-full ${gs.synced ? "bg-[var(--color-success,#3ecf8e)]" : "bg-[var(--color-warning,#f5a524)]"}`} />
               <span className="sr-only">{gs.synced ? d.gameTime.synced : d.gameTime.offline}</span>
             </span>
@@ -304,7 +311,7 @@ export function ArcadePlayer({
         </div>
       )}
       {metered && !showGame ? (
-        <SessionPanel phase={gs.phase} other={gs.other} onRetry={gs.retry} onEndOther={() => void gs.endOtherAndStart()} />
+        <SessionPanel phase={gs.phase} endReason={gs.endReason} other={gs.other} onRetry={gs.retry} onEndOther={() => void gs.endOtherAndStart()} />
       ) : mode === "frame" ? (
         <div className={`relative flex min-h-0 flex-1 items-center justify-center ${isFull ? "" : "sm:p-5"}`}>
           {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} onResume={() => void gs.resume()} />}
@@ -337,7 +344,7 @@ export function ArcadePlayer({
         />
         </div>
       )}
-      {metered && gs.phase === "no_time" && <NoTimeDialog partnerTopUpUrl={gameTime.partnerTopUpUrl} />}
+      {metered && gs.phase === "no_time" && <NoTimeDialog partnerTopUpUrl={gameTime.partnerTopUpUrl} onPlay={gs.retry} />}
     </div>
   );
 }
@@ -354,7 +361,7 @@ function PausedOverlay({ reconnecting, onResume }: { reconnecting: boolean; onRe
           <>
             <p className="text-h3">{d.gameTime.pausedTitle}</p>
             <p className="mt-2 text-body-sm opacity-80">{d.gameTime.pausedBody}</p>
-            <button type="button" className="btn btn-primary mt-6" onClick={onResume} data-testid="game-resume">
+            <button type="button" className="btn btn-primary mt-6" onClick={onResume} data-testid="game-resume" autoFocus>
               {d.gameTime.resume}
             </button>
           </>
@@ -365,7 +372,19 @@ function PausedOverlay({ reconnecting, onResume }: { reconnecting: boolean; onRe
 }
 
 /** Instead of the game: starting, another session open, closed, or an error. */
-function SessionPanel({ phase, other, onRetry, onEndOther }: { phase: string; other: { game: string } | null; onRetry: () => void; onEndOther: () => void }) {
+function SessionPanel({
+  phase,
+  endReason,
+  other,
+  onRetry,
+  onEndOther,
+}: {
+  phase: string;
+  endReason: string | null;
+  other: { game: string } | null;
+  onRetry: () => void;
+  onEndOther: () => void;
+}) {
   const { d, t } = useI18n();
   const box = "mx-auto mt-[12vh] max-w-lg px-[var(--gutter)] text-center";
   if (phase === "starting" || phase === "no_time") {
@@ -379,7 +398,17 @@ function SessionPanel({ phase, other, onRetry, onEndOther }: { phase: string; ot
     phase === "active_elsewhere"
       ? [d.gameTime.activeTitle, t(d.gameTime.activeBody, { game: other?.game ?? "" }), <button key="e" type="button" className="btn btn-primary" onClick={onEndOther} data-testid="end-other-session">{d.gameTime.endOther}</button>]
       : phase === "ended"
-        ? [d.gameTime.endedTitle, d.gameTime.endedBody, <button key="p" type="button" className="btn btn-primary" onClick={onRetry}>{d.gameTime.playAgain}</button>]
+        ? [
+            d.gameTime.endedTitle,
+            endReason === "pause_unsupported"
+              ? d.gameTime.pauseUnsupported
+              : endReason === "ended_by_player" || endReason === "replaced"
+                ? d.gameTime.endedElsewhere
+                : d.gameTime.endedBody,
+            <button key="p" type="button" className="btn btn-primary" onClick={onRetry}>
+              {d.gameTime.playAgain}
+            </button>,
+          ]
         : [d.gameTime.couldNotStart, "", <button key="r" type="button" className="btn btn-primary" onClick={onRetry}>{d.gameTime.tryAgain}</button>];
   return (
     <div className={box} data-testid="game-session-panel" data-phase={phase}>

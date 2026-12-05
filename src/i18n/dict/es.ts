@@ -370,6 +370,10 @@ export const es: Dict = {
     noCashValue: "El tiempo de juego no tiene valor monetario: no se puede retirar, transferir a otra cuenta ni cambiar por dinero.",
     seeHistory: "Ver tus movimientos",
     meteredNote: "El tiempo solo cuenta mientras un juego está en marcha: no mientras navegas, mientras se carga un juego ni mientras está en pausa.",
+    endedElsewhere: "La sesión se cerró desde otra pestaña u otro dispositivo.",
+    pauseUnsupported: "Este juego no se puede pausar, así que la sesión se cerró cuando saliste de la pestaña. El tiempo dejó de contar en ese momento.",
+    timeAvailable: "Vuelves a tener tiempo de juego.",
+    playNow: "Jugar ahora",
   },
   notFound: {
     title: "Aquí no hay nada en órbita.",

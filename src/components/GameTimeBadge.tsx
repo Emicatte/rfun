@@ -13,13 +13,25 @@ export function GameTimeBadge({ seconds, className = "", inMenu = false }: { sec
   useEffect(() => setValue(seconds), [seconds]);
   useEffect(() => {
     const on = (e: Event) => setValue((e as CustomEvent<GameTimeEventDetail>).detail.seconds);
+    // Coming back to the tab: read the balance again (a top-up may have arrived meanwhile). The game
+    // page sends its own figure, so it is not asked there.
+    const refresh = async () => {
+      if (document.hidden || location.pathname.startsWith("/arcade/")) return;
+      const res = await fetch("/api/game-time", { cache: "no-store" }).catch(() => null);
+      const data = res?.ok ? ((await res.json()) as { availableSeconds?: number }) : null;
+      if (typeof data?.availableSeconds === "number") setValue(data.availableSeconds);
+    };
     window.addEventListener(GAME_TIME_EVENT, on);
-    return () => window.removeEventListener(GAME_TIME_EVENT, on);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.removeEventListener(GAME_TIME_EVENT, on);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
   return (
     <Link
       href="/game-time"
-      className={`btn btn-text btn-sm shrink-0 px-2 tabular-nums ${value === 0 ? "text-ink-2" : ""} ${className}`}
+      className={`btn btn-text shrink-0 px-2 tabular-nums ${inMenu ? "" : "btn-sm"} ${value === 0 ? "text-ink-2" : ""} ${className}`}
       data-testid="game-time-badge"
       title={`${d.gameTime.label} ${formatGameTime(value)}`}
     >

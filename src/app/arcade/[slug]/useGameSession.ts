@@ -43,6 +43,7 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
   const [remaining, setRemaining] = useState<number | null>(null);
   const [synced, setSynced] = useState(true);
   const [other, setOther] = useState<{ id: string; game: string } | null>(null);
+  const [endReason, setEndReason] = useState<string | null>(null);
 
   const session = useRef<SessionView | null>(null);
   const base = useRef<{ at: number; remainingMs: number; leaseMs: number } | null>(null);
@@ -87,6 +88,7 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
       // Closed by the server: the game is removed from the page, not hidden.
       forget();
       setSrc(null);
+      setEndReason(v.endReason);
       setPhase(v.status === "insufficient_credits" ? "no_time" : "ended");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,6 +121,7 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
 
   const start = useCallback(async () => {
     forget();
+    setEndReason(null);
     setPhase("starting");
     setSrc(null);
     setOther(null);
@@ -244,5 +247,10 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
       await start();
     },
     retry: () => void start(),
+    endReason,
+    /** The game could not really pause: close the session (charged up to now), never leave it running. */
+    pauseUnsupported: () => {
+      void act("end").then(() => setEndReason("pause_unsupported"));
+    },
   };
 }

@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { getProduct } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
 import { currentUser } from "@/server/auth/current";
-import { isMetered, partnerTopUpUrl } from "@/server/game-time/config";
+import { contentPolicy, partnerTopUpUrl } from "@/server/game-time/config";
 import { gameTimeOn } from "@/server/game-time/request";
 import { checkLaunch } from "@/server/launch";
 import { ArcadePlayer } from "./ArcadePlayer";
@@ -24,7 +24,10 @@ export default async function ArcadePage({ params }: { params: Promise<{ slug: s
   if (!product || product.status !== "active" || product.launchMode === "redirect") notFound();
   const launch = checkLaunch(product);
   if (!launch.ok || launch.mode === "redirect") notFound();
-  const metered = isMetered(product) && (await gameTimeOn());
+  const on = await gameTimeOn();
+  const policy = contentPolicy(product);
+  if (on && policy === "DISABLED") notFound();
+  const metered = on && policy === "METERED";
   if (metered && !(await currentUser())) {
     // Game time belongs to an account: nothing loads until the player signs in.
     const { d } = await getI18n();

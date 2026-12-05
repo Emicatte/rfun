@@ -51,7 +51,7 @@ export function HeaderNav({
         key={it.href}
         href={it.href}
         aria-current={active ? "page" : undefined}
-        className={`relative flex h-[var(--header-h)] items-center px-3.5 text-[1rem] font-medium transition-colors duration-150 ${
+        className={`relative flex h-[var(--header-h)] items-center px-3.5 text-[1rem] font-medium transition-colors duration-150 ${gameTime !== null ? "max-lg:px-2" : ""} ${
           active ? "text-ink" : "text-ink-2 hover:text-ink"
         }`}
       >
@@ -72,9 +72,9 @@ export function HeaderNav({
         {desktopLinks}
       </nav>
       <div className="ms-auto hidden items-center gap-2 md:flex">
-        <LanguageMenu />
-        {/* Tablet widths have no room in this row: there the figure is in the game bar and on /game-time. */}
-        {gameTime !== null && <GameTimeBadge seconds={gameTime} className="max-lg:hidden" />}
+        {/* With the game-time balance, tablet widths keep the language and account as icons. */}
+        <LanguageMenu compact={gameTime !== null} />
+        {gameTime !== null && <GameTimeBadge seconds={gameTime} />}
         {account?.admin && (
           <Link href="/admin" className="btn btn-text btn-sm text-ink-2">
             {d.nav.admin}
@@ -83,7 +83,7 @@ export function HeaderNav({
         {account ? (
           <Link href={account.href} className="btn btn-secondary btn-sm max-w-[15rem]" aria-label={t(d.nav.accountLabel, { name: account.label })}>
             <IconUser size={17} />
-            <span className="truncate">{account.label}</span>
+            <span className={`truncate ${gameTime !== null ? "max-lg:sr-only" : ""}`}>{account.label}</span>
           </Link>
         ) : (
           signIn && (
@@ -104,6 +104,10 @@ export function HeaderNav({
       >
         {open ? <IconClose /> : <IconMenu />}
       </button>
+      {open && (
+        // The page under an open menu is dimmed and closes it when tapped.
+        <div className="fixed inset-0 top-[var(--header-h)] z-40 bg-black/40 md:hidden" aria-hidden="true" onClick={() => setOpen(false)} />
+      )}
       {open && (
         <div id="mobile-nav" className="sheet-enter fixed inset-x-0 top-[var(--header-h)] z-50 border-b border-line bg-surface shadow-[var(--shadow-pop)] md:hidden">
           <nav aria-label={d.nav.main} className="page flex flex-col py-2">

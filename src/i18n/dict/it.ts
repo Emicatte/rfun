@@ -369,6 +369,10 @@ export const it: Dict = {
     noCashValue: "Il tempo di gioco non ha valore in denaro: non può essere prelevato, trasferito ad altri account né convertito in denaro.",
     seeHistory: "Vedi i movimenti",
     meteredNote: "Il tempo si conta solo mentre un gioco è in esecuzione: non mentre navighi, mentre un gioco si carica o mentre è in pausa.",
+    endedElsewhere: "La sessione è stata chiusa da un'altra scheda o da un altro dispositivo.",
+    pauseUnsupported: "Questo gioco non si può mettere in pausa, quindi la sessione è stata chiusa quando hai lasciato la scheda. Il tempo ha smesso di scorrere in quel momento.",
+    timeAvailable: "Hai di nuovo tempo di gioco.",
+    playNow: "Gioca ora",
   },
   notFound: {
     title: "Qui non c'è niente in orbita.",

@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db, schema } from "@/server/db";
-import { gameTimeEnabled, gameTimeMode, isMetered, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
+import { contentPolicy, gameTimeEnabled, gameTimeMode, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
 import { convertToSeconds } from "@/server/game-time/conversion";
 import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
 import { creditedSeconds, getBalance, LedgerError, listLedger, postEntry, reconcile } from "@/server/game-time/ledger";
@@ -103,6 +103,10 @@ describe("ledger", () => {
     await expect(postEntry(db, { userId: user, type: "PARTNER_CREDIT", seconds: -5, source: "x", idempotencyKey: "c" })).rejects.toBeInstanceOf(LedgerError);
     await expect(postEntry(db, { userId: user, type: "PROMOTIONAL_CREDIT", seconds: 60, source: "x", idempotencyKey: "d" })).rejects.toThrow("disabled");
     await expect(postEntry(db, { userId: user, type: "LOYALTY_REWARD", seconds: 60, source: "x", idempotencyKey: "e" })).rejects.toThrow("disabled");
+    // Separate switches: promotions on does not turn loyalty on.
+    process.env.GAME_TIME_PROMOTIONS = "1";
+    expect((await postEntry(db, { userId: user, type: "PROMOTIONAL_CREDIT", seconds: 60, source: "x", idempotencyKey: "f" })).status).toBe("applied");
+    await expect(postEntry(db, { userId: user, type: "LOYALTY_REWARD", seconds: 60, source: "x", idempotencyKey: "g" })).rejects.toThrow("disabled");
   });
 
   it("is append-only: no update or delete, but a deleted user's entries stay (unlinked)", async () => {
@@ -400,10 +404,15 @@ describe("flags, metering and play grants", () => {
     expect(gameTimeEnabled(undefined, { GAME_TIME: "opt-in", NODE_ENV: "development" })).toBe(false);
     expect(gameTimeEnabled("1", { GAME_TIME: "opt-in", NODE_ENV: "development" })).toBe(true);
     expect(gameTimeEnabled("1", { GAME_TIME: "opt-in", NODE_ENV: "production" })).toBe(false);
-    expect(isMetered({ type: "game", launchMode: "frame" })).toBe(true);
-    expect(isMetered({ type: "game", launchMode: "embed" })).toBe(true);
-    expect(isMetered({ type: "game", launchMode: "redirect" })).toBe(false);
-    expect(isMetered({ type: "ai-tool", launchMode: "redirect" })).toBe(false);
+    expect(contentPolicy({ slug: "tile-match", type: "game", launchMode: "frame" }, {})).toBe("METERED");
+    expect(contentPolicy({ slug: "ring-shift", type: "game", launchMode: "embed" }, {})).toBe("METERED");
+    expect(contentPolicy({ slug: "scrapline", type: "game", launchMode: "redirect" }, {})).toBe("FREE");
+    expect(contentPolicy({ slug: "rfun", type: "ai-tool", launchMode: "redirect" }, {})).toBe("FREE");
+    // Overrides; METERED on a title that cannot be metered is refused, not silently free.
+    expect(contentPolicy({ slug: "tile-match", type: "game", launchMode: "frame" }, { GAME_TIME_POLICY: "tile-match:FREE" })).toBe("FREE");
+    expect(contentPolicy({ slug: "tile-match", type: "game", launchMode: "frame" }, { GAME_TIME_POLICY: "x:FREE, tile-match:DISABLED" })).toBe("DISABLED");
+    expect(contentPolicy({ slug: "scrapline", type: "game", launchMode: "redirect" }, { GAME_TIME_POLICY: "scrapline:METERED" })).toBe("DISABLED");
+    expect(contentPolicy({ slug: "tile-match", type: "game", launchMode: "frame" }, { GAME_TIME_POLICY: "tile-match:bogus" })).toBe("METERED");
   });
 
   it("grants signed by the portal verify on the games host, for one game, for a short time", async () => {

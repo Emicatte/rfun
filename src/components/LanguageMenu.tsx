@@ -10,7 +10,7 @@ import { IconGlobe } from "./icons";
  * The language menu: plain links to the same page with ?lang=xx, which proxy.ts turns into the
  * language cookie. Full page loads on purpose, so <html lang> and its direction change with it.
  */
-export function LanguageMenu({ align = "end", className = "" }: { align?: "start" | "end"; className?: string }) {
+export function LanguageMenu({ align = "end", className = "", compact = false }: { align?: "start" | "end"; className?: string; compact?: boolean }) {
   const { locale, d } = useI18n();
   const path = usePathname();
   const params = useSearchParams();
@@ -46,7 +46,7 @@ export function LanguageMenu({ align = "end", className = "" }: { align?: "start
     <details ref={ref} className={`lang-menu relative ${className}`} data-testid="language-menu">
       <summary className="btn btn-text btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label={`${d.common.language}: ${LOCALE_NAMES[locale]}`}>
         <IconGlobe size={17} />
-        <span>{LOCALE_NAMES[locale]}</span>
+        <span className={compact ? "max-lg:sr-only" : ""}>{LOCALE_NAMES[locale]}</span>
       </summary>
       <ul
         className={`absolute top-full z-[60] mt-2 w-48 overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface py-1 shadow-[var(--shadow-pop)] ${align === "end" ? "end-0" : "start-0"}`}

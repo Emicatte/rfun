@@ -109,9 +109,8 @@ export async function applyEntry(tx: Db, input: EntryInput, now: Date): Promise<
   if (input.type === "GAME_TIME_CONSUMPTION") throw new LedgerError("internal_type");
   if (CREDIT_TYPES.has(input.type) && input.seconds < 0) throw new LedgerError("invalid_amount");
   if (REMOVAL_TYPES.has(input.type) && input.seconds < 0) throw new LedgerError("invalid_amount");
-  if ((input.type === "PROMOTIONAL_CREDIT" || input.type === "LOYALTY_REWARD") && !flag("GAME_TIME_PROMOTIONS")) {
-    throw new LedgerError("disabled");
-  }
+  if (input.type === "PROMOTIONAL_CREDIT" && !flag("GAME_TIME_PROMOTIONS")) throw new LedgerError("disabled");
+  if (input.type === "LOYALTY_REWARD" && !flag("GAME_TIME_LOYALTY")) throw new LedgerError("disabled");
 
   const acct = await lockAccount(tx, input.userId);
   const [existing] = await tx.select().from(schema.gameTimeLedger).where(eq(schema.gameTimeLedger.idempotencyKey, input.idempotencyKey)).limit(1);

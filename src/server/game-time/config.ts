@@ -12,7 +12,9 @@
  *   GAME_TIME_PARTNER_TOPUP_URL shows "Partner Top-Up" in the no-time dialog (only once approved)
  *   GAME_TIME_MOCK_PARTNER=1    development/test partner "mock"; refused in production
  *   GAME_TIME_PURCHASES=1       reserved for direct purchases (no provider or prices exist yet)
- *   GAME_TIME_PROMOTIONS=1      allows promotional and loyalty credits (none are issued yet)
+ *   GAME_TIME_PROMOTIONS=1      allows promotional credits (none are issued yet)
+ *   GAME_TIME_LOYALTY=1         allows loyalty rewards (none exist yet; no wheel, no thresholds)
+ *   GAME_TIME_POLICY            per-title FREE / METERED / DISABLED overrides (see contentPolicy)
  */
 
 type Env = Record<string, string | undefined>;
@@ -58,9 +60,32 @@ export function gameTimeEnabled(cookie: string | undefined, env: Env = process.e
   return mode === "on" || (mode === "opt-in" && cookie === "1");
 }
 
-/** Only games that run inside the portal can be metered; external sites keep their own rules. */
-export function isMetered(product: { launchMode: string; type: string }): boolean {
-  return product.type === "game" && (product.launchMode === "frame" || product.launchMode === "embed");
+/**
+ * Which titles game time applies to, in one place. FREE: launches as today. METERED: needs a
+ * signed-in player with game time. DISABLED: not launchable while game time is on. Only titles
+ * that run inside the portal (frame, embed) can be metered; asking for METERED on any other title
+ * makes it DISABLED rather than silently free. The owner decides the classification: the entries
+ * below only record what cannot be metered yet. GAME_TIME_POLICY="slug:FREE,slug:DISABLED"
+ * overrides per deployment.
+ */
+export type ContentPolicy = "FREE" | "METERED" | "DISABLED";
+
+export const CONTENT_POLICY: Readonly<Record<string, ContentPolicy>> = {
+  // Runs on its own site; host mode has no trusted server (docs/GAME_TIME_SCRAPLINE.md).
+  scrapline: "FREE",
+  // Rfun Studio: a separate product with its own credits.
+  rfun: "FREE",
+};
+
+export function contentPolicy(product: { slug: string; launchMode: string; type: string }, env: Env = process.env): ContentPolicy {
+  const meterable = product.type === "game" && (product.launchMode === "frame" || product.launchMode === "embed");
+  const override = (env.GAME_TIME_POLICY ?? "")
+    .split(",")
+    .map((x) => x.trim().split(":"))
+    .find(([slug]) => slug === product.slug)?.[1];
+  const wanted = (["FREE", "METERED", "DISABLED"] as const).find((p) => p === override) ?? CONTENT_POLICY[product.slug] ?? (meterable ? "METERED" : "FREE");
+  if (wanted === "METERED" && !meterable) return "DISABLED";
+  return wanted;
 }
 
 export function grantSecret(env: Env = process.env): string | null {
@@ -68,7 +93,7 @@ export function grantSecret(env: Env = process.env): string | null {
   return s && s.length >= 32 ? s : null;
 }
 
-export function flag(name: "GAME_TIME_PARTNER_CREDITS" | "GAME_TIME_PURCHASES" | "GAME_TIME_PROMOTIONS", env: Env = process.env): boolean {
+export function flag(name: "GAME_TIME_PARTNER_CREDITS" | "GAME_TIME_PURCHASES" | "GAME_TIME_PROMOTIONS" | "GAME_TIME_LOYALTY", env: Env = process.env): boolean {
   return env[name] === "1";
 }
 

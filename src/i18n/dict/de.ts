@@ -369,6 +369,10 @@ export const de: Dict = {
     noCashValue: "Spielzeit hat keinen Geldwert: Sie kann nicht ausgezahlt, auf ein anderes Konto übertragen oder in Geld umgetauscht werden.",
     seeHistory: "Verlauf ansehen",
     meteredNote: "Zeit wird nur gezählt, während ein Spiel läuft: nicht beim Surfen, nicht während ein Spiel lädt und nicht in der Pause.",
+    endedElsewhere: "Die Sitzung wurde in einem anderen Tab oder auf einem anderen Gerät beendet.",
+    pauseUnsupported: "Dieses Spiel lässt sich nicht pausieren, deshalb wurde die Sitzung beendet, als du den Tab verlassen hast. Ab da lief keine Zeit mehr.",
+    timeAvailable: "Du hast wieder Spielzeit.",
+    playNow: "Jetzt spielen",
   },
   notFound: {
     title: "Hier ist nichts im Orbit.",

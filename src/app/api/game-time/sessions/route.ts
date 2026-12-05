@@ -3,7 +3,7 @@ import { getProduct } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
 import { json, problem } from "@/server/http";
 import { checkLaunch } from "@/server/launch";
-import { grantSecret, isMetered } from "@/server/game-time/config";
+import { contentPolicy, grantSecret } from "@/server/game-time/config";
 import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
 import { gameTimeProblem, guard } from "@/server/game-time/request";
 import { GameTimeError, startSession } from "@/server/game-time/sessions";
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
 
   const db = await getDb();
   const product = await getProduct(db, parsed.data.game);
-  if (!product || product.status !== "active" || !isMetered(product)) return problem(404, "not_found", "Game not found");
+  if (!product || product.status !== "active" || contentPolicy(product) !== "METERED") return problem(404, "not_found", "Game not found");
   const launch = checkLaunch(product);
   if (!launch.ok || launch.mode === "redirect") return problem(502, "launch_refused", "This title cannot be launched right now.");
 

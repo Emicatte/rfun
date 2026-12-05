@@ -16,7 +16,9 @@ the portal. It is not money: it cannot be withdrawn, transferred or exchanged. C
 | `GAME_TIME_PARTNER_TOPUP_URL` | "Partner Top-Up" button in the no-time dialog (needs the partner flag; https only) |
 | `GAME_TIME_MOCK_PARTNER=1` | Partner `mock` for development and tests; ignored in production |
 | `GAME_TIME_PURCHASES=1` | Lets admins create `game_time` recharge packages (no provider or prices exist yet) |
-| `GAME_TIME_PROMOTIONS=1` | Lets the ledger accept promotional and loyalty credits (none are issued yet) |
+| `GAME_TIME_PROMOTIONS=1` | Lets the ledger accept promotional credits (none are issued yet) |
+| `GAME_TIME_LOYALTY=1` | Lets the ledger accept loyalty rewards (none exist: no wheel, thresholds or probabilities) |
+| `GAME_TIME_POLICY` | Per-title overrides `slug:FREE,slug:DISABLED` of the content policy (below) |
 
 Requirements to switch on in production: a real PostgreSQL (`DATABASE_URL`, migrations 0001 applied)
 and sign-in (OIDC). The showcase deployment (in-memory database, no sign-in) cannot meter anything.
@@ -43,11 +45,14 @@ All times come from the database clock (`clock_timestamp()`), so several server 
 
 1. `POST /api/game-time/sessions {game}`: signed in, balance > 0, no other open session → `pending`.
    Returns the frame URL with a play grant (5 minutes, one game, HMAC). Nothing is held or charged.
-2. The game reports ready → `ready`: up to 30 s move from available to reserved (the lease).
+2. The game reports ready → `ready`: up to 15 s move from available to reserved (the lease: the next
+   heartbeat plus 5 s of grace).
 3. Every 10 s `heartbeat`: charges the whole seconds since the checkpoint (never past the lease end;
-   the sub-second remainder carries over), then tops the lease back up to 30 s or to what is left.
+   the sub-second remainder carries over), then tops the lease back up to 15 s or to what is left.
    With 5 s left, the lease is 5 s.
-4. `pause` charges up to now and returns the rest of the lease; `resume` takes a new lease.
+4. `pause` charges whole seconds up to now, keeps the fraction of the current second for the resume
+   (so pausing repeatedly never plays for free) and returns the rest of the lease; `resume` takes a
+   new lease.
 5. `end` (also sent with `keepalive` when the page goes away) charges up to now and settles:
    one `GAME_TIME_CONSUMPTION` entry with the seconds played, unused reserve back to available.
 
@@ -89,7 +94,8 @@ second dropped (never rounded up), max 6,000,000 s per event, anything but USD r
 
 `games-host/grant.mjs` checks the grant on engine files (`*.framework.js*`) only: without it a build
 cannot start, while the large data and wasm files stay cacheable. Local server: active when
-`GAME_GRANT_SECRET` is set. Vercel: `games-host/edge/grant-proxy.mjs` exists but is **not active** and
+`GAME_GRANT_SECRET` is set. Vercel: `games-host/middleware.js` (Routing Middleware, engine files only) does
+nothing until `GAME_GRANT_SECRET` is set on the games-host project; see the preview test in the report, and
 has not run on Vercel; enable it on a preview deployment first (see games-host/README.md).
 
 ## Residual limits (not solved by this design)
@@ -98,7 +104,38 @@ has not run on Vercel; enable it on a preview deployment first (see games-host/R
   client can keep it running without heartbeats; the server then simply stops charging and the
   session closes. The server controls access and accounting, not code already running on a device.
 - Data and wasm files remain public; only the engine file is gated, and only once enabled on Vercel.
-- An abrupt close without the `keepalive` request is charged up to the end of the current lease (≤ 30 s).
+- An abrupt close without the `keepalive` request is charged up to the end of the current lease (≤ 15 s).
 - SCRAPLINE (external site) and Rfun Studio (own credits) are not metered: metering SCRAPLINE needs
   its own server to validate portal sessions.
 - Rate limits are per instance unless Upstash is configured (existing limitation).
+
+## Content policy
+
+`contentPolicy(product)` in `src/server/game-time/config.ts` is the only place that decides which
+titles game time applies to: FREE (launches as today), METERED (needs a signed-in player with time)
+or DISABLED (not launchable while game time is on). Default: games that run inside the portal are
+METERED, everything else FREE; SCRAPLINE and Rfun Studio are listed FREE with the reason. METERED on
+a title that cannot be metered (an external site) becomes DISABLED, never silently free.
+
+## Accounting bounds
+
+| Quantity | Bound | Where it comes from |
+|---|---|---|
+| Charged but not played | ≤ 15 s per session that ends without its "end" request (crash, power cut, network down at close) | The lease is charged when nothing says the game stopped |
+| Played but not charged | < 1 s per session | The last fraction of a second is dropped (pauses carry it) |
+| Authorized but not charged | 0 | An unused lease returns to the balance when the session settles |
+| Request latency | tens of ms per start/end | Times are taken when the server processes the request |
+
+A modified client that keeps a loaded game running without heartbeats is not bounded by this: that is
+the limit of client-side games, not of the accounting.
+
+## Production database
+
+Use the provider's pooled connection string; `DATABASE_POOL_MAX` per instance (default 5).
+Game-time transactions set `lock_timeout` 3 s and `statement_timeout` 8 s, retry once on deadlock
+or serialization failure and answer 503 "busy" otherwise (the browser retries). Migrations are
+additive (0001 tables, 0002 one column with a default). `scripts/game-time-adjust.ts` makes
+compensating admin entries; `reconcile()` checks a user's books.
+
+Related: [GAME_TIME_ASSETS.md](GAME_TIME_ASSETS.md) (file access), [GAME_TIME_SCRAPLINE.md](GAME_TIME_SCRAPLINE.md),
+[GAME_TIME_PARTNERS.md](GAME_TIME_PARTNERS.md).
