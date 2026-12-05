@@ -52,14 +52,15 @@ export function gatedGame(pathname) {
  * Secret set: a grant, when present, must be valid; GAME_GRANT_REQUIRED=1 also refuses requests
  * without one. GAME_GRANT_REQUIRED=1 with no usable secret (unset or under 32 characters) fails
  * closed: engine files are refused (503) rather than served to anyone.
- * @returns {Promise<null | { status: number, reason: string }>} null = serve the file
+ * @returns {Promise<null | { status: number, reason: string, secret?: string }>} null = serve the file
+ * (`secret` says only whether a misconfigured secret is unset or short, never its value)
  */
 export async function checkRequest(url, env) {
   const secret = env.GAME_GRANT_SECRET;
   const required = env.GAME_GRANT_REQUIRED === "1";
   const game = gatedGame(url.pathname);
   if (!game) return null;
-  if (!secret || secret.length < 32) return required ? { status: 503, reason: "misconfigured" } : null;
+  if (!secret || secret.length < 32) return required ? { status: 503, reason: "misconfigured", secret: secret ? "short" : "unset" } : null;
   const grant = url.searchParams.get("grant");
   if (!grant) return required ? { status: 403, reason: "missing" } : null;
   const r = await verifyGrant(grant, game, secret);
