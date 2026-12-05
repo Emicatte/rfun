@@ -15,7 +15,7 @@ the portal. It is not money: it cannot be withdrawn, transferred or exchanged. C
 | `GAME_TIME_PARTNER_CREDITS=1` + `GAME_TIME_PARTNERS=<id,…>` + `GAME_TIME_PARTNER_<ID>_SECRET` | Accept signed partner events at `/api/game-time/partners/<id>/events` |
 | `GAME_TIME_PARTNER_TOPUP_URL` | "Partner Top-Up" button in the no-time dialog (needs the partner flag; https only) |
 | `GAME_TIME_MOCK_PARTNER=1` | Partner `mock` for development and tests; ignored in production |
-| `GAME_TIME_PURCHASES=1` | Lets admins create `game_time` recharge packages (no provider or prices exist yet) |
+| `GAME_TIME_PURCHASES=1` | Lets admins create `game_time` recharge packages (no provider or prices exist yet); the no-time dialog then offers "Buy Game Time" instead of "Add game time" |
 | `GAME_TIME_PROMOTIONS=1` | Lets the ledger accept promotional credits (none are issued yet) |
 | `GAME_TIME_LOYALTY=1` | Lets the ledger accept loyalty rewards (none exist: no wheel, thresholds or probabilities) |
 | `GAME_TIME_POLICY` | Per-title overrides `slug:FREE,slug:DISABLED` of the content policy (below) |

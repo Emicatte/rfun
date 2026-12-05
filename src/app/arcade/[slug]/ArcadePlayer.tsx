@@ -42,14 +42,14 @@ export function ArcadePlayer({
   mode,
   src,
   controls,
-  gameTime = { enabled: false, partnerTopUpUrl: null },
+  gameTime = { enabled: false, partnerTopUpUrl: null, purchases: false },
 }: {
   slug: string;
   name: string;
   mode: Mode;
   src: string;
   controls: { input: string; action: string }[];
-  gameTime?: { enabled: boolean; partnerTopUpUrl: string | null };
+  gameTime?: { enabled: boolean; partnerTopUpUrl: string | null; purchases: boolean };
 }) {
   const { d, t } = useI18n();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -344,7 +344,7 @@ export function ArcadePlayer({
         />
         </div>
       )}
-      {metered && gs.phase === "no_time" && <NoTimeDialog partnerTopUpUrl={gameTime.partnerTopUpUrl} onPlay={gs.retry} />}
+      {metered && gs.phase === "no_time" && <NoTimeDialog partnerTopUpUrl={gameTime.partnerTopUpUrl} purchases={gameTime.purchases} onPlay={gs.retry} />}
     </div>
   );
 }

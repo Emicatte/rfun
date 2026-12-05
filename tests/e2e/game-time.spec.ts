@@ -42,7 +42,9 @@ test("no time: the game does not start, the dialog offers the way out, the site 
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("heading")).toHaveText("No game time remaining");
   await expect(dialog).toContainText("You have used all your available game time. Add more game time to continue playing.");
-  await expect(dialog.getByRole("link", { name: "Buy Game Time" })).toBeVisible();
+  // Direct purchases are off here (GAME_TIME_PURCHASES unset): no "Buy" promise, the page explains.
+  await expect(dialog.getByRole("link", { name: "Add game time" })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Buy Game Time" })).toHaveCount(0);
   await expect(dialog.getByRole("link", { name: "Back to Games" })).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Partner Top-Up" })).toHaveCount(0); // not configured
   await expect(page.getByTestId("arcade-frame")).toHaveCount(0);
@@ -162,7 +164,7 @@ test("keyboard: the dialog takes focus and traps it; Escape does not dismiss it"
   await page.goto("/arcade/ring-shift");
   const dialog = page.getByTestId("no-time-dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("link", { name: "Buy Game Time" })).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "Add game time" })).toBeFocused();
   for (let i = 0; i < 4; i++) {
     await page.keyboard.press("Tab");
     // The page behind is inert: focus stays in the dialog (or leaves to the browser's own UI).

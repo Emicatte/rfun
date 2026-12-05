@@ -8,9 +8,11 @@ import { GAME_TIME_EVENT, type GameTimeEventDetail } from "@/lib/duration";
 /**
  * Shown when a game cannot start or continue for lack of game time. The rest of the site stays
  * usable: this only closes the way into the game. "Partner Top-Up" appears only when a partner
- * integration is configured and approved (partnerTopUpUrl is null otherwise).
+ * integration is configured and approved (partnerTopUpUrl is null otherwise). Without direct
+ * purchases (GAME_TIME_PURCHASES) the first action says "Add game time", not "Buy": nothing can be
+ * bought yet, and the page it opens says so.
  */
-export function NoTimeDialog({ partnerTopUpUrl, onPlay }: { partnerTopUpUrl: string | null; onPlay?: () => void }) {
+export function NoTimeDialog({ partnerTopUpUrl, purchases = false, onPlay }: { partnerTopUpUrl: string | null; purchases?: boolean; onPlay?: () => void }) {
   const { d } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   const [back, setBack] = useState(false);
@@ -62,7 +64,7 @@ export function NoTimeDialog({ partnerTopUpUrl, onPlay }: { partnerTopUpUrl: str
           </button>
         )}
         <Link href="/game-time" className={back ? "btn btn-secondary" : "btn btn-primary"}>
-          {d.gameTime.buyTime}
+          {purchases ? d.gameTime.buyTime : d.gameTime.pageTitle}
         </Link>
         {partnerTopUpUrl && (
           <a href={partnerTopUpUrl} className="btn btn-secondary" rel="noopener noreferrer">
