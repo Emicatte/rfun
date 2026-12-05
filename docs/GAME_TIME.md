@@ -9,7 +9,7 @@ the portal. It is not money: it cannot be withdrawn, transferred or exchanged. C
 | Variable | Effect |
 |---|---|
 | `GAME_TIME=on` | Games launched inside the portal (frame and embed) need a signed-in user with time |
-| `GAME_TIME=opt-in` | Development and tests only (refused in production): metered when the request has `rworld_game_time=1` |
+| `GAME_TIME=opt-in` | Development and tests only: metered when the request has `rworld_game_time=1`; in production it counts as invalid (below) |
 | `GAME_GRANT_SECRET` | ≥32 chars, same value on portal and games host: signs and checks play grants |
 | `GAME_GRANT_REQUIRED=1` | Games host: refuse engine files without a grant (set once the portal meters every game) |
 | `GAME_TIME_PARTNER_CREDITS=1` + `GAME_TIME_PARTNERS=<id,…>` + `GAME_TIME_PARTNER_<ID>_SECRET` | Accept signed partner events at `/api/game-time/partners/<id>/events` |
@@ -20,8 +20,17 @@ the portal. It is not money: it cannot be withdrawn, transferred or exchanged. C
 | `GAME_TIME_LOYALTY=1` | Lets the ledger accept loyalty rewards (none exist: no wheel, thresholds or probabilities) |
 | `GAME_TIME_POLICY` | Per-title overrides `slug:FREE,slug:DISABLED` of the content policy (below) |
 
-Requirements to switch on in production: a real PostgreSQL (`DATABASE_URL`, migrations 0001 applied)
-and sign-in (OIDC). The showcase deployment (in-memory database, no sign-in) cannot meter anything.
+Requirements to switch on in production: a real PostgreSQL (`DATABASE_URL`, migrations 0001 and 0002
+applied), sign-in (`OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`) and `GAME_GRANT_SECRET` (32+
+characters). Every variable, per Vercel project: [GAME_TIME_CONFIG.md](GAME_TIME_CONFIG.md).
+
+Game time fails closed. `GAME_TIME` unset, empty, `off`, `false` or `0`: off, today's behaviour.
+`on` with everything above: metered. Anything else (a typo, `opt-in` in production, a missing
+requirement): **unavailable**: METERED titles show "Game temporarily unavailable" instead of
+loading, DISABLED titles stay closed, the API answers 503 `unavailable`, the logs name what is
+missing (`game_time_misconfigured`, names only). A database that cannot be reached is also 503
+`unavailable`, never "no time" and never a free game. The catalog lives in the same database, so a
+full database outage takes the whole portal down, as it does today.
 
 ## Data
 
@@ -56,7 +65,9 @@ All times come from the database clock (`clock_timestamp()`), so several server 
 5. `end` (also sent with `keepalive` when the page goes away) charges up to now and settles:
    one `GAME_TIME_CONSUMPTION` entry with the seconds played, unused reserve back to available.
 
-Abandoned sessions are closed by the next request of the same user (or `sweepStale()` from a job):
+Abandoned sessions are closed by the next request of the same user, and by a sweep that any
+game-time request starts after its response (at most once a minute per instance, 50 players per run;
+`sweepStale()` can also run from a job):
 pending after 5 minutes (uncharged), active at the end of the lease (charged up to the lease end, the
 time the game was authorized to run; reported as out of time if the balance is zero), paused after
 30 minutes (nothing held). Every operation runs in a transaction holding the account row lock.
@@ -94,9 +105,12 @@ second dropped (never rounded up), max 6,000,000 s per event, anything but USD r
 
 `games-host/grant.mjs` checks the grant on engine files (`*.framework.js*`) only: without it a build
 cannot start, while the large data and wasm files stay cacheable. Local server: active when
-`GAME_GRANT_SECRET` is set. Vercel: `games-host/middleware.js` (Routing Middleware, engine files only) does
-nothing until `GAME_GRANT_SECRET` is set on the games-host project; see the preview test in the report, and
-has not run on Vercel; enable it on a preview deployment first (see games-host/README.md).
+`GAME_GRANT_SECRET` is set. Vercel: `games-host/middleware.js` (Routing Middleware, verified to load on a
+preview) does nothing until `GAME_GRANT_SECRET` or `GAME_GRANT_REQUIRED` is set on the games-host project.
+`GAME_GRANT_REQUIRED=1` without a usable secret refuses engine files (503): it fails closed. The games
+host cannot see the portal's settings: when the portal meters games, `GAME_GRANT_REQUIRED=1` must be set
+here too, or the builds stay playable straight from the games host (check: an engine file without
+`?grant=` answers 403).
 
 ## Residual limits (not solved by this design)
 
@@ -118,6 +132,8 @@ METERED, everything else FREE; SCRAPLINE and Rfun Studio are listed FREE with th
 a title that cannot be metered (an external site) becomes DISABLED, never silently free.
 
 ## Accounting bounds
+
+Definitions, invariants and measurements: [GAME_TIME_ACCOUNTING.md](GAME_TIME_ACCOUNTING.md).
 
 | Quantity | Bound | Where it comes from |
 |---|---|---|
