@@ -21,8 +21,9 @@ bound to it.
 | | Local development | Staging | Production |
 | --- | --- | --- | --- |
 | Database | PGlite in `var/` (or Postgres via `DATABASE_URL`) | Neon project `rfun-game-time-staging` (`frosty-river-30464984`, Frankfurt, Free, PostgreSQL 18), created from Vercel → Storage (the Neon organization is managed by Vercel). Migrations 0000–0003, role `rfun_app` and catalog applied on 2026-12-05 | none today (showcase, in-memory catalog) |
-| Sign-in | `npm run dev:idp` (development-only provider) | Auth0 tenant for staging, one Regular Web Application | none today |
-| Rate limits | in-process | Upstash database for staging | in-process |
+| Sign-in | `npm run dev:idp` (development-only provider) | Auth0 tenant `rfun-staging` (EU, Development), one Regular Web Application, Client Secret (Basic), database connection only (Google off) | none today |
+| Rate limits | in-process | Upstash Redis `rfun-game-time-staging` (Free, AWS eu-central-1) | in-process |
+| Games host previews | — | Vercel Authentication off on `rworld-games` (frames must load on Safari and iPhone); engine files still need a grant | unchanged |
 | Secrets | dev values in `playwright.config.ts` / `.env.local` | generated for staging only | generated separately before go-live, never the staging ones |
 | Game time | `opt-in` cookie or `on` | `on` (Preview, branch `feat/game-time`) | unset (off) |
 
