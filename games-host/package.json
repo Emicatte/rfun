@@ -1,0 +1,6 @@
+{
+  "name": "rworld-games-host",
+  "private": true,
+  "type": "module",
+  "description": "Static games host; middleware.js (Vercel Routing Middleware) is an ES module."
+}
