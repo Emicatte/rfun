@@ -33,7 +33,9 @@ export function getOidcConfig(settings: OidcSettings): Promise<client.Configurat
     p = client
       .discovery(url, settings.clientId, undefined, client.ClientSecretBasic(settings.clientSecret), {
         timeout: 5,
-        ...(insecureLocal ? { execute: [client.allowInsecureRequests] } : {}),
+        // ID token signatures are checked against the provider's published keys (jwks_uri), on top
+        // of the issuer, audience, expiry, nonce and TLS checks openid-client always makes.
+        execute: insecureLocal ? [client.allowInsecureRequests, client.enableNonRepudiationChecks] : [client.enableNonRepudiationChecks],
       })
       .catch((err) => {
         cache.delete(key);

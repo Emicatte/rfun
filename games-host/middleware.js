@@ -7,8 +7,12 @@ import { checkRequest } from "./grant.mjs";
 export const config = { matcher: "/:game/Build/:file*" };
 
 export default async function middleware(request) {
-  const refused = await checkRequest(new URL(request.url), process.env);
+  const url = new URL(request.url);
+  const refused = await checkRequest(url, process.env);
   if (refused) {
+    // Reason and game only, never the grant; the portal's own preflight probe is not logged.
+    const game = url.pathname.split("/")[1];
+    if (game !== "grant-preflight") console.warn(JSON.stringify({ level: "warn", msg: "grant_rejected", host: "games", game, reason: refused.reason }));
     return new Response(`Play grant ${refused.reason}\n`, {
       status: refused.status,
       headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" },

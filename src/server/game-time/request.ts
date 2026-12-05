@@ -7,13 +7,15 @@ import { json, problem, sameOrigin } from "../http";
 import { rateLimit, tooMany } from "../rate-limit";
 import { gameTimeState, OPT_IN_COOKIE, productionGaps, type GameTimeState } from "./config";
 import { isBusy, isUnavailable } from "./ledger";
+import { gamesHostPreflight } from "./preflight";
 import { GameTimeError, sweepStale } from "./sessions";
 
 const warned = new Set<string>();
-function warnOnce(msg: string, detail: Record<string, unknown> = {}) {
-  if (warned.has(msg)) return;
-  warned.add(msg);
-  console.error(JSON.stringify({ level: "error", msg, ...detail }));
+/** Logs `msg` once per instance and key (the key defaults to the message; ":detail" refines it). */
+function warnOnce(key: string, detail: Record<string, unknown> = {}) {
+  if (warned.has(key)) return;
+  warned.add(key);
+  console.error(JSON.stringify({ level: "error", msg: key.split(":")[0], ...detail }));
 }
 
 /**
@@ -33,6 +35,15 @@ export async function gameTimeStatus(): Promise<GameTimeState> {
     if (gaps.length) {
       warnOnce("game_time_misconfigured", { missing: gaps });
       return "unavailable";
+    }
+    // The games host must refuse engine files without this portal's grants before anything is
+    // metered (preflight.ts); production only, like the checks above.
+    if (process.env.NODE_ENV === "production") {
+      const games = await gamesHostPreflight();
+      if (!games.ok) {
+        warnOnce(`game_time_misconfigured:${games.reason}`, { gamesHost: games.reason, status: games.status ?? null });
+        return "unavailable";
+      }
     }
   }
   return state;

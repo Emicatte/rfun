@@ -8,17 +8,41 @@ type Result = { ok: boolean; remaining: number; resetSeconds: number };
 
 const memory = new Map<string, { count: number; reset: number }>();
 
-export async function rateLimit(key: string, limit: number, windowSeconds: number): Promise<Result> {
+/**
+ * When the shared store fails, this instance stops asking it for a while: every request would
+ * otherwise wait for the timeout (1.5 s) during an outage.
+ */
+const STORE_BACKOFF_MS = 30_000;
+const store = { downUntil: 0, lastWarned: 0 };
+
+/**
+ * Counts one request against `key`. Rate limits only protect the service from floods: balances and
+ * the ledger never depend on them (PostgreSQL, row locks), so a store outage weakens the limit to a
+ * per-instance one and changes nothing in the accounts.
+ */
+export async function rateLimit(key: string, limit: number, windowSeconds: number, now = Date.now()): Promise<Result> {
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (url && token) {
+  if (url && token && now >= store.downUntil) {
     try {
       return await upstash(url, token, key, limit, windowSeconds);
-    } catch {
+    } catch (err) {
       // Fail open on the shared store, but still apply the local limit.
+      store.downUntil = now + STORE_BACKOFF_MS;
+      if (now - store.lastWarned > 60_000) {
+        store.lastWarned = now;
+        console.error(JSON.stringify({ level: "error", msg: "rate_limit_store_unavailable", error: (err as Error).message.slice(0, 120), retryInSeconds: STORE_BACKOFF_MS / 1000 }));
+      }
     }
   }
-  return local(key, limit, windowSeconds);
+  return local(key, limit, windowSeconds, now);
+}
+
+/** Test helper. */
+export function resetStoreState() {
+  store.downUntil = 0;
+  store.lastWarned = 0;
+  memory.clear();
 }
 
 export function local(key: string, limit: number, windowSeconds: number, now = Date.now()): Result {

@@ -3,13 +3,16 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { audit } from "@/server/audit";
 import { client, getOidcConfig, oidcSettings } from "@/server/auth/oidc";
-import { cookieOptions, createSession, purgeExpired, SESSION_COOKIE, TX_COOKIE, upsertUser } from "@/server/auth/session";
+import { cookieOptions, createSession, purgeExpired, revokeSession, SESSION_COOKIE, TX_COOKIE, upsertUser } from "@/server/auth/session";
 import { getDb, schema } from "@/server/db";
 import { appOrigin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
-function fail(req: Request, reason: string) {
+function fail(req: Request, reason: string, cause?: unknown) {
+  // Reason and error class only: never the code, tokens or claims.
+  const error = cause instanceof Error ? `${cause.name}: ${(cause as { code?: string }).code ?? cause.message.slice(0, 120)}` : undefined;
+  console.warn(JSON.stringify({ level: "warn", msg: "auth_callback_failed", reason, error }));
   const res = NextResponse.redirect(new URL(`/signin-unavailable?reason=${reason}`, appOrigin(req)), 303);
   res.cookies.set(TX_COOKIE, "", cookieOptions(0));
   return res;
@@ -47,8 +50,8 @@ export async function GET(req: Request) {
     if (config.serverMetadata().userinfo_endpoint) {
       profile = await client.fetchUserInfo(config, tokens.access_token, claims.sub);
     }
-  } catch {
-    return fail(req, "denied");
+  } catch (err) {
+    return fail(req, "denied", err);
   }
   if (!claims?.sub) return fail(req, "denied");
   const pick = (k: string) => (claims[k] !== undefined ? claims[k] : profile[k]);
@@ -60,6 +63,9 @@ export async function GET(req: Request) {
     email_verified: pick("email_verified") === true,
     name: typeof pick("name") === "string" ? (pick("name") as string) : null,
   });
+  // A new login always gets a new session token; the one this browser held before (if any) is
+  // revoked, so a token planted or copied before the login is worth nothing after it.
+  await revokeSession(db, jar.get(SESSION_COOKIE)?.value);
   const session = await createSession(db, user.id);
   await audit(db, { actor: user.id, action: "auth.login", data: { issuer: claims.iss } });
   if (Math.random() < 0.05) await purgeExpired(db);

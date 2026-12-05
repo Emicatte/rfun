@@ -10,6 +10,9 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 const user = { current: vi.fn() };
 vi.mock("@/server/auth/current", () => ({ currentUser: () => user.current() }));
+// The games-host preflight (preflight.ts, tested in game-time-preflight.test.ts) passes unless a test says otherwise.
+const preflight = { result: { ok: true } as { ok: boolean; reason?: string; status?: number } };
+vi.mock("@/server/game-time/preflight", () => ({ gamesHostPreflight: async () => preflight.result }));
 
 const { gameTimeProblem, gameTimeStatus, guard } = await import("@/server/game-time/request");
 
@@ -38,6 +41,7 @@ const post = () => new Request("http://localhost:3000/api/game-time/sessions", {
 afterEach(() => {
   vi.unstubAllEnvs();
   user.current.mockReset();
+  preflight.result = { ok: true };
 });
 
 describe("GAME_TIME: off, on, or switched on but unable to run", () => {
@@ -54,6 +58,18 @@ describe("GAME_TIME: off, on, or switched on but unable to run", () => {
     expect(await gameTimeStatus()).toBe("on");
     const g = await guard(post(), "start", 30);
     expect(g.user?.id).toBe("u1");
+  });
+
+  it("on and configured, but the games host does not enforce grants: unavailable (503), nobody charged", async () => {
+    env(READY);
+    user.current.mockResolvedValue({ id: "u1" });
+    for (const reason of ["unprotected", "secret_mismatch", "misconfigured", "unreachable", "deployment_protection"]) {
+      preflight.result = { ok: false, reason };
+      expect(await gameTimeStatus()).toBe("unavailable");
+      const g = await guard(post(), "start", 30);
+      expect(g.error?.status).toBe(503);
+    }
+    expect(user.current).not.toHaveBeenCalled();
   });
 
   it("on but configured wrongly: unavailable (503), never off, and nobody is identified or charged", async () => {

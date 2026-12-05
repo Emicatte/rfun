@@ -72,7 +72,10 @@ function embedGate(request: NextRequest, game: string) {
   const secret = grantSecret();
   if (!secret) return NextResponse.next(); // development without a secret: nothing to check against (production requires one)
   const check = verifyGrant(request.nextUrl.searchParams.get("grant"), game, secret);
-  return check.ok ? NextResponse.next() : refuse(403, check.reason);
+  if (check.ok) return NextResponse.next();
+  // Reason and game only: never the grant itself.
+  console.warn(JSON.stringify({ level: "warn", msg: "grant_rejected", host: "portal", game, reason: check.reason }));
+  return refuse(403, check.reason);
 }
 
 export const config = {

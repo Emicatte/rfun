@@ -64,3 +64,25 @@ Checked on the local games host with `GAME_GRANT_SECRET` and `GAME_GRANT_REQUIRE
 What no grant can prevent: a player who downloads the files during a valid session (or copies them
 from the browser cache) can run the game later without Rfun. Gating makes that a deliberate act, not
 a shared link.
+
+## Grant lifetime, measured (V4)
+
+`tests/e2e/grant-timing.spec.ts` (Chromium, DevTools network emulation, local games host): time from
+the session-start response (grant signed) to each request for the engine file. The grant is checked
+once per request, when it starts; a download under way is not cut when the grant expires.
+
+| Network (down / up / round trip) | Puzzle Match (48 MB) | Tile Match (36 MB) | Arrow Escape (12 MB) |
+| --- | --- | --- | --- |
+| Unthrottled | 0.14 s and 0.22 s (two requests); ready 2.0 s | 0.13 s; ready 2.6 s | 0.11 s; ready 1.5 s |
+| Fast 4G (9 / 1.5 Mbit/s, 60 ms) | 0.35 s; ready 50 s | — | — |
+| Slow 4G (1.6 / 0.75 Mbit/s, 150 ms) | 1.07 s | 1.06 s | 0.97 s |
+| Slow 3G (400 / 400 kbit/s, 400 ms) | 3.9 s and 9.7 s (two requests) | 3.5 s | 3.3 s |
+
+No `Range` request was made for an engine file; Puzzle Match asks for its engine twice (the second
+right after the first finishes). Each session gets a new grant, so the engine URL changes per session
+and the browser never serves an engine file across sessions from its cache; CDN responses to refused
+requests are `no-store`. With 5 minutes the margin over the slowest case is about 30×; 60 s would
+still be 6×. Proposal (not applied): 60 s after the same measurement on real phones in staging
+(docs/GAME_TIME_MANUAL_TESTS.md, Puzzle Match on mobile data). A separate "download" authorization
+is not needed: the grant already authorizes only the start of a download, and the session itself is
+authorized by the heartbeats, so asset requests never touch the database.

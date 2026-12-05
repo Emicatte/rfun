@@ -103,7 +103,15 @@ test("sign in with OIDC (PKCE), admin catalog management, sign out", async ({ pa
 
   await page.goto("/profile");
   await page.getByRole("button", { name: "Sign out" }).click();
+  // RP-initiated logout: the provider ends its own session too (the dev provider asks to confirm).
+  await page.waitForURL(/localhost:4400/);
+  await page.getByRole("button", { name: "Yes, sign me out" }).click();
+  await page.waitForURL(/localhost:3100\/$/);
   await expect(page.getByRole("link", { name: "Sign in" }).first()).toBeVisible();
+  // Signing in again asks for credentials: the provider's session is gone, not just the portal's.
+  await page.getByRole("link", { name: "Sign in" }).first().click();
+  await page.waitForURL(/localhost:4400/);
+  await expect(page.locator('input[name="login"]')).toBeVisible();
 });
 
 test("non-admins never see the admin area", async ({ page }) => {

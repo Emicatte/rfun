@@ -22,13 +22,19 @@ if (!process.env.DATABASE_URL) {
 
 const db = await getDb();
 const isId = /^[0-9a-f-]{36}$/.test(who);
-const [user] = await db
-  .select({ id: schema.users.id, email: schema.users.email })
+const found = await db
+  .select({ id: schema.users.id, email: schema.users.email, issuer: schema.users.issuer })
   .from(schema.users)
   .where(isId ? or(eq(schema.users.id, who), eq(schema.users.email, who)) : eq(schema.users.email, who))
-  .limit(2);
+  .limit(3);
+const user = found[0];
 if (!user) {
   console.error("no such user");
+  process.exit(1);
+}
+// Accounts are identified by issuer + subject; an e-mail can belong to more than one of them.
+if (found.length > 1) {
+  console.error(`more than one account has this e-mail; use the user id instead:\n${found.map((u) => `  ${u.id}  ${u.issuer}`).join("\n")}`);
   process.exit(1);
 }
 const key = args.get("key") || `admin:${crypto.randomUUID()}`;

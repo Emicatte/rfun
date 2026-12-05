@@ -1,20 +1,38 @@
 # Game time: manual tests on real devices
 
-For what automation cannot cover: Safari on Mac and iPhone (automated WebKit is not Safari), Firefox,
-Chrome on Android, real touch, real audio, real sleep and network changes. Run on the **staging**
-portal (`https://rworld-portal-git-feat-game-time-emiliocatteddu-6382s-projects.vercel.app`) once it
-is configured (docs/GAME_TIME_CONFIG.md), with a test account that has a test balance. Never on
-production, never with a real account.
+For what automation cannot cover: Safari on Mac and iPhone (automated WebKit is not Safari), Chrome
+on Mac, Firefox, real touch, real audio, real sleep and network changes. Run on the **staging** portal
+once it is configured (docs/GAME_TIME_CONFIG.md), with test accounts and test time only. Never on
+production, never with a real account or a real payment.
 
-Write down, per device: device and OS version, browser and version, date, and PASS / FAIL with a
-note for every FAIL. A test passes only if every "Expected" line holds.
+Staging URL (always this one, not a per-deployment URL):
+`https://rworld-portal-git-feat-game-time-emiliocatteddu-6382s-projects.vercel.app`
+
+Devices, one sheet each: Mac + Safari, Mac + Chrome, iPhone + Safari, Firefox (Mac or another
+computer). Write down, per device: device and OS version, browser and version, date, and PASS / FAIL
+with a note for every FAIL. A test passes only if every "Expected" line holds. A test not run stays
+empty: it is not a PASS.
 
 Builds to use (they cover the different kinds of build): Tile Match (gzip), Arrow Escape (Brotli,
 hashed names), Merge Room (has an analytics timer), Ball Sort (stops when unfocused), Rainbow Jump
-(stored as Brotli), and Ring Shift (the portal's own embedded game).
+(stored as Brotli), Puzzle Match (the largest, 48 MB) and Ring Shift (the portal's own embedded game).
 
-Preparation: give the test account 10 minutes (`scripts/game-time-adjust.ts --seconds 600`), sign in,
-open /profile and note "Available".
+Preparation:
+
+1. Vercel login: the staging portal is protected by Vercel Authentication. Open the staging URL and
+   sign in to Vercel with the account that owns the projects; on iPhone do it in Safari itself. The
+   games load in a frame from the staging games host: Safari (and Firefox) do not send the Vercel
+   login cookie to a frame on another site, so the games host's previews must be unprotected (owner
+   step in the V4 report). If a game stays on its loading screen with "Authentication Required" in
+   the frame, that step is missing.
+2. Two test accounts: on the staging site press "Sign in", then "Sign up" on the Auth0 page, with two
+   addresses you control (e.g. `you+rfun-a@…`, `you+rfun-b@…`). Use a private window or a second
+   browser for the second account, or sign out first ("Sign out" now also ends the Auth0 session).
+3. Test time: from your own computer, with the staging database variables in a local file that is
+   never committed or pasted anywhere (docs/GAME_TIME_CONFIG.md, "Not Vercel variables"):
+   `set -a; . ./.env.staging.local; set +a; npx tsx scripts/game-time-adjust.ts --user <account e-mail> --seconds 6000 --reason "staging test" --key staging-a-1`
+   (6000 s = 100 minutes; the account must have signed in once; a repeated `--key` changes nothing).
+4. Open /profile and note "Available".
 
 ## 1. Load and charge start
 
@@ -93,7 +111,8 @@ PASS / FAIL.
 
 ## 10. New time
 
-1. With the dialog open, add 60 seconds to the account (script) and wait up to 15 seconds.
+1. With the dialog open, add 60 seconds to the account (script of the preparation, new `--key`) and
+   wait up to 15 seconds.
 
 Expected: the dialog says you have game time again and offers "Play now"; nothing starts until you
 press it. PASS / FAIL.
@@ -102,7 +121,50 @@ press it. PASS / FAIL.
 
 1. Compare "Time played" entries in /profile with what you played (a phone stopwatch is enough).
 
-Expected: each normally ended session is within 1 second of the stopwatch; sessions ended by tests 6
-and 7 are at most 15 seconds above. PASS / FAIL.
+Expected: each normally ended session is within 1 second of the stopwatch (the leftover fraction is
+charged with the next session, so the sum of normally ended sessions is within 1 second of the sum of
+the stopwatch times); sessions ended by tests 6 and 7 are at most 15 seconds above. PASS / FAIL.
+
+## 12. Two accounts are separate
+
+1. Account A in one browser, account B in a private window (or another browser). Give only A time.
+2. In B, open /profile and the game pages; try to resume A's game from B's window history.
+
+Expected: B shows its own balance (0) and cannot play metered games; nothing of A (balance, sessions,
+"Time played") appears in B; A's game keeps running and its balance is unchanged. PASS / FAIL.
+
+## 13. Sign out on a shared device
+
+1. In account A press "Sign out" (on /profile). Confirm on the Auth0 page if it asks.
+2. Press "Sign in" again.
+
+Expected: you land on the public home page signed out; the second "Sign in" asks for e-mail and
+password again (it does not enter A silently). PASS / FAIL.
+
+## 14. Zero balance, rest of the site
+
+1. With an account at 0, browse home, games list, SCRAPLINE, Rfun Studio, /profile.
+
+Expected: everything opens; metered games show "No game time remaining" (not an error, not
+"temporarily unavailable"); SCRAPLINE and Rfun Studio are not metered. PASS / FAIL.
 
 Report the sheet as is: a FAIL with its device and build is more useful than a retest that hides it.
+
+Results sheet (copy per device):
+
+| Test | Build | PASS / FAIL | Note |
+| --- | --- | --- | --- |
+| 1 Load | | | |
+| 2 Pause | | | |
+| 3 Resume | | | |
+| 4 Full screen | | | |
+| 5 Short loss | | | |
+| 6 Long loss | | | |
+| 7 Sleep | | | |
+| 8 Another device | | | |
+| 9 Out of time | | | |
+| 10 New time | | | |
+| 11 Totals | | | |
+| 12 Separate accounts | | | |
+| 13 Sign out | | | |
+| 14 Zero balance | | | |
