@@ -38,6 +38,13 @@ export default defineConfig({
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...chrome }, testIgnore: /mobile\.spec\.ts/ },
     { name: "mobile", use: { ...devices["Pixel 7"], ...chrome }, testMatch: /mobile\.spec\.ts/ },
+    // Other engines, on request (CROSS_BROWSER=1, after `npx playwright install firefox webkit`).
+    ...(process.env.CROSS_BROWSER
+      ? [
+          { name: "firefox", use: { ...devices["Desktop Firefox"], viewport: { width: 1440, height: 900 }, launchOptions: {} }, testMatch: /(browser-sample|game-time|journey)\.spec\.ts/ },
+          { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1440, height: 900 }, launchOptions: {} }, testMatch: /(browser-sample|game-time|journey)\.spec\.ts/ },
+        ]
+      : []),
   ],
   webServer: [
     {

@@ -244,6 +244,17 @@ export function ArcadePlayer({
   }, [full]);
 
   const isFull = full !== "off";
+
+  const timeLeft = (muted: string) =>
+    metered && gs.remaining !== null ? (
+      <span role="timer" className="ms-auto flex shrink-0 items-center gap-1.5 text-body-sm tabular-nums" data-testid="game-time-left" data-phase={gs.phase} title={gs.synced ? d.gameTime.synced : d.gameTime.offline}>
+        <IconClock size={16} className={muted} />
+        <span className={`max-sm:sr-only ${muted}`}>{d.gameTime.timeLeft}</span>
+        <span className="font-semibold" data-testid="game-time-figure">{formatGameTime(gs.remaining)}</span>
+        <span aria-hidden className={`size-2 rounded-full ${gs.synced ? "bg-[var(--color-success,#3ecf8e)]" : "bg-[var(--color-warning,#f5a524)]"}`} />
+        <span className="sr-only">{gs.synced ? d.gameTime.synced : d.gameTime.offline}</span>
+      </span>
+    ) : null;
   const controlText = controls.map((c) => `${c.input}: ${c.action}`).join(" · ");
 
   return (
@@ -263,11 +274,13 @@ export function ArcadePlayer({
         // Full screen keeps one slim bar: the way out has to be visible on touch screens (no Esc).
         <div className="flex h-11 shrink-0 items-center gap-1 bg-media ps-4 pe-1 text-on-media">
           <span className="min-w-0 truncate text-body-sm font-semibold">{name}</span>
+          {/* The time left stays visible in full screen too. */}
+          {timeLeft("text-on-media-2")}
           {mode === "frame" ? (
-            <button type="button" className="btn btn-ghost-media btn-sm ms-auto" onClick={reload} aria-label={d.arcade.restartGame}>
+            <button type="button" className={`btn btn-ghost-media btn-sm ${metered ? "" : "ms-auto"}`} onClick={reload} aria-label={d.arcade.restartGame}>
               <IconRestart size={18} />
             </button>
-          ) : (
+          ) : metered ? null : (
             <span className="ms-auto" />
           )}
           <button type="button" className="btn btn-ghost-media btn-sm" onClick={exitFull} data-testid="arcade-exit-fullscreen">
@@ -283,15 +296,7 @@ export function ArcadePlayer({
             <span className="truncate">{name}</span>
           </a>
           {controlText ? <span className="hidden min-w-0 truncate text-body-sm text-ink-2 lg:inline">{controlText}</span> : null}
-          {metered && gs.remaining !== null ? (
-            <span role="timer" className="ms-auto flex shrink-0 items-center gap-1.5 text-body-sm tabular-nums" data-testid="game-time-left" data-phase={gs.phase} title={gs.synced ? d.gameTime.synced : d.gameTime.offline}>
-              <IconClock size={16} className="text-ink-2" />
-              <span className="max-sm:sr-only text-ink-2">{d.gameTime.timeLeft}</span>
-              <span className="font-semibold" data-testid="game-time-figure">{formatGameTime(gs.remaining)}</span>
-              <span aria-hidden className={`size-2 rounded-full ${gs.synced ? "bg-[var(--color-success,#3ecf8e)]" : "bg-[var(--color-warning,#f5a524)]"}`} />
-              <span className="sr-only">{gs.synced ? d.gameTime.synced : d.gameTime.offline}</span>
-            </span>
-          ) : null}
+          {timeLeft("text-ink-2")}
           <span className={`${metered ? "" : "ms-auto"} shrink-0 text-body-sm text-ink-2 max-sm:hidden`} aria-live="polite">
             {mode === "embed" && best ? t(d.arcade.yourBest, { n: best }) : mode === "frame" && state === "loading" && (!metered || showGame) ? d.arcade.loading : ""}
           </span>
