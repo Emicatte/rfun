@@ -39,8 +39,10 @@ export async function inTx<T>(db: Db, now: Date | undefined, fn: (tx: Db, now: D
     try {
       return await db.transaction(async (raw) => {
         const tx = raw as unknown as Db;
-        await tx.execute(sql`set local lock_timeout = '3s'`);
-        await tx.execute(sql`set local statement_timeout = '8s'`);
+        // Transaction-scoped (works through transaction poolers), one round trip.
+        await tx.execute(
+          sql`select set_config('lock_timeout', '3s', true), set_config('statement_timeout', '8s', true), set_config('idle_in_transaction_session_timeout', '15s', true)`,
+        );
         return fn(tx, now ?? (await dbNow(tx)));
       });
     } catch (err) {

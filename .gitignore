@@ -3,6 +3,7 @@ node_modules
 var
 .env
 .env.local
+.env*.local
 test-results
 playwright-report
 *.tsbuildinfo

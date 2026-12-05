@@ -39,7 +39,7 @@ service and sends signed webhooks to the real endpoint. Delete `var/pglite` to r
 | `npm test` | Unit tests (Vitest): launch policy, catalog, webhook signatures, recharge state machine |
 | `npm run test:e2e` | Browser tests (Playwright) against `next dev` + the dev IdP + the sandbox + the games host, WebGL through SwiftShader. Uses Playwright's Chromium, or set `PW_CHROME_PATH` |
 | `npm run db:generate` | New SQL migration from `src/server/db/schema.ts` |
-| `npm run db:migrate` / `npm run db:seed` | Apply migrations / insert missing catalog rows on `DATABASE_URL` |
+| `npm run db:migrate` / `npm run db:seed` | Show migration / seed status; with `--apply --confirm-host <host>` apply migrations (`MIGRATION_DATABASE_URL`, direct) / insert missing catalog rows (`DATABASE_URL`). Never run by a deploy |
 
 ## Layout
 

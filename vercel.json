@@ -4,6 +4,6 @@
   "regions": [
     "fra1"
   ],
-  "buildCommand": "npm run db:migrate && npm run db:snapshot && npm run build",
+  "buildCommand": "npm run db:snapshot && npm run build",
   "crons": []
 }

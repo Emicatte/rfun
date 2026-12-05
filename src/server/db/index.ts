@@ -28,8 +28,9 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
 export const SHOWCASE_SNAPSHOT = path.join(process.cwd(), "var", "showcase-db.tar.gz");
 
 /**
- * Production: PostgreSQL from DATABASE_URL (Neon or any Postgres 15+); migrations run with
- * `npm run db:migrate` during deploy, never at request time.
+ * Staging and production: PostgreSQL from DATABASE_URL (Neon or any Postgres 15+, pooled URL,
+ * runtime role). Migrations are applied by a person with `npm run db:migrate -- --apply`, never by
+ * a deploy and never at request time.
  *
  * Local development and tests without DATABASE_URL: PGlite (real Postgres compiled to WASM)
  * in `var/pglite`, or in memory when RWORLD_DB=memory. Migrations and the catalog seed are
@@ -46,17 +47,7 @@ export function getDb(): Promise<Db> {
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    // Serverless-friendly: few connections per instance (use the provider's pooled URL), fail fast
-    // when the database is unreachable, and never let one statement or idle transaction hold a
-    // connection (and its locks) for long.
-    holder.pool = new pg.Pool({
-      connectionString: url,
-      max: Number(process.env.DATABASE_POOL_MAX ?? 5),
-      connectionTimeoutMillis: 5_000,
-      idleTimeoutMillis: 10_000,
-      statement_timeout: 15_000,
-      idle_in_transaction_session_timeout: 15_000,
-    });
+    holder.pool = new pg.Pool(poolConfig(url));
     // An idle connection the server closes (restart, failover, admin) emits "error" on the pool;
     // without a listener Node treats it as an uncaught exception. The pool replaces the connection.
     holder.pool.on("error", (err) => console.error(JSON.stringify({ level: "error", msg: "database_idle_connection_lost", error: err.message })));
@@ -82,6 +73,24 @@ async function open(): Promise<Db> {
   await migratePglite(db as never, { migrationsFolder: MIGRATIONS });
   await seedCatalog(db, { includeTestPackages: process.env.RECHARGE_PROVIDER === "sandbox" });
   return db;
+}
+
+/**
+ * Serverless-friendly pool for DATABASE_URL: few connections per instance (use the provider's
+ * pooled URL), fail fast when the database is unreachable, release idle connections quickly.
+ *
+ * No statement_timeout or idle_in_transaction_session_timeout here: node-postgres sends them as
+ * startup parameters, and transaction-mode poolers (Neon's PgBouncer) refuse such connections
+ * ("unsupported startup parameter"). They are settings of the runtime database role instead
+ * (docs/GAME_TIME_CONFIG.md), and game-time transactions also set them locally (ledger.inTx).
+ */
+export function poolConfig(url: string, env: Record<string, string | undefined> = process.env): pg.PoolConfig {
+  return {
+    connectionString: url,
+    max: Number(env.DATABASE_POOL_MAX ?? 5),
+    connectionTimeoutMillis: 5_000,
+    idleTimeoutMillis: 10_000,
+  };
 }
 
 /** Test helper: a fresh in-memory database with migrations applied (no seed unless asked). */

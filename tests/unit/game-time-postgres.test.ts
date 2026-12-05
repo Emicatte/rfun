@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type Db, schema } from "@/server/db";
+import { type Db, poolConfig, schema } from "@/server/db";
 import { getBalance, inTx, isBusy, isUnavailable, postEntry, reconcile } from "@/server/game-time/ledger";
 import { getPartner, linkPartnerUser, mockPartnerEvent, processPartnerEvent } from "@/server/game-time/partners";
 import { sessionAction, startSession, sweepStale } from "@/server/game-time/sessions";
@@ -12,8 +13,24 @@ import { sessionAction, startSession, sweepStale } from "@/server/game-time/sess
  * Concurrency on a real PostgreSQL server with several connections (PGlite has one connection,
  * so it cannot show races). Runs only with TEST_DATABASE_URL pointing at a disposable database:
  *   TEST_DATABASE_URL=postgres://postgres@localhost:5434/gt npx vitest run tests/unit/game-time-postgres.test.ts
+ *
+ * Staging-like run (docs/GAME_TIME_CONFIG.md): the portal's runtime role through a transaction-mode
+ * PgBouncer, with the schema created by the owner role over a direct connection and the grants of
+ * scripts/sql/runtime-role.sql applied:
+ *   TEST_DATABASE_URL=postgres://rfun_app@127.0.0.1:6432/db \
+ *   TEST_MIGRATION_DATABASE_URL=postgres://rfun_owner@localhost:5434/db?host=/tmp TEST_RUNTIME_GRANTS=1 npx vitest run …
  */
 const url = process.env.TEST_DATABASE_URL;
+const ownerUrl = process.env.TEST_MIGRATION_DATABASE_URL ?? url;
+
+/** The GRANT / REVOKE / ALTER DEFAULT PRIVILEGES lines of scripts/sql/runtime-role.sql, for the role that ran the migrations. */
+function runtimeGrants(owner: string): string[] {
+  return readFileSync("scripts/sql/runtime-role.sql", "utf8")
+    .split(";")
+    .map((st) => st.replace(/^\s*--.*$/gm, "").trim())
+    .filter((st) => /^(GRANT|REVOKE|ALTER DEFAULT PRIVILEGES)/i.test(st))
+    .map((st) => st.replace(/\bneondb_owner\b/g, owner));
+}
 const suite = url ? describe : describe.skip;
 
 suite("game time under concurrency (PostgreSQL, 10 connections)", () => {
@@ -25,12 +42,19 @@ suite("game time under concurrency (PostgreSQL, 10 connections)", () => {
   let user: string;
 
   beforeAll(async () => {
-    pool = new pg.Pool({ connectionString: url, max: 10 });
+    // The portal's own pool settings (no startup parameters a transaction pooler would refuse).
+    pool = new pg.Pool({ ...poolConfig(url!), max: 10 });
     db = drizzle(pool, { schema }) as unknown as Db;
-    pool2 = new pg.Pool({ connectionString: url, max: 10 });
+    pool2 = new pg.Pool({ ...poolConfig(url!), max: 10 });
     db2 = drizzle(pool2, { schema }) as unknown as Db;
-    await pool.query("drop schema if exists public cascade; create schema public; drop schema if exists drizzle cascade");
-    await migrate(drizzle(pool), { migrationsFolder: "drizzle" });
+    const owner = new pg.Pool({ connectionString: ownerUrl, max: 1 });
+    await owner.query("drop schema if exists public cascade; create schema public; drop schema if exists drizzle cascade");
+    await migrate(drizzle(owner), { migrationsFolder: "drizzle" });
+    if (process.env.TEST_RUNTIME_GRANTS === "1") {
+      const me = (await owner.query("select current_user as u")).rows[0].u as string;
+      for (const st of runtimeGrants(me)) await owner.query(st);
+    }
+    await owner.end();
     const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: "racer" }).returning();
     user = u!.id;
   });
@@ -227,5 +251,33 @@ suite("game time under concurrency (PostgreSQL, 10 connections)", () => {
     await killer.end();
     expect(await getBalance(db, user)).toEqual(before);
     expect((await reconcile(db, user)).problems).toEqual([]);
+  });
+  it("20 duplicate ends racing on one session settle it once and carry its fraction once", async () => {
+    const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: "carry-race" }).returning();
+    const uid = u!.id;
+    await postEntry(db, { userId: uid, type: "ADMIN_ADJUSTMENT", seconds: 60, source: "test", idempotencyKey: "carry-seed" });
+    const t0 = new Date(Date.now() - 60_000);
+    const s = await startSession(db, { userId: uid, game: "g" }, t0);
+    await sessionAction(db, uid, s.id, "ready", t0);
+    const end = new Date(t0.getTime() + 2_750);
+    await Promise.allSettled(Array.from({ length: 20 }, (_, i) => sessionAction(i % 2 ? db : db2, uid, s.id, "end", end)));
+    const [acct] = await db.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, uid));
+    const [row] = await db.select().from(schema.gameSessions).where(eq(schema.gameSessions.id, s.id));
+    expect([row!.consumedSeconds, acct!.carryMs]).toEqual([2, 750]);
+    expect((await reconcile(db, uid)).problems).toEqual([]);
+  });
+
+  it("the runtime role can delete an account (ledger entries are detached) but cannot edit the ledger or the schema", async () => {
+    const [u] = await db.insert(schema.users).values({ issuer: "https://idp.test", subject: "leaver" }).returning();
+    await postEntry(db, { userId: u!.id, type: "ADMIN_ADJUSTMENT", seconds: 5, source: "test", idempotencyKey: "leaver" });
+    const edit = await pool.query("update game_time_ledger set amount_seconds = 999 where idempotency_key = 'leaver'").catch((e) => e);
+    expect(edit).toBeInstanceOf(Error); // refused: no UPDATE right for the runtime role, or the append-only trigger
+    if (process.env.TEST_RUNTIME_GRANTS === "1") {
+      expect(edit.code).toBe("42501");
+      expect((await pool.query("create table should_not_exist (x int)").catch((e) => e)).code).toBe("42501");
+    }
+    await db.delete(schema.users).where(eq(schema.users.id, u!.id)); // the profile's "delete my account"
+    const kept = await pool.query("select user_id from game_time_ledger where idempotency_key = 'leaver'");
+    expect(kept.rows).toEqual([{ user_id: null }]);
   });
 });
