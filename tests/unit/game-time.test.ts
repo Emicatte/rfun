@@ -196,11 +196,11 @@ describe("sessions (server clock, controllable)", () => {
   });
 
   it("a lease that ends with the balance at zero is reported as out of time", async () => {
-    await credit(20);
+    await credit(10); // less than one lease (15 s)
     const s = await startSession(db, { userId: user, game: "g" }, at(0));
     await sessionAction(db, user, s.id, "ready", at(0));
     const late = await sessionAction(db, user, s.id, "heartbeat", at(60));
-    expect(late).toMatchObject({ status: "insufficient_credits", endReason: "no_time", consumedSeconds: 20 });
+    expect(late).toMatchObject({ status: "insufficient_credits", endReason: "no_time", consumedSeconds: 10 });
     await books();
   });
 
@@ -208,10 +208,10 @@ describe("sessions (server clock, controllable)", () => {
     await credit(600);
     const s = await startSession(db, { userId: user, game: "g" }, at(0));
     await sessionAction(db, user, s.id, "ready", at(0));
-    await sessionAction(db, user, s.id, "heartbeat", at(10)); // lease until 40
+    await sessionAction(db, user, s.id, "heartbeat", at(10)); // lease until 10 + 15 = 25
     const late = await sessionAction(db, user, s.id, "heartbeat", at(95));
-    expect(late).toMatchObject({ status: "expired", endReason: "heartbeat_timeout", consumedSeconds: 40, leaseRemainingMs: 0 });
-    expect((await getBalance(db, user)).availableSeconds).toBe(560);
+    expect(late).toMatchObject({ status: "expired", endReason: "heartbeat_timeout", consumedSeconds: 25, leaseRemainingMs: 0 });
+    expect((await getBalance(db, user)).availableSeconds).toBe(575);
     await books();
   });
 

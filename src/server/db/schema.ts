@@ -327,6 +327,8 @@ export const gameSessions = pgTable(
     /** Seconds moved from the balance into the reserve for this session and not yet settled. */
     heldSeconds: seconds("held_seconds"),
     consumedSeconds: seconds("consumed_seconds"),
+    /** While paused: the part of a second already played and not yet charged (0–999 ms). */
+    carryMs: integer("carry_ms").notNull().default(0),
     endReason: text("end_reason"),
     updatedAt: updated(),
   },

@@ -5,7 +5,7 @@ import { sha256 } from "../http";
 import { signPayload, verifySignature } from "../recharge/contract";
 import { flag } from "./config";
 import { type ConversionPolicy, convertToSeconds, DEFAULT_POLICY } from "./conversion";
-import { applyEntry, dbNow } from "./ledger";
+import { applyEntry, inTx } from "./ledger";
 
 /**
  * Foundations for partner credits. No real partner is integrated: their API, authentication and
@@ -86,9 +86,7 @@ export type PartnerResult = "credited" | "reversed" | "duplicate" | "unmapped" |
 /** Applies one verified partner event exactly once. */
 export async function processPartnerEvent(db: Db, partner: PartnerConfig, event: PartnerCreditEvent, rawBody: string, now?: Date): Promise<{ result: PartnerResult; reason?: string; seconds?: number }> {
   if (event.partnerId !== partner.id) return { result: "rejected", reason: "partner_mismatch" };
-  return db.transaction(async (raw) => {
-    const tx = raw as unknown as Db;
-    const t = now ?? (await dbNow(tx));
+  return inTx(db, now, async (tx, t) => {
     const E = schema.partnerCreditEvents;
     const key = and(eq(E.partnerId, partner.id), eq(E.externalTransactionId, event.externalTransactionId), eq(E.kind, event.kind));
     // Insert first: under concurrency the unique key makes every copy but one wait and find it.

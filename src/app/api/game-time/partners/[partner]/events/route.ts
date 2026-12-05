@@ -2,6 +2,7 @@ import { getDb } from "@/server/db";
 import { clientIp, json, problem } from "@/server/http";
 import { rateLimit, tooMany } from "@/server/rate-limit";
 import { SIGNATURE_HEADER } from "@/server/recharge/contract";
+import { isBusy } from "@/server/game-time/ledger";
 import { getPartner, partnerEventSchema, processPartnerEvent, verifyPartnerRequest } from "@/server/game-time/partners";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,12 @@ export async function POST(req: Request, ctx: { params: Promise<{ partner: strin
   } catch {
     return problem(422, "bad_event", "Event does not match the contract");
   }
-  const out = await processPartnerEvent(await getDb(), partner, event, raw);
-  return json({ received: true, ...out });
+  try {
+    const out = await processPartnerEvent(await getDb(), partner, event, raw);
+    return json({ received: true, ...out });
+  } catch (err) {
+    // Busy database: nothing was recorded; the partner retries (the event is idempotent).
+    if (isBusy(err)) return json({ error: { code: "busy", message: "Retry later" } }, { status: 503, headers: { "Retry-After": "5" } });
+    throw err;
+  }
 }

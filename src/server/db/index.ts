@@ -46,7 +46,17 @@ export function getDb(): Promise<Db> {
 async function open(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
-    holder.pool = new pg.Pool({ connectionString: url, max: Number(process.env.DATABASE_POOL_MAX ?? 5) });
+    // Serverless-friendly: few connections per instance (use the provider's pooled URL), fail fast
+    // when the database is unreachable, and never let one statement or idle transaction hold a
+    // connection (and its locks) for long.
+    holder.pool = new pg.Pool({
+      connectionString: url,
+      max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+      connectionTimeoutMillis: 5_000,
+      idleTimeoutMillis: 10_000,
+      statement_timeout: 15_000,
+      idle_in_transaction_session_timeout: 15_000,
+    });
     return drizzlePg(holder.pool, { schema });
   }
   if (process.env.NODE_ENV === "production" && process.env.RWORLD_ALLOW_PGLITE !== "1") {

@@ -1,17 +1,18 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { type Db, schema } from "../db";
 import { HEARTBEAT_SECONDS, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS } from "./config";
-import { type Account, dbNow, insertConsumption, lockAccount, saveAccount } from "./ledger";
+import { type Account, dbNow, inTx, insertConsumption, lockAccount, saveAccount } from "./ledger";
 
 /**
- * Game sessions, charged on the server clock.
+ * Game sessions, charged on the database clock.
  *
  *  start      a session in "pending": nothing is held or charged while the game loads
  *  ready      "active": up to LEASE_SECONDS move from the balance into the reserve (the lease);
  *             the game may run until lease_until
  *  heartbeat  charges the whole seconds elapsed since the checkpoint (never past lease_until),
  *             then tops the lease back up to LEASE_SECONDS, or to whatever is left
- *  pause      charges up to now and gives the rest of the lease back; nothing runs while paused
+ *  pause      charges whole seconds up to now, keeps the fraction of a second for the resume and
+ *             gives the rest of the lease back; nothing runs and nothing is held while paused
  *  end        charges up to now (at most lease_until) and settles
  *
  * Settling writes one GAME_TIME_CONSUMPTION entry with the seconds played and returns any unused
@@ -19,11 +20,16 @@ import { type Account, dbNow, insertConsumption, lockAccount, saveAccount } from
  * and charged up to lease_until (the time the game was authorized to run). Every change runs in a
  * transaction holding the account row lock, so tabs, devices and server instances serialize per
  * user; a partial unique index allows one open session per user.
+ *
+ * Accounting bounds (docs/GAME_TIME.md): a page that disappears without its "end" is charged at
+ * most LEASE_SECONDS it did not use; a session's final fraction of a second (< 1 s) is never
+ * charged; nothing else is rounded.
  */
 
 export type Session = typeof schema.gameSessions.$inferSelect;
 type Status = Session["status"];
 export const OPEN: Status[] = ["pending", "active", "paused"];
+const OPEN_SQL = sql`${schema.gameSessions.status} in ('pending', 'active', 'paused')`;
 
 export class GameTimeError extends Error {
   constructor(
@@ -97,6 +103,8 @@ async function settle(tx: Db, acct: Account, s: Session, status: Status, reason:
   s.endReason = reason;
   s.endedAt = endedAt;
   s.leaseUntil = null;
+  s.checkpointAt = null;
+  s.carryMs = 0;
   await saveAccount(tx, acct, now);
   await saveSession(tx, s, now);
 }
@@ -118,14 +126,10 @@ function isStale(s: Session, now: Date): string | null {
   return null;
 }
 
-/** Closes this user's abandoned session, if any (account already locked). */
-async function settleStale(tx: Db, acct: Account, now: Date) {
-  const open = await tx
-    .select()
-    .from(schema.gameSessions)
-    .where(and(eq(schema.gameSessions.userId, acct.userId), sql`${schema.gameSessions.status} in ('pending', 'active', 'paused')`))
-    .for("update");
-  for (const s of open) {
+/** Closes abandoned sessions among `rows` (account already locked, rows locked). */
+async function settleStale(tx: Db, acct: Account, rows: Session[], now: Date) {
+  for (const s of rows) {
+    if (!OPEN.includes(s.status)) continue;
     const reason = isStale(s, now);
     if (!reason) continue;
     if (s.status === "active") {
@@ -135,24 +139,28 @@ async function settleStale(tx: Db, acct: Account, now: Date) {
         await settle(tx, acct, s, "insufficient_credits", "no_time", s.leaseUntil!, now);
         continue;
       }
-    }
-    await settle(tx, acct, s, "expired", reason, s.status === "active" ? s.leaseUntil! : now, now);
+      await settle(tx, acct, s, "expired", reason, s.leaseUntil!, now);
+    } else await settle(tx, acct, s, "expired", reason, now, now);
   }
-  return open.filter((s) => OPEN.includes(s.status));
 }
 
-async function inTx<T>(db: Db, now: Date | undefined, fn: (tx: Db, now: Date) => Promise<T>): Promise<T> {
-  return db.transaction(async (raw) => {
-    const tx = raw as unknown as Db;
-    return fn(tx, now ?? (await dbNow(tx)));
-  });
+/** Locks the account, then the user's open sessions (and `id`, if given), in one statement. */
+async function lockSessions(tx: Db, userId: string, now: Date, id?: string) {
+  const acct = await lockAccount(tx, userId);
+  const rows = await tx
+    .select()
+    .from(schema.gameSessions)
+    .where(and(eq(schema.gameSessions.userId, userId), id ? or(OPEN_SQL, eq(schema.gameSessions.id, id)) : OPEN_SQL))
+    .for("update");
+  await settleStale(tx, acct, rows, now);
+  return { acct, rows };
 }
 
 export async function startSession(db: Db, input: { userId: string; game: string; replace?: string | null }, now?: Date): Promise<SessionView> {
   try {
     return await inTx(db, now, async (tx, now) => {
-      const acct = await lockAccount(tx, input.userId);
-      let open = await settleStale(tx, acct, now);
+      const { acct, rows } = await lockSessions(tx, input.userId, now);
+      let open = rows.filter((s) => OPEN.includes(s.status));
       // The same tab starting again (refresh, restart) closes its own previous session first.
       const mine = open.find((s) => s.id === input.replace);
       if (mine) {
@@ -162,7 +170,6 @@ export async function startSession(db: Db, input: { userId: string; game: string
       if (open[0]) throw new GameTimeError("session_active", view(open[0], acct, now));
       if (acct.availableSeconds <= 0) throw new GameTimeError("no_time");
       const [s] = await tx.insert(schema.gameSessions).values({ userId: input.userId, productSlug: input.game, createdAt: now, updatedAt: now }).returning();
-      await saveAccount(tx, acct, now);
       return view(s!, acct, now);
     });
   } catch (err) {
@@ -177,24 +184,14 @@ function isUniqueViolation(err: unknown): boolean {
   return false;
 }
 
-/** Locks account and session; refuses sessions of other users (same answer as a missing one). */
-async function load(tx: Db, userId: string, id: string, now: Date) {
-  const acct = await lockAccount(tx, userId);
-  await settleStale(tx, acct, now);
-  const [s] = await tx
-    .select()
-    .from(schema.gameSessions)
-    .where(and(eq(schema.gameSessions.id, id), eq(schema.gameSessions.userId, userId)))
-    .for("update");
-  if (!s) throw new GameTimeError("not_found");
-  return { acct, s };
-}
-
 type Action = "ready" | "heartbeat" | "pause" | "resume" | "end";
 
 export async function sessionAction(db: Db, userId: string, id: string, action: Action, now?: Date): Promise<SessionView> {
   return inTx(db, now, async (tx, now) => {
-    const { acct, s } = await load(tx, userId, id, now);
+    const { acct, rows } = await lockSessions(tx, userId, now, id);
+    // Only this user's sessions are ever read: another user's id is the same as a missing one.
+    const s = rows.find((r) => r.id === id);
+    if (!s) throw new GameTimeError("not_found");
     switch (action) {
       case "ready":
         if (s.status === "pending") {
@@ -221,6 +218,9 @@ export async function sessionAction(db: Db, userId: string, id: string, action: 
       case "pause":
         if (s.status === "active") {
           charge(s, now);
+          // The fraction of a second already played is kept for the resume: pausing and resuming
+          // repeatedly never plays for free.
+          s.carryMs = Math.max(0, Math.min(999, now.getTime() - s.checkpointAt!.getTime()));
           const unused = s.heldSeconds - s.consumedSeconds;
           acct.availableSeconds += unused;
           acct.reservedSeconds -= unused;
@@ -241,12 +241,14 @@ export async function sessionAction(db: Db, userId: string, id: string, action: 
 }
 
 async function activate(tx: Db, acct: Account, s: Session, now: Date) {
-  s.checkpointAt = now;
+  // A resumed session starts its clock where the pause left the current second.
+  s.checkpointAt = new Date(now.getTime() - s.carryMs);
+  s.carryMs = 0;
   s.lastHeartbeatAt = now;
   const lease = topUp(s, acct, LEASE_SECONDS);
   if (lease === 0) return settle(tx, acct, s, "insufficient_credits", "no_time", now, now);
   s.status = "active";
-  s.leaseUntil = new Date(now.getTime() + lease * 1000);
+  s.leaseUntil = new Date(s.checkpointAt.getTime() + lease * 1000);
   await saveAccount(tx, acct, now);
   await saveSession(tx, s, now);
 }
@@ -256,26 +258,17 @@ async function close(tx: Db, acct: Account, s: Session, reason: string, now: Dat
   await settle(tx, acct, s, s.status === "pending" ? "terminated" : "completed", reason, now, now);
 }
 
-/** The user's balance and open session, after closing anything abandoned. */
+/** The user's balance and open session, after closing anything abandoned (database clock). */
 export async function getState(db: Db, userId: string, now?: Date): Promise<{ availableSeconds: number; session: SessionView | null }> {
-  const [open] = await db
-    .select()
-    .from(schema.gameSessions)
-    .where(and(eq(schema.gameSessions.userId, userId), sql`${schema.gameSessions.status} in ('pending', 'active', 'paused')`))
-    .limit(1);
-  const t = now ?? new Date();
-  if (open && !isStale(open, t)) {
-    const [acct] = await db.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, userId)).limit(1);
-    return { availableSeconds: acct?.availableSeconds ?? 0, session: view(open, acct ?? { availableSeconds: 0 }, t) };
-  }
-  if (!open) {
-    const [acct] = await db.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, userId)).limit(1);
-    return { availableSeconds: acct?.availableSeconds ?? 0, session: null };
-  }
-  return inTx(db, now, async (tx, now) => {
-    const acct = await lockAccount(tx, userId);
-    const still = await settleStale(tx, acct, now);
-    return { availableSeconds: acct.availableSeconds, session: still[0] ? view(still[0], acct, now) : null };
+  const [open] = await db.select().from(schema.gameSessions).where(and(eq(schema.gameSessions.userId, userId), OPEN_SQL)).limit(1);
+  const [acct] = await db.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, userId)).limit(1);
+  if (!open) return { availableSeconds: acct?.availableSeconds ?? 0, session: null };
+  const t = now ?? (await dbNow(db));
+  if (!isStale(open, t)) return { availableSeconds: acct?.availableSeconds ?? 0, session: view(open, acct ?? { availableSeconds: 0 }, t) };
+  return inTx(db, t, async (tx, t) => {
+    const { acct, rows } = await lockSessions(tx, userId, t);
+    const still = rows.find((s) => OPEN.includes(s.status));
+    return { availableSeconds: acct.availableSeconds, session: still ? view(still, acct, t) : null };
   });
 }
 

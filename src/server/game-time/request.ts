@@ -1,9 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { currentUser } from "../auth/current";
-import { problem, sameOrigin } from "../http";
+import { json, problem, sameOrigin } from "../http";
 import { rateLimit, tooMany } from "../rate-limit";
 import { gameTimeEnabled, OPT_IN_COOKIE } from "./config";
+import { isBusy } from "./ledger";
 import { GameTimeError } from "./sessions";
 
 /** Whether game time is metered for this request (server components and route handlers). */
@@ -26,6 +27,8 @@ export async function guard(req: Request, bucket: string, limit: number) {
 }
 
 export function gameTimeProblem(err: unknown): Response {
+  // Database busy (lock wait or statement timeout): the browser retries; nothing was changed.
+  if (isBusy(err)) return json({ error: { code: "busy", message: "Try again in a moment" } }, { status: 503, headers: { "Retry-After": "2" } });
   if (err instanceof GameTimeError) {
     if (err.code === "no_time") return problem(402, "no_time", "No game time remaining");
     if (err.code === "session_active") return problem(409, "session_active", "Another game session is open", { session: err.session ?? null });

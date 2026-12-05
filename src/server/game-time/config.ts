@@ -17,9 +17,14 @@
 
 type Env = Record<string, string | undefined>;
 
-/** Heartbeat every 10 s; each one authorizes up to 30 s, so two lost heartbeats are tolerated. */
+/**
+ * Heartbeat every 10 s; each one authorizes the game to run for 15 s more (the lease): the next
+ * heartbeat plus 5 s for network delay and one quick retry. The lease is also the most a player
+ * can be charged for time not played, when a page disappears without saying so (crash, power cut).
+ */
 export const HEARTBEAT_SECONDS = 10;
-export const LEASE_SECONDS = 30;
+export const LEASE_GRACE_SECONDS = 5;
+export const LEASE_SECONDS = HEARTBEAT_SECONDS + LEASE_GRACE_SECONDS;
 /** A game that never reports ready is closed after this (loading is never charged). */
 export const LOAD_TIMEOUT_SECONDS = 300;
 /** A paused session is closed after this (nothing is held while paused). */

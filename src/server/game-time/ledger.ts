@@ -12,11 +12,48 @@ export async function dbNow(db: Db): Promise<Date> {
   return new Date(res.rows[0]!.now);
 }
 
-/** Creates the account row if needed and locks it for the rest of the transaction. */
+/** Locks the account row for the rest of the transaction, creating it the first time. */
 export async function lockAccount(tx: Db, userId: string): Promise<Account> {
+  const select = () => tx.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, userId)).for("update");
+  const [acct] = await select();
+  if (acct) return acct;
   await tx.insert(schema.gameTimeAccounts).values({ userId }).onConflictDoNothing();
-  const [acct] = await tx.select().from(schema.gameTimeAccounts).where(eq(schema.gameTimeAccounts.userId, userId)).for("update");
-  return acct!;
+  const [created] = await select();
+  return created!;
+}
+
+const RETRYABLE = new Set(["40001", "40P01"]); // serialization failure, deadlock detected
+
+function pgCode(err: unknown): string | undefined {
+  for (let e = err as { code?: string; cause?: unknown } | undefined; e; e = e.cause as typeof e) if (typeof e.code === "string") return e.code;
+  return undefined;
+}
+
+/**
+ * A game-time transaction: bounded waits (a lock held too long fails fast instead of piling up
+ * requests and connections), one retry after a deadlock or serialization failure, and the
+ * database clock unless the caller passes one (tests).
+ */
+export async function inTx<T>(db: Db, now: Date | undefined, fn: (tx: Db, now: Date) => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await db.transaction(async (raw) => {
+        const tx = raw as unknown as Db;
+        await tx.execute(sql`set local lock_timeout = '3s'`);
+        await tx.execute(sql`set local statement_timeout = '8s'`);
+        return fn(tx, now ?? (await dbNow(tx)));
+      });
+    } catch (err) {
+      if (attempt < 1 && RETRYABLE.has(pgCode(err) ?? "")) continue;
+      throw err;
+    }
+  }
+}
+
+/** True for errors that mean "busy, try again" (lock or statement timeout, deadlock). */
+export function isBusy(err: unknown): boolean {
+  const code = pgCode(err);
+  return code === "55P03" || code === "57014" || RETRYABLE.has(code ?? "");
 }
 
 export async function saveAccount(tx: Db, acct: Account, now: Date) {
@@ -121,7 +158,7 @@ export async function applyEntry(tx: Db, input: EntryInput, now: Date): Promise<
 
 /** applyEntry in its own transaction, with the database clock. */
 export async function postEntry(db: Db, input: EntryInput, now?: Date): Promise<EntryResult> {
-  return db.transaction(async (tx) => applyEntry(tx as unknown as Db, input, now ?? (await dbNow(tx as unknown as Db))));
+  return inTx(db, now, (tx, now) => applyEntry(tx, input, now));
 }
 
 /** Writes a settled session's consumption (sessions.ts holds the account lock). */
