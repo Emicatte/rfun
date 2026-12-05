@@ -30,6 +30,9 @@ export function proxy(request: NextRequest) {
 
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const dev = process.env.NODE_ENV === "development";
+  // "Sign out" is a form POST that ends with a redirect to the identity provider's logout endpoint
+  // (RP-initiated logout, on the issuer's origin): form-action must allow that origin.
+  const idp = issuerOrigin(process.env.OIDC_ISSUER);
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
@@ -41,7 +44,7 @@ export function proxy(request: NextRequest) {
     `frame-src ${frameSources}`,
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    `form-action 'self'${idp ? ` ${idp}` : ""}`,
     "frame-ancestors 'self'",
     ...(dev ? [] : ["upgrade-insecure-requests"]),
   ].join("; ");
@@ -52,6 +55,14 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   return response;
+}
+
+function issuerOrigin(issuer: string | undefined): string {
+  try {
+    return issuer ? new URL(issuer).origin : "";
+  } catch {
+    return "";
+  }
 }
 
 /**
