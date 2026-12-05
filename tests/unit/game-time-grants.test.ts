@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { embedEngineGame, embedGameId, signGrant, verifyGrant } from "@/server/game-time/grant";
 import { proxy } from "@/proxy";
+// @ts-expect-error plain ES module shared with the games host
 import { verifyGrant as hostVerify } from "../../games-host/grant.mjs";
 
 const SECRET = "s".repeat(40);
