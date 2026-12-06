@@ -6,6 +6,7 @@ import { client, getOidcConfig, oidcSettings } from "@/server/auth/oidc";
 import { cookieOptions, createSession, purgeExpired, revokeSession, SESSION_COOKIE, TX_COOKIE, upsertUser } from "@/server/auth/session";
 import { getDb, schema } from "@/server/db";
 import { appOrigin } from "@/server/http";
+import { grantWelcome } from "@/server/game-time/welcome";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,12 @@ export async function GET(req: Request) {
   await revokeSession(db, jar.get(SESSION_COOKIE)?.value);
   const session = await createSession(db, user.id);
   await audit(db, { actor: user.id, action: "auth.login", data: { issuer: claims.iss } });
+  // The temporary welcome credit (GAME_TIME_WELCOME_SECONDS). Never blocks a sign-in.
+  try {
+    if ((await grantWelcome(db, user)) === "applied") console.info(JSON.stringify({ level: "info", msg: "game_time_welcome", user: user.id }));
+  } catch (err) {
+    console.error(JSON.stringify({ level: "error", msg: "game_time_welcome_failed", error: err instanceof Error ? err.message : String(err) }));
+  }
   if (Math.random() < 0.05) await purgeExpired(db);
 
   const res = NextResponse.redirect(new URL(tx.returnTo, appOrigin(req)), 303);

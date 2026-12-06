@@ -486,9 +486,10 @@ describe("flags, metering and play grants", () => {
     const url = (q = "") => new URL(`http://h/tile-match/Build/T.framework.js.br${q}`);
     const g = signGrant({ sessionId: "s", game: "tile-match" }, "g".repeat(40));
     for (const secret of [undefined, "", "short-secret"]) {
-      expect(await checkRequest(url(), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured" });
+      const detail = secret ? "short" : "unset";
+      expect(await checkRequest(url(), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured", secret: detail });
       // Even a grant that would be valid with the right secret is refused: nothing to check it against.
-      expect(await checkRequest(url(`?grant=${encodeURIComponent(g)}`), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured" });
+      expect(await checkRequest(url(`?grant=${encodeURIComponent(g)}`), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toEqual({ status: 503, reason: "misconfigured", secret: detail });
       // Other files are not gated, and without GAME_GRANT_REQUIRED nothing changes from today.
       expect(await checkRequest(new URL("http://h/tile-match/Build/T.data.br"), { GAME_GRANT_SECRET: secret, GAME_GRANT_REQUIRED: "1" })).toBeNull();
       expect(await checkRequest(url(), { GAME_GRANT_SECRET: secret })).toBeNull();

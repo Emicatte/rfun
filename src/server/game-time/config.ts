@@ -133,6 +133,19 @@ export function productionGaps(env: Env = process.env): string[] {
   return gaps;
 }
 
+/**
+ * GAME_TIME_WELCOME_SECONDS: a one-time free amount of game time for each account whose e-mail the
+ * identity provider has verified (a temporary test option, decided on 2026-12-06; unset = off).
+ * Whole seconds, 1 to 3600; anything else is off. Removing the variable stops new welcome credits;
+ * the ones already given stay in the ledger like any other movement.
+ */
+export function welcomeSeconds(env: Env = process.env): number {
+  const raw = env.GAME_TIME_WELCOME_SECONDS?.trim() ?? "";
+  if (!/^[0-9]+$/.test(raw)) return 0;
+  const n = Number(raw);
+  return n >= 1 && n <= 3600 ? n : 0;
+}
+
 export function flag(name: "GAME_TIME_PARTNER_CREDITS" | "GAME_TIME_PURCHASES" | "GAME_TIME_PROMOTIONS" | "GAME_TIME_LOYALTY", env: Env = process.env): boolean {
   return env[name] === "1";
 }

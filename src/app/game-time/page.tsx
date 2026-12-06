@@ -4,9 +4,10 @@ import { getI18n } from "@/i18n/server";
 import { formatGameTime } from "@/lib/duration";
 import { currentUser } from "@/server/auth/current";
 import { getDb } from "@/server/db";
-import { partnerTopUpUrl } from "@/server/game-time/config";
+import { partnerTopUpUrl, welcomeSeconds } from "@/server/game-time/config";
 import { gameTimeOn } from "@/server/game-time/request";
 import { getState } from "@/server/game-time/sessions";
+import { welcomePending } from "@/server/game-time/welcome";
 
 export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +22,10 @@ export default async function GameTimePage() {
   if (!(await gameTimeOn())) notFound();
   const [{ d }, user] = await Promise.all([getI18n(), currentUser()]);
   const g = d.gameTime;
-  const seconds = user ? (await getState(await getDb(), user.id)).availableSeconds : null;
+  const db = user ? await getDb() : null;
+  const seconds = user && db ? (await getState(db, user.id)).availableSeconds : null;
+  // Temporary welcome credit: shown until this account has received it.
+  const welcome = user && db && (await welcomePending(db, user.id)) ? welcomeSeconds() : 0;
   const partner = partnerTopUpUrl();
   return (
     <div className="page max-w-2xl pb-[var(--section-y)] pt-10 md:pt-14">
@@ -38,6 +42,15 @@ export default async function GameTimePage() {
         <a href="/auth/login?returnTo=/game-time" className="btn btn-primary mt-6">
           {d.common.signIn}
         </a>
+      )}
+      {welcome > 0 && (
+        <section className="card mt-8 p-6" data-testid="welcome-credit">
+          <h2 className="text-h4">{g.welcomeTitle.replace("{time}", formatGameTime(welcome))}</h2>
+          <p className="mt-2 text-body text-ink-2">{g.welcomeBody}</p>
+          <a href="/auth/login?returnTo=/game-time" className="btn btn-primary mt-5">
+            {g.welcomeRefresh}
+          </a>
+        </section>
       )}
       <section className="card mt-8 p-6">
         <h2 className="text-h4">{g.buyTime}</h2>

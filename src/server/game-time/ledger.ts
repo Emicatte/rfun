@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type Db, schema } from "../db";
-import { flag } from "./config";
+import { flag, welcomeSeconds } from "./config";
 
 export type Account = typeof schema.gameTimeAccounts.$inferSelect;
 export type LedgerEntry = typeof schema.gameTimeLedger.$inferSelect;
@@ -121,12 +121,17 @@ export type EntryResult =
  * balance updated together. A repeated idempotency key changes nothing. Game consumption is not
  * accepted here: only settled sessions write it (sessions.ts).
  */
+/** Ledger `source` of the welcome credit (welcome.ts). */
+export const WELCOME_SOURCE = "welcome";
+
 export async function applyEntry(tx: Db, input: EntryInput, now: Date): Promise<EntryResult> {
   if (!Number.isSafeInteger(input.seconds) || input.seconds === 0) throw new LedgerError("invalid_amount");
   if (input.type === "GAME_TIME_CONSUMPTION") throw new LedgerError("internal_type");
   if (CREDIT_TYPES.has(input.type) && input.seconds < 0) throw new LedgerError("invalid_amount");
   if (REMOVAL_TYPES.has(input.type) && input.seconds < 0) throw new LedgerError("invalid_amount");
-  if (input.type === "PROMOTIONAL_CREDIT" && !flag("GAME_TIME_PROMOTIONS")) throw new LedgerError("disabled");
+  // Promotions stay off; the one exception is the welcome credit while GAME_TIME_WELCOME_SECONDS is set.
+  const welcome = input.source === WELCOME_SOURCE && input.idempotencyKey === `welcome:${input.userId}` && input.seconds === welcomeSeconds();
+  if (input.type === "PROMOTIONAL_CREDIT" && !flag("GAME_TIME_PROMOTIONS") && !welcome) throw new LedgerError("disabled");
   if (input.type === "LOYALTY_REWARD" && !flag("GAME_TIME_LOYALTY")) throw new LedgerError("disabled");
 
   const acct = await lockAccount(tx, input.userId);
