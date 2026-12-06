@@ -18,14 +18,20 @@ export async function generateMetadata(): Promise<Metadata> {
  * Where "Buy Game Time" leads. No purchase exists yet, and this page says so instead of showing a
  * checkout that cannot work. Partner top-up appears only once a partner integration is approved.
  */
-export default async function GameTimePage() {
+export default async function GameTimePage({ searchParams }: { searchParams: Promise<{ welcome?: string }> }) {
   if (!(await gameTimeOn())) notFound();
-  const [{ d }, user] = await Promise.all([getI18n(), currentUser()]);
+  const [{ d }, user, { welcome: check }] = await Promise.all([getI18n(), currentUser(), searchParams]);
   const g = d.gameTime;
   const db = user ? await getDb() : null;
   const seconds = user && db ? (await getState(db, user.id)).availableSeconds : null;
-  // Temporary welcome credit: shown until this account has received it.
-  const welcome = user && db && (await welcomePending(db, user.id)) ? welcomeSeconds() : 0;
+  // Temporary welcome credit: offered until this account has received it. The button signs in again
+  // (silently at the identity provider) so the e-mail verification is read afresh, then comes back
+  // here with ?welcome=1 so the page can say what happened.
+  const offer = welcomeSeconds();
+  const pending = user && db ? await welcomePending(db, user.id) : false;
+  const checked = check === "1";
+  const received = checked && offer > 0 && user !== null && !pending;
+  const claimHref = `/auth/login?returnTo=${encodeURIComponent("/game-time?welcome=1")}`;
   const partner = partnerTopUpUrl();
   return (
     <div className="page max-w-2xl pb-[var(--section-y)] pt-10 md:pt-14">
@@ -43,13 +49,30 @@ export default async function GameTimePage() {
           {d.common.signIn}
         </a>
       )}
-      {welcome > 0 && (
-        <section className="card mt-8 p-6" data-testid="welcome-credit">
-          <h2 className="text-h4">{g.welcomeTitle.replace("{time}", formatGameTime(welcome))}</h2>
-          <p className="mt-2 text-body text-ink-2">{g.welcomeBody}</p>
-          <a href="/auth/login?returnTo=/game-time" className="btn btn-primary mt-5">
-            {g.welcomeRefresh}
+      {received && (
+        <p className="notice notice-success mt-8" role="status" data-testid="welcome-received">
+          {g.welcomeReceived.replace("{time}", formatGameTime(offer))}
+        </p>
+      )}
+      {pending && user && (
+        <section className="card mt-8 p-6" data-testid="welcome-credit" data-verified={user.emailVerified ? "yes" : "no"}>
+          <h2 className="text-h4">{g.welcomeTitle.replace("{time}", formatGameTime(offer))}</h2>
+          {user.emailVerified ? (
+            <p className="mt-2 text-body text-ink-2">{g.welcomeReady}</p>
+          ) : (
+            <>
+              {checked && (
+                <p className="notice notice-warning mt-4" role="alert" data-testid="welcome-not-verified">
+                  {g.welcomeNotYet}
+                </p>
+              )}
+              <p className="mt-3 text-body text-ink-2">{g.welcomeBody.replace("{email}", user.email ?? "")}</p>
+            </>
+          )}
+          <a href={claimHref} className="btn btn-primary mt-5">
+            {user.emailVerified ? g.welcomeRefresh : g.welcomeConfirmed}
           </a>
+          <p className="mt-3 text-body-sm text-ink-3">{g.welcomeOnce}</p>
         </section>
       )}
       <section className="card mt-8 p-6">

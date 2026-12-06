@@ -21,6 +21,9 @@ const env = {
   GAME_TIME: "opt-in",
   GAME_TIME_MOCK_PARTNER: "1",
   GAME_GRANT_SECRET: "dev-only-game-grant-secret-0123456789abcdef",
+  // The welcome credit changes every new account's balance, so it is on only for its own run:
+  // E2E_WELCOME_SECONDS=600 npx playwright test game-time-welcome
+  ...(process.env.E2E_WELCOME_SECONDS ? { GAME_TIME_WELCOME_SECONDS: process.env.E2E_WELCOME_SECONDS } : {}),
 };
 
 // Unity games need WebGL; headless Chrome only offers it through SwiftShader with this flag.

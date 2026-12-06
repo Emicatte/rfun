@@ -34,7 +34,8 @@ const provider = new Provider(issuer, {
     return {
       accountId: id,
       async claims() {
-        return { sub: id, email: emailFor(id), email_verified: true, name: id.split("@")[0] };
+        // A login containing "unverified" stands for an account whose e-mail is not confirmed yet.
+        return { sub: id, email: emailFor(id), email_verified: !id.includes("unverified"), name: id.split("@")[0] };
       },
     };
   },
