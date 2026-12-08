@@ -374,6 +374,10 @@ languages, a "loads, starts from its menu and comes back" e2e test each.
 - Open, as before: distribution rights from Game Surge Studios for all of their games; the names on
   the title screens of Rescue Hero 2 and Zigzag Infinite Runner differ from the ZIP names (the catalog
   uses the ZIP names, the descriptions mention the other).
-- Production catalog: the Neon database is seeded by hand (`npm run db:seed`, never by a deploy).
+- Production (commit 1e3804a): portal and games host deployed; the 8 catalog rows inserted by hand into
+  Neon `rfun-production` (`insert … on conflict (slug) do nothing`, built from this seed with
+  `GAMES_HOST_URL=https://rworld-games.vercel.app`). Checked on www.rfun.io: 47 titles, Strategy shows
+  Perfect Hotel, the new pages in Italian, `/play/<slug>` asks to sign in (metered). Not played on
+  production: that needs a signed-in account with game time.
 - Tests: typecheck clean; 279 unit (11 skipped); e2e 95 passed, 20 skipped (on-request suites);
   `next build` ok.
