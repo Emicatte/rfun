@@ -42,14 +42,14 @@ export function ArcadePlayer({
   mode,
   src,
   controls,
-  gameTime = { enabled: false, partnerTopUpUrl: null, purchases: false },
+  gameTime = { enabled: false, partnerTopUpUrl: null, purchases: false, idleSeconds: 60 },
 }: {
   slug: string;
   name: string;
   mode: Mode;
   src: string;
   controls: { input: string; action: string }[];
-  gameTime?: { enabled: boolean; partnerTopUpUrl: string | null; purchases: boolean };
+  gameTime?: { enabled: boolean; partnerTopUpUrl: string | null; purchases: boolean; idleSeconds?: number };
 }) {
   const { d, t } = useI18n();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -65,11 +65,14 @@ export function ArcadePlayer({
     enabled: metered,
     slug,
     control: (msg) => frame.current?.contentWindow?.postMessage({ type: `rworld:${msg}` }, frameOrigin ?? "*"),
+    idleSeconds: gameTime.idleSeconds,
   });
   const readyRef = useRef(gs.ready);
   readyRef.current = gs.ready;
   const unsupportedRef = useRef(gs.pauseUnsupported);
   unsupportedRef.current = gs.pauseUnsupported;
+  const inputRef = useRef({ input: gs.input, reportsInput: gs.reportsInput });
+  inputRef.current = { input: gs.input, reportsInput: gs.reportsInput };
   const gameSrc = metered ? gs.src : src;
   const showGame = gameSrc !== null && ["loading", "running", "paused", "reconnecting"].includes(gs.phase);
 
@@ -96,17 +99,26 @@ export function ArcadePlayer({
       }
       setBest(stored || null);
     }
+    // Our own embedded games report their input (same deployment as this page).
+    if (mode === "embed") inputRef.current.reportsInput();
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.current?.contentWindow) return;
+      // Someone is playing (a tap, click, key or mouse move in the game): keeps the game from
+      // pausing itself for lack of a player.
+      if ((e.data as { type?: string } | null)?.type === "rworld:input" && (mode === "embed" || e.origin === frameOrigin)) {
+        inputRef.current.input();
+        return;
+      }
       if (mode === "frame") {
         if (e.origin !== frameOrigin) return;
-        const d = e.data as { type?: string; state?: unknown; aspect?: unknown; paused?: unknown; supported?: unknown };
+        const d = e.data as { type?: string; state?: unknown; aspect?: unknown; paused?: unknown; supported?: unknown; input?: unknown };
         // The player confirms each pause; one it could not apply closes the session instead.
         if (d?.type === "rworld:paused") {
           if (d.paused === true && d.supported === false) unsupportedRef.current();
           return;
         }
         if (d?.type !== "rworld:frame") return;
+        if (d.input === true) inputRef.current.reportsInput();
         if (d.state === "loading" || d.state === "ready" || d.state === "error") setState(d.state);
         if (d.state === "ready") readyRef.current();
         const a = Number(d.aspect);
@@ -322,7 +334,7 @@ export function ArcadePlayer({
         <SessionPanel phase={gs.phase} endReason={gs.endReason} other={gs.other} onRetry={gs.retry} onEndOther={() => void gs.endOtherAndStart()} />
       ) : mode === "frame" ? (
         <div className={`relative flex min-h-0 flex-1 items-center justify-center ${isFull ? "" : "sm:p-5"}`}>
-          {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} onResume={() => void gs.resume()} />}
+          {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} reason={gs.pauseReason} onResume={() => void gs.resume()} />}
           <iframe
             ref={frame}
             src={gameSrc!}
@@ -338,7 +350,7 @@ export function ArcadePlayer({
         </div>
       ) : (
         <div className="relative flex min-h-0 flex-1">
-        {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} onResume={() => void gs.resume()} />}
+        {metered && (gs.phase === "paused" || gs.phase === "reconnecting") && <PausedOverlay reconnecting={gs.phase === "reconnecting"} reason={gs.pauseReason} onResume={() => void gs.resume()} />}
         <iframe
           ref={frame}
           src={gameSrc!}
@@ -358,7 +370,7 @@ export function ArcadePlayer({
 }
 
 /** Over the (stopped) game: the loop is paused in the frame; this only explains it and offers Resume. */
-function PausedOverlay({ reconnecting, onResume }: { reconnecting: boolean; onResume: () => void }) {
+function PausedOverlay({ reconnecting, reason, onResume }: { reconnecting: boolean; reason: string | null; onResume: () => void }) {
   const { d } = useI18n();
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/85 p-6 text-center text-on-media backdrop-blur-sm" data-testid="game-paused" role="status">
@@ -368,6 +380,11 @@ function PausedOverlay({ reconnecting, onResume }: { reconnecting: boolean; onRe
         ) : (
           <>
             <p className="text-h3">{d.gameTime.pausedTitle}</p>
+            {(reason === "idle" || reason === "away") && (
+              <p className="mt-2 text-body-sm" data-testid="game-paused-reason" data-reason={reason}>
+                {reason === "idle" ? d.gameTime.pausedIdle : d.gameTime.pausedAway}
+              </p>
+            )}
             <p className="mt-2 text-body-sm opacity-80">{d.gameTime.pausedBody}</p>
             <button type="button" className="btn btn-primary mt-6" onClick={onResume} data-testid="game-resume" autoFocus>
               {d.gameTime.resume}

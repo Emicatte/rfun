@@ -713,7 +713,9 @@ const phone =
 // size the frame. Nothing else is shared; the payload is not sensitive, hence "*".
 function setState(state) {
   root.dataset.state = state;
-  if (window.parent !== window) window.parent.postMessage({ type: "rworld:frame", state, aspect }, "*");
+  // input: true says this page reports the player's input (below), so the portal may pause a game
+  // nobody is playing.
+  if (window.parent !== window) window.parent.postMessage({ type: "rworld:frame", state, aspect, input: true }, "*");
 }
 
 // The portal may attach its listener after we have already reported (it hydrates later than a
@@ -748,12 +750,22 @@ for (const name of ["AudioContext", "webkitAudioContext"]) {
 }
 
 const INPUT = ["pointerdown", "pointerup", "pointermove", "mousedown", "mouseup", "mousemove", "click", "dblclick", "contextmenu", "wheel", "touchstart", "touchmove", "touchend", "touchcancel", "keydown", "keyup", "keypress"];
+// The portal pauses a game nobody is playing (its game time is charged only for play): each input
+// tells it someone is there, at most once every 2 s. Only that it happened, never what it was.
+let inputReportedAt = -Infinity;
+function reportInput() {
+  if (window.parent === window) return;
+  const now = performance.now();
+  if (now - inputReportedAt < 2000) return;
+  inputReportedAt = now;
+  window.parent.postMessage({ type: "rworld:input" }, "*");
+}
 // Registered before Unity's own listeners, in the capture phase of the window: runs first.
 for (const type of INPUT) {
   window.addEventListener(
     type,
     (e) => {
-      if (!pauseWanted) return;
+      if (!pauseWanted) return reportInput();
       e.stopImmediatePropagation();
       if (e.cancelable) e.preventDefault();
     },

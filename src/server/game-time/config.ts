@@ -42,6 +42,20 @@ export function leaseSeconds(env: Env = process.env): number {
 export const LOAD_TIMEOUT_SECONDS = 300;
 /** A paused session is closed after this (nothing is held while paused). */
 export const PAUSE_TIMEOUT_SECONDS = 1800;
+
+/**
+ * Nobody playing: a game left open with no input (tap, click, key, mouse) for this long is paused
+ * by the portal, so an unattended game does not use up the player's time. It is the most that can
+ * be charged for time nobody played while the page stays open. GAME_TIME_IDLE_SECONDS overrides it
+ * (whole seconds, 10–600; tests use a short value).
+ */
+export const IDLE_PAUSE_SECONDS = 60;
+export function idlePauseSeconds(env: Env = process.env): number {
+  const n = Number(env.GAME_TIME_IDLE_SECONDS);
+  return Number.isInteger(n) && n >= 10 && n <= 600 ? n : IDLE_PAUSE_SECONDS;
+}
+// The other automatic pauses are in the browser (src/app/arcade/[slug]/useGameSession.ts): a hidden
+// tab at once, a window in the background after a few seconds.
 /** Play grants only need to outlive the download of the engine file. */
 export const GRANT_TTL_SECONDS = 300;
 

@@ -103,6 +103,57 @@ test("plays, counts down from the server's figure, pauses for real and records t
   expect(available).toBeLessThan(116);
 });
 
+// GAME_TIME_IDLE_SECONDS is 12 in these tests (playwright.config.ts).
+test("nobody playing: the game pauses itself, and so does a window left in the background", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await meter(context);
+  await signIn(page, who("idle"));
+  await topUp(page, "200");
+  await page.goto("/arcade/ring-shift");
+  const left = page.getByTestId("game-time-left");
+  await expect(left).toHaveAttribute("data-phase", "running");
+  // Someone playing (input in the game) keeps it running past the idle time.
+  const frame = page.getByTestId("arcade-frame");
+  for (let i = 0; i < 4; i++) {
+    await frame.click();
+    await page.waitForTimeout(4000);
+  }
+  await expect(left).toHaveAttribute("data-phase", "running");
+  // Then nobody: paused, with the reason, and the clock stops.
+  await expect(page.getByTestId("game-paused-reason")).toHaveAttribute("data-reason", "idle", { timeout: 20_000 });
+  await expect(page.getByTestId("game-paused")).toContainText("Nobody was playing");
+  await page.waitForTimeout(1000); // the server's answer replaces the local estimate
+  const paused = seconds((await left.textContent())!);
+  await page.waitForTimeout(3000);
+  expect(seconds((await left.textContent())!)).toBe(paused);
+  await page.getByTestId("game-resume").click();
+  await expect(left).toHaveAttribute("data-phase", "running");
+  // The window in the background (another app in front, the tab itself still visible).
+  await page.evaluate(() => {
+    document.hasFocus = () => false;
+  });
+  await expect(page.getByTestId("game-paused-reason")).toHaveAttribute("data-reason", "away", { timeout: 6000 });
+});
+
+test("a games-host build reports its input: running while played, paused when left alone", async ({ page, context }) => {
+  test.setTimeout(150_000);
+  await meter(context);
+  await stubStudioPanel(page);
+  await signIn(page, who("unity-idle"));
+  await topUp(page, "500");
+  await page.goto("/arcade/tile-match");
+  await expect(page.getByTestId("arcade-stage")).toHaveAttribute("data-game-state", "ready", { timeout: 90_000 });
+  const left = page.getByTestId("game-time-left");
+  await expect(left).toHaveAttribute("data-phase", "running");
+  const box = (await page.getByTestId("arcade-frame").boundingBox())!;
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * (0.3 + i * 0.05));
+    await page.waitForTimeout(4000);
+  }
+  await expect(left).toHaveAttribute("data-phase", "running");
+  await expect(page.getByTestId("game-paused-reason")).toHaveAttribute("data-reason", "idle", { timeout: 20_000 });
+});
+
 test("one session per user: a second tab is told, and can take over", async ({ page, context }) => {
   await meter(context);
   await signIn(page, who("player"));

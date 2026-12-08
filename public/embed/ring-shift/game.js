@@ -1,6 +1,7 @@
 // Ring Shift: a one-button arcade game. Original work for the Rfun catalog.
 // Runs in a sandboxed iframe (opaque origin). The only channel to the portal is postMessage:
 //   game → parent  { type: "rworld:score", game: "ring-shift", best }
+//   game → parent  { type: "rworld:input" } (someone played; at most every 2 s)
 //   parent → game  { type: "rworld:init", best }
 //   parent → game  { type: "rworld:pause" } / { type: "rworld:resume" } (metered play time)
 (() => {
@@ -89,6 +90,15 @@
     if (state === "pause") { state = "play"; return; }
     ring = ring === 1 ? 0 : 1;
   }
+  // Someone is playing: the portal pauses a metered game nobody plays (at most one report every 2 s).
+  let inputAt = -Infinity;
+  const reportInput = () => {
+    const now = performance.now();
+    if (window.parent === window || now - inputAt < 2000) return;
+    inputAt = now;
+    window.parent.postMessage({ type: "rworld:input" }, "*");
+  };
+  for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, reportInput, true);
   canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); canvas.focus(); press(); });
   window.addEventListener("keydown", (e) => {
     if (e.repeat) return;

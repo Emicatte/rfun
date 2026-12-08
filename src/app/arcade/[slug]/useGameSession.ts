@@ -10,7 +10,16 @@ import { GAME_TIME_EVENT, type GameTimeEventDetail } from "@/lib/duration";
  * The countdown is extrapolated from the last server answer with performance.now(), so changing
  * the device clock changes nothing. The game may run only until the lease the server granted ends:
  * if no heartbeat has been answered by then, the game is frozen until one is.
+ *
+ * Time is charged only while someone is playing. Besides a hidden tab, the game pauses itself (and
+ * the session with it) when nobody has touched it for `idleSeconds` (the game frame reports input),
+ * or when its window has been in the background for AWAY_PAUSE_MS. A paused game waits for Resume.
  */
+
+/** The game's window not in front (another app or window has the focus) for this long: pause. */
+export const AWAY_PAUSE_MS = 3000;
+/** Why the game was paused, for the message over it. */
+export type PauseReason = "player" | "hidden" | "idle" | "away";
 
 export type Phase = "starting" | "loading" | "running" | "paused" | "reconnecting" | "no_time" | "active_elsewhere" | "ended" | "error";
 export type SessionView = {
@@ -37,13 +46,30 @@ async function post(url: string, body?: unknown) {
   return { status: res.status, data };
 }
 
-export function useGameSession({ enabled, slug, control }: { enabled: boolean; slug: string; control: (msg: "pause" | "resume") => void }) {
+export function useGameSession({
+  enabled,
+  slug,
+  control,
+  idleSeconds = 60,
+}: {
+  enabled: boolean;
+  slug: string;
+  control: (msg: "pause" | "resume") => void;
+  idleSeconds?: number;
+}) {
   const [phase, setPhase] = useState<Phase>(enabled ? "starting" : "running");
   const [src, setSrc] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null);
   const [synced, setSynced] = useState(true);
   const [other, setOther] = useState<{ id: string; game: string } | null>(null);
   const [endReason, setEndReason] = useState<string | null>(null);
+  const [pauseReason, setPauseReason] = useState<PauseReason | null>(null);
+  // Presence: the last input in the game (performance.now()), whether the game reports its input at
+  // all (no idle pause for a frame that never would), and since when the window has been in the
+  // background.
+  const lastInput = useRef(0);
+  const reportsInput = useRef(false);
+  const awaySince = useRef<number | null>(null);
 
   const session = useRef<SessionView | null>(null);
   const base = useRef<{ at: number; remainingMs: number; leaseMs: number } | null>(null);
@@ -77,6 +103,8 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
     stopTimer();
     if (v.status === "active") {
       if (phaseRef.current === "reconnecting") controlRef.current("resume");
+      // Starting or resuming counts as presence: the idle clock starts from here.
+      if (phaseRef.current !== "running" && phaseRef.current !== "reconnecting") lastInput.current = performance.now();
       setPhase("running");
       // Next heartbeat: every interval, or exactly when the lease ends if that is sooner.
       timer.current = setTimeout(() => void beat(), Math.max(250, Math.min(v.heartbeatSeconds * 1000, v.leaseRemainingMs)));
@@ -204,19 +232,47 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
     window.dispatchEvent(new CustomEvent<GameTimeEventDetail>(GAME_TIME_EVENT, { detail: { seconds: remaining } }));
   }, [enabled, remaining]);
 
-  // A hidden tab pauses for real (the game's loop stops); coming back needs a click on Resume.
+  /** Stops the game for real (its loop, audio and input) and the session's clock with it. */
+  const pauseFor = useCallback(
+    (reason: PauseReason) => {
+      if (phaseRef.current !== "running") return;
+      phaseRef.current = "paused";
+      controlRef.current("pause");
+      setPauseReason(reason);
+      setPhase("paused");
+      void act("pause");
+    },
+    [act],
+  );
+
+  // A hidden tab pauses at once; coming back needs a click on Resume.
   useEffect(() => {
     if (!enabled) return;
     const onVis = () => {
-      if (document.hidden && phaseRef.current === "running") {
-        controlRef.current("pause");
-        setPhase("paused");
-        void act("pause");
-      }
+      if (document.hidden) pauseFor("hidden");
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, [enabled, act]);
+  }, [enabled, pauseFor]);
+
+  // Nobody playing: no input in the game for idleSeconds, or the window in the background (another
+  // app or window in front, while the tab itself stays visible) for AWAY_PAUSE_MS. Focus inside the
+  // game's frame counts as ours: document.hasFocus() covers the frames of the page.
+  useEffect(() => {
+    if (!enabled) return;
+    const id = setInterval(() => {
+      if (phaseRef.current !== "running") {
+        awaySince.current = null;
+        return;
+      }
+      const now = performance.now();
+      if (reportsInput.current && now - lastInput.current > idleSeconds * 1000) return pauseFor("idle");
+      if (document.hasFocus()) awaySince.current = null;
+      else if (awaySince.current === null) awaySince.current = now;
+      else if (now - awaySince.current >= AWAY_PAUSE_MS) pauseFor("away");
+    }, 500);
+    return () => clearInterval(id);
+  }, [enabled, idleSeconds, pauseFor]);
 
   return {
     phase,
@@ -228,11 +284,16 @@ export function useGameSession({ enabled, slug, control }: { enabled: boolean; s
     ready: () => {
       if (phaseRef.current === "loading") void act("ready");
     },
-    pause: () => {
-      if (phaseRef.current !== "running") return;
-      controlRef.current("pause");
-      setPhase("paused");
-      void act("pause");
+    pauseReason,
+    pause: () => pauseFor("player"),
+    /** The game frame says it reports its input (from then on a game left alone pauses itself). */
+    reportsInput: () => {
+      if (!reportsInput.current) lastInput.current = performance.now();
+      reportsInput.current = true;
+    },
+    /** Someone played: a tap, click, key or mouse move in the game. */
+    input: () => {
+      lastInput.current = performance.now();
     },
     resume: async () => {
       await act("resume");

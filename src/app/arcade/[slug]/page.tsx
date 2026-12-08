@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { getProduct } from "@/server/catalog/service";
 import { getDb } from "@/server/db";
 import { currentUser } from "@/server/auth/current";
-import { contentPolicy, flag, partnerTopUpUrl } from "@/server/game-time/config";
+import { contentPolicy, flag, idlePauseSeconds, partnerTopUpUrl } from "@/server/game-time/config";
 import { gameTimeStatus } from "@/server/game-time/request";
 import { checkLaunch } from "@/server/launch";
 import { ArcadePlayer } from "./ArcadePlayer";
@@ -63,7 +63,7 @@ export default async function ArcadePage({ params }: { params: Promise<{ slug: s
   }
   return (
     <ArcadePlayer
-      gameTime={{ enabled: metered, partnerTopUpUrl: partnerTopUpUrl(), purchases: flag("GAME_TIME_PURCHASES") }}
+      gameTime={{ enabled: metered, partnerTopUpUrl: partnerTopUpUrl(), purchases: flag("GAME_TIME_PURCHASES"), idleSeconds: idlePauseSeconds() }}
       slug={product.slug}
       name={product.name}
       mode={launch.mode}

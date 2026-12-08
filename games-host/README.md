@@ -132,6 +132,10 @@ On Vercel the same check runs in `middleware.js` (Routing Middleware, matcher `/
 so it is invoked once per game load for the engine file and passes everything else through). It does
 nothing until `GAME_GRANT_SECRET` is set on this project.
 
+`player.js` also tells the portal that someone is playing: `{type: "rworld:input"}` after an input
+event (at most every 2 s, nothing about the event itself), and `input: true` in its state messages.
+The portal pauses a metered game that gets no input for a minute (docs/GAME_TIME.md, Client policy).
+
 The portal may also post `{type: "rworld:pause"}` / `{type: "rworld:resume"}`: `player.js` stops and
 restarts Unity's main loop (`Module.pauseMainLoop` / `resumeMainLoop`, present in all builds here),
 suspends and resumes the game's Web Audio contexts, and stops input events before they reach the game

@@ -381,3 +381,18 @@ languages, a "loads, starts from its menu and comes back" e2e test each.
   production: that needs a signed-in account with game time.
 - Tests: typecheck clean; 279 unit (11 skipped); e2e 95 passed, 20 skipped (on-request suites);
   `next build` ok.
+
+## 2026-12-08: fix, game time charged while nobody played
+
+Reported on www.rfun.io: the welcome credit (10 minutes) was gone after about 2 minutes of play. The
+ledger shows one JellyMerge session on 2026-12-06, 13:54:59 → 14:04:59, heartbeats every 10 s to the
+end: the page stayed open and visible, so the server charged the whole 600 s. Charging was right for
+what it was told; the client never stopped a game nobody was playing (only a hidden tab paused it).
+
+Fix: a metered game now pauses itself when nobody plays: no input in the game for 60 s
+(`GAME_TIME_IDLE_SECONDS`), or its window in the background for 3 s. The games host player and Ring
+Shift report that an input happened (`rworld:input`, at most every 2 s); the pause is the same real
+pause as for a hidden tab, with the reason shown and Resume. Texts in nine languages; the /game-time
+note says it. Tests: unit 280; e2e game-time 12/12 (new: idle and background pause on Ring Shift, input
+reports from a Unity build keep it running).
+

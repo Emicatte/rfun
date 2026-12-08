@@ -79,7 +79,17 @@ time the game was authorized to run; reported as out of time if the balance is z
 - Hidden tab or minimized window: the game is paused for real (Unity's main loop stopped through
   `Module.pauseMainLoop`; Ring Shift's own pause, which it cannot leave until the portal resumes it)
   and the server stops charging. Coming back shows Resume; nothing resumes by itself.
-- No input is not inactivity: nothing is inferred from input.
+- Nobody playing (since 2026-12-08): the game pauses itself, the same real pause, with the reason
+  over it and Resume to go on:
+  - no input in the game for `GAME_TIME_IDLE_SECONDS` (default 60 s; 10–600). The game frame
+    reports that an input happened (tap, click, key, mouse or touch move), at most every 2 s, as
+    `{type: "rworld:input"}` (games host `player.js`, Ring Shift `game.js`); never what it was.
+    A frame that does not say it reports input (`input: true` in its `rworld:frame` message) is
+    never idle-paused, so an old cached player cannot pause a game being played;
+  - the window in the background for 3 s (`document.hasFocus()` false: another app or window in
+    front while the tab stays visible; focus inside the game's frame counts as the page's).
+  Before this, input was not looked at, and a game left open and visible was charged until the time
+  ran out (reported 2026-12-08: a welcome credit of 10 minutes used up by about 2 minutes of play).
 - No heartbeat answer by the end of the lease: the game is frozen and "Reconnecting…" shown; if
   the server has meanwhile closed the session, the game is removed and Play again offered.
 - Out of time: the game is removed from the page (iframe unmounted, not covered) and the dialog
@@ -138,6 +148,7 @@ Definitions, invariants and measurements: [GAME_TIME_ACCOUNTING.md](GAME_TIME_AC
 | Quantity | Bound | Where it comes from |
 |---|---|---|
 | Charged but not played | ≤ 15 s per session that ends without its "end" request (crash, power cut, network down at close) | The lease is charged when nothing says the game stopped |
+| Charged while nobody plays, page open | ≤ the idle time (60 s) each time a game is left alone; ≤ 3 s with the window in the background | The automatic pause; until it, the game is running |
 | Played but not charged | < 1 s per account | The last fraction of a second moves to the account and is charged with its next session (pauses carry it within a session) |
 | Authorized but not charged | 0 | An unused lease returns to the balance when the session settles |
 | Request latency | tens of ms per start/end | Times are taken when the server processes the request |

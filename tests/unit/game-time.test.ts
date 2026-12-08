@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createTestDb, type Db, schema } from "@/server/db";
-import { contentPolicy, gameTimeEnabled, gameTimeMode, gameTimeState, productionGaps, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
+import { contentPolicy, gameTimeEnabled, gameTimeMode, gameTimeState, idlePauseSeconds, IDLE_PAUSE_SECONDS, productionGaps, LEASE_SECONDS, LOAD_TIMEOUT_SECONDS, PAUSE_TIMEOUT_SECONDS, partnerTopUpUrl } from "@/server/game-time/config";
 import { convertToSeconds } from "@/server/game-time/conversion";
 import { frameGameId, signGrant, withGrant } from "@/server/game-time/grant";
 import { creditedSeconds, getBalance, LedgerError, listLedger, postEntry, reconcile } from "@/server/game-time/ledger";
@@ -598,5 +598,14 @@ describe("lease comparison in staging (12 s vs 15 s)", () => {
     expect(leaseSeconds({ NODE_ENV: "production", GAME_TIME_LEASE_SECONDS: "12" })).toBe(15);
     expect(leaseSeconds({ VERCEL_ENV: "preview", GAME_TIME_LEASE_SECONDS: "5" })).toBe(15);
     expect(leaseSeconds({ VERCEL_ENV: "preview", GAME_TIME_LEASE_SECONDS: "60" })).toBe(15);
+  });
+});
+
+describe("idle pause", () => {
+  it("pauses a game nobody plays after a minute; the setting takes whole seconds from 10 to 600 only", () => {
+    expect(IDLE_PAUSE_SECONDS).toBe(60);
+    expect(idlePauseSeconds({})).toBe(60);
+    expect(idlePauseSeconds({ GAME_TIME_IDLE_SECONDS: "45" })).toBe(45);
+    for (const bad of ["0", "5", "601", "30.5", "abc", "-60", ""]) expect(idlePauseSeconds({ GAME_TIME_IDLE_SECONDS: bad }), bad).toBe(60);
   });
 });
