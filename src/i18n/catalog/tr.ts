@@ -68,6 +68,7 @@ export const CATALOG_TR: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (stüdyonun teslimi; derlemede DefaultCompany yazar)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (derlemede GameSurgeStudio)",
     "Cartoon traffic crashes. No chat.": "Çizgi film tarzı trafik kazaları. Sohbet yok.",
+    "Cartoon zombies run over, with red splashes. No chat.": "Çizgi film tarzı zombilere çarpma, kırmızı sıçramalarla. Sohbet yok.",
     "Sorting": "Sıralama",
     "A Hard level": "Bir Hard seviyesi",
     "Level completed": "Seviye tamamlandı",
@@ -655,6 +656,109 @@ export const CATALOG_TR: CatalogText = {
       highlights: [
         "Art arda arenalar",
         "Toplanacak paralar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Oyna" },
+      ],
+    },
+    "perfect-hotel": {
+      tagline: "Bir otel işlet ve onu oda oda aç.",
+      description:
+        "Otelinin koridorlarında dolaş ve kazandığın parayla odalar inşa et; bir yıldız çubuğu seviyeni gösterir ve 2. seviyede binanın başka bir bölümü açılır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Kazandığın parayla inşa edilen odalar",
+        "Seviye atladıkça açılan alanlar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Yürü" },
+      ],
+    },
+    "prison-escape-plan": {
+      tagline: "Hapisten çıkış yolunu çiz.",
+      description:
+        "Bölüm bölüm, mahkumdan çıkış işaretine gardiyanların görüş alanına girmeden bir yol çiz. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Kendi çizdiğin kaçış yolları",
+        "Uzak durman gereken görüş alanlı gardiyanlar",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Yolu çiz" },
+      ],
+    },
+    "stamp-it": {
+      tagline: "Damgayı kağıdın üzerinde yuvarla.",
+      description:
+        "Bir ofis masasında, damga bloğunu kağıttan bir ızgara üzerinde yuvarlamak için kaydır; oyun her hamleni sayar. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Her bölümde bir hamle sayacı",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Kaydır", action: "Damgayı yuvarla" },
+      ],
+    },
+    "war-friends": {
+      tagline: "Süre bitmeden hedefleri vur.",
+      description:
+        "Çöldeki bir avluda sandıkların, varillerin ve lastiklerin arkasından yüzler çıkar: 15 saniye dolmadan ateş etmek ve puan almak için onlara dokun. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Zamana karşı kısa turlar",
+        "Her isabete puan",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Ateş et" },
+      ],
+    },
+    "zombie-drive": {
+      tagline: "Zombilerle dolu bir yolda sür.",
+      description:
+        "Arabanı zombiler ve kütüklerle dolu bir yolda sür, puan için zombilere çarp, yakıtı ve arabanın durumunu takip et; her koşu puanın ve rekorunla biter. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Takip edilecek yakıt ve araç durumu",
+        "Her koşuda puan ve rekor",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Direksiyonu çevir" },
+      ],
+    },
+    "rescue-hero-2": {
+      tagline: "Pimleri doğru sırayla çek.",
+      description:
+        "Bir kahraman altın, lav ve suyla dolu bir kulede bekliyor: altının güvenle aşağı inmesi için pimleri doğru sırayla çek. Başlangıç ekranında adı Hero Rescue. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Bir kulede pim çekme bulmacaları",
+        "Her bölümde toplanacak altın",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Sürükle", action: "Bir pimi çek" },
+      ],
+    },
+    "zigzag-infinite-runner": {
+      tagline: "Minibüsü durmadan kıvrılan bir yolda tut.",
+      description:
+        "Bir minibüs çölde zikzak çizen bir yolda hızla ilerler: her virajda dönmek için dokun ve yoldaki paraları topla; yoldan çıkarsan koşu biter. Başlangıç ekranında adı Highway Getaway! Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Tek kontrol: dönmek",
+        "Toplanacak para",
+        "Fare veya dokunmatik ekranla oynanır",
+      ],
+      controls: [
+        { input: "Dokun veya tıkla", action: "Dön" },
+      ],
+    },
+    "master-gun": {
+      tagline: "Bir asker, çölde bir kasaba ve geçilecek bir bölüm.",
+      description:
+        "Bir asker çöldeki bir kasabada sandıkların arkasına siper alıyor. 1. bölüm bir kask, bir yelek ve gizemli bir eşya içeren bir erzak sandığıyla açılır. Unity ile yapıldı, hiçbir şey kurmadan tarayıcıda çalışır.",
+      highlights: [
+        "Geçilecek bölümler",
+        "Askerin için erzak",
         "Fare veya dokunmatik ekranla oynanır",
       ],
       controls: [

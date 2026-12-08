@@ -75,6 +75,22 @@ test.describe("Unity games", () => {
     { slug: "card-stack", name: "Card Stack", steps: [[0.5, 0.79]], swipes: [], panel: true },
     // Drag a stack from below onto the board.
     { slug: "hexagon-stack", name: "Hexagon Stack", steps: [], swipes: [[0, -0.4]], panel: true },
+    // GSS-0041…0049 (2026-12-08). A drag walks the receptionist along the corridor.
+    { slug: "perfect-hotel", name: "Perfect Hotel", steps: [], swipes: [[0, -0.2]], panel: true },
+    // Play Game opens level 1 (the prisoner and the exit mark).
+    { slug: "prison-escape-plan", name: "Prison Escape Plan", steps: [[0.5, 0.89]], swipes: [], panel: true },
+    // Play opens the stamp board.
+    { slug: "stamp-it", name: "Stamp It", steps: [[0.5, 0.58]], swipes: [], panel: true },
+    // Play starts a 15-second round.
+    { slug: "war-friends", name: "War Friends", steps: [[0.5, 0.75]], swipes: [], panel: true },
+    // Start Run, then the car drives.
+    { slug: "zombie-drive", name: "Zombie Drive", steps: [[0.5, 0.88]], swipes: [], panel: true },
+    // Battle opens level 1 (Collect the gold).
+    { slug: "rescue-hero-2", name: "Rescue Hero 2", steps: [[0.45, 0.71]], swipes: [], panel: true },
+    // Go! starts the van on the zigzag road (landscape build).
+    { slug: "zigzag-infinite-runner", name: "Zigzag Infinite Runner", steps: [[0.88, 0.88]], swipes: [], panel: true },
+    // Tap to play opens the supply crate.
+    { slug: "master-gun", name: "Master Gun", steps: [[0.5, 0.67]], swipes: [], panel: true },
   ] as const) {
     test(`${g.name} loads from the games host, starts from its menu and comes back`, async ({ page }) => {
       const errors: string[] = [];

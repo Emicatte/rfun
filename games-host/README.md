@@ -1,6 +1,6 @@
 # Games host
 
-Serves the Unity WebGL games (the Game Surge Studios games: JellyMerge, Emoji Down The Hill, ShootyClocks, EndlessTurns, Minesweeping, Stack It, Bicycles Race, Ball Sort, Rainbow Jump, Tomino, Arrow Escape, Color Connect 3D, Card Stack, Hexagon Stack) from **their own origin**. The portal
+Serves the Unity WebGL games (all from Game Surge Studios; the full list is `GAMES` in `public/player.js`) from **their own origin**. The portal
 shows them in an iframe (`launchMode: "frame"`); it never serves them itself.
 
 Why a separate origin: the builds are third-party compiled code and they keep saves in
@@ -28,6 +28,16 @@ public/
                                        marker), stored as .gz, same bytes; older loader (blob)
   card-stack/                          GSS-0021_CardStack.zip     } uncompressed → .br; an unused
   hexagon-stack/                       GSS-0022_HexagonStack.zip  } "PuzzleGame" build not copied
+  …                                    GSS-0023…0040 (2026-12-04), see player.js
+  perfect-hotel/                       GSS-0041_Perfect_Hotel.zip: uncompressed → stored as .br
+  prison-escape-plan/                  GSS-0042_Prison_Escape_Plan.zip  } unchanged, gzip
+  stamp-it/                            GSS-0043_Stamp_It.zip            }
+  war-friends/                         GSS-0044_War_Friends.zip         }
+  zombie-drive/                        GSS-0045_Zombie_Drive.zip: unchanged, Brotli as delivered
+  rescue-hero-2/                       GSS-0046_RescueHero2.zip         } unchanged, gzip (file
+  zigzag-infinite-runner/              GSS-0047_ZigzagInfiniteRunner.zip} names say GSS-0045 and
+  master-gun/                          GSS-0049_MasterGun.zip           } GSS-0036); Zigzag is landscape
+                                       (GSS-0048 Archero not added: the build is Habby's own game)
 headers.mjs                            the response headers, shared by:
 serve.mjs                              local server (no dependencies)
 write-vercel-json.mjs                  -> vercel.json for a production deployment
@@ -84,7 +94,8 @@ is a decision for the game's owner and needs a privacy notice and consent first.
 The Game Surge Studios games (GSS-0001 JellyMerge, GSS-0002 Emoji Down The Hill, GSS-0003
 ShootyClocks, GSS-0004 EndlessTurns, GSS-0005 Minesweeping, GSS-0006 Stack It, GSS-0008 Bicycles
 Race, GSS-0009 Ball Sort, GSS-0010 Rainbow Jump, GSS-0011 Tomino, GSS-0019 Arrow Escape, GSS-0020
-Color Connect 3D, GSS-0021 Card Stack, GSS-0022 Hexagon Stack) talk to their studio's Firebase Realtime Database,
+Color Connect 3D, GSS-0021 Card Stack, GSS-0022 Hexagon Stack, and every later GSS game: all entries with
+`studioPanel: true` in player.js) talk to their studio's Firebase Realtime Database,
 `https://panelstatus-default-rtdb.firebaseio.com`:
 
 - `Games/<game>/ServiceStatus.json`, read before the game starts and then every second or two.

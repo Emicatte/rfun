@@ -341,3 +341,39 @@ grants is written but not active.
 
 Also fixed: screenshots without a caption showed their English description as a label in other
 languages (gallery), and the language sweep flagged an empty string as an English leftover.
+
+## 2026-12-08: eight more Game Surge Studios games (GSS-0041…0049)
+
+Added like the earlier ones: builds unchanged in `games-host/public/<slug>/`, entries in `player.js`
+(`studioPanel: true`), catalog entries with media captured from the builds, translations in all nine
+languages, a "loads, starts from its menu and comes back" e2e test each.
+
+| Game | Slug | Categories | Seen in headless Chrome |
+|---|---|---|---|
+| GSS-0041 Perfect Hotel | `perfect-hotel` | casual, strategy | Drag walks through the hotel; rooms cost cash, a wing opens at level 2. Came uncompressed: stored as Brotli |
+| GSS-0042 Prison Escape Plan | `prison-escape-plan` | puzzle, casual | Play Game → level 1; a dragged route is drawn from the prisoner to the exit mark (the run along it was not seen) |
+| GSS-0043 Stamp It | `stamp-it` | puzzle, casual | Play → board; swipes roll the stamp block and the move counter goes up |
+| GSS-0044 War Friends | `war-friends` | action, arcade | Play → 15-second round; taps on the faces score |
+| GSS-0045 Zombie Drive | `zombie-drive` | action, arcade | Start Run → drive; a drag steers; Run ended with score and best |
+| GSS-0046 Rescue Hero 2 | `rescue-hero-2` | puzzle, casual | Title screen says "Hero Rescue"; Battle → level 1 "Collect the gold"; a pin pulled by touch |
+| GSS-0047 Zigzag Infinite Runner | `zigzag-infinite-runner` | arcade, casual | Landscape (777×440). Title screen says "Highway Getaway!"; Go → the van runs, a tap turns it (software rendering is too slow to keep it on the road) |
+| GSS-0049 Master Gun | `master-gun` | action | Tap to play → a Supply crate (helmet, vest, mystery item); headless clicks did not close it, so play past it was not seen |
+
+- Perfect Hotel adds the first product in **Strategy**, so that category now shows in the catalog.
+- New content note for Zombie Drive ("Cartoon zombies run over, with red splashes. No chat."), translated.
+- Each build talks only to the studio panel (paths `Games/<name>/…`); no other outside request in
+  the runs. Rescue Hero 2 carries Unity IAP code and Master Gun Unity Ads code: on the web nothing
+  reaches out (CSP, sandbox) and no purchase or ad showed. Master Gun's StreamingAssets has a Firebase
+  client config of a project named `master-gun-war-heroes` (package `com.FoxGames.MasterGunWarHeroes`)
+  and Rescue Hero 2's names `com.hero.rescue.pull.the.pin.puzzle.free.action`: kept as delivered,
+  the player blocks every Firebase origin but the panel.
+- **GSS-0048 Archero was not added.** Its data names Habby's production servers
+  (`api-archer.habby.mobi`, `receiver.habby.mobi`, `feedback.habby.fun`), Archero's own data tables
+  and an "F4A" package: it is Habby's game, not a remake. To add it, the owner needs a licence
+  from Habby.
+- Open, as before: distribution rights from Game Surge Studios for all of their games; the names on
+  the title screens of Rescue Hero 2 and Zigzag Infinite Runner differ from the ZIP names (the catalog
+  uses the ZIP names, the descriptions mention the other).
+- Production catalog: the Neon database is seeded by hand (`npm run db:seed`, never by a deploy).
+- Tests: typecheck clean; 279 unit (11 skipped); e2e 95 passed, 20 skipped (on-request suites);
+  `next build` ok.

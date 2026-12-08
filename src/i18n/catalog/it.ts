@@ -68,6 +68,7 @@ export const CATALOG_IT: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (consegnato da loro; la build indica DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio nella build)",
     "Cartoon traffic crashes. No chat.": "Incidenti stradali in stile cartone. Niente chat.",
+    "Cartoon zombies run over, with red splashes. No chat.": "Zombie in stile cartoon investiti, con schizzi rossi. Niente chat.",
     "Sorting": "Smistamento",
     "A Hard level": "Un livello Hard",
     "Level completed": "Livello completato",
@@ -655,6 +656,109 @@ export const CATALOG_IT: CatalogText = {
       highlights: [
         "Arene una dopo l'altra",
         "Monete da raccogliere",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Gioca" },
+      ],
+    },
+    "perfect-hotel": {
+      tagline: "Gestisci un hotel e aprilo stanza dopo stanza.",
+      description:
+        "Percorri i corridoi del tuo hotel e spendi i soldi che guadagni per costruire stanze; una barra di stelle segna il tuo livello e al livello 2 si apre un'altra parte dell'edificio. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Stanze da costruire con i soldi guadagnati",
+        "Zone che si aprono salendo di livello",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Trascina", action: "Cammina" },
+      ],
+    },
+    "prison-escape-plan": {
+      tagline: "Disegna la via d'uscita dalla prigione.",
+      description:
+        "Disegna un percorso dal prigioniero al segno d'uscita, lontano dagli occhi delle guardie, livello dopo livello. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Percorsi di fuga che disegni tu",
+        "Guardie con un campo visivo da evitare",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Trascina", action: "Disegna il percorso" },
+      ],
+    },
+    "stamp-it": {
+      tagline: "Fai rotolare il timbro sul foglio.",
+      description:
+        "Su una scrivania d'ufficio, scorri per far rotolare un blocco timbro su una griglia di carta; il gioco conta ogni mossa. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un contatore di mosse in ogni livello",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Scorri", action: "Fai rotolare il timbro" },
+      ],
+    },
+    "war-friends": {
+      tagline: "Colpisci i bersagli prima che scada il tempo.",
+      description:
+        "In un cortile nel deserto spuntano facce da dietro casse, barili e pneumatici: toccale per sparare e fare punti prima che finiscano i 15 secondi. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Round brevi contro il tempo",
+        "Punti per ogni colpo a segno",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Spara" },
+      ],
+    },
+    "zombie-drive": {
+      tagline: "Guida su una strada piena di zombie.",
+      description:
+        "Guida l'auto su una strada piena di zombie e tronchi, investili per fare punti e tieni d'occhio carburante e condizioni dell'auto; ogni corsa finisce con il tuo punteggio e il record. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Carburante e condizioni da tenere d'occhio",
+        "Punteggio e record a ogni corsa",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Trascina", action: "Sterza" },
+      ],
+    },
+    "rescue-hero-2": {
+      tagline: "Sfila i perni nell'ordine giusto.",
+      description:
+        "Un eroe aspetta in una torre piena di oro, lava e acqua: sfila i perni nell'ordine giusto per far scendere l'oro senza pericoli. La schermata iniziale lo chiama Hero Rescue. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Rompicapo con i perni in una torre",
+        "Oro da raccogliere in ogni livello",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Trascina", action: "Sfila un perno" },
+      ],
+    },
+    "zigzag-infinite-runner": {
+      tagline: "Tieni il furgone su una strada che non smette di curvare.",
+      description:
+        "Un furgone corre su una strada a zigzag nel deserto: tocca per girare a ogni curva e raccogli i soldi lungo il percorso; se esci di strada la corsa finisce. La schermata iniziale lo chiama Highway Getaway! Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Un solo comando: girare",
+        "Soldi da raccogliere",
+        "Si gioca con il mouse o con il touch",
+      ],
+      controls: [
+        { input: "Tocca o clicca", action: "Gira" },
+      ],
+    },
+    "master-gun": {
+      tagline: "Un soldato, una città nel deserto e un livello da superare.",
+      description:
+        "Un soldato si ripara dietro delle casse in una città nel deserto. Il livello 1 si apre con una cassa di rifornimenti con un elmetto, un giubbotto e un oggetto misterioso. Realizzato in Unity, gira nel browser senza installare nulla.",
+      highlights: [
+        "Livelli da superare",
+        "Rifornimenti per il tuo soldato",
         "Si gioca con il mouse o con il touch",
       ],
       controls: [

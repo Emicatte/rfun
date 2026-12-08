@@ -69,6 +69,7 @@ export const CATALOG_PT: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (entrega do estúdio; a build indica DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio na build)",
     "Cartoon traffic crashes. No chat.": "Batidas de trânsito em estilo desenho animado. Sem chat.",
+    "Cartoon zombies run over, with red splashes. No chat.": "Zumbis em estilo desenho animado atropelados, com respingos vermelhos. Sem chat.",
     "Sorting": "Separando",
     "A Hard level": "Um nível Hard",
     "Level completed": "Nível concluído",
@@ -660,6 +661,109 @@ export const CATALOG_PT: CatalogText = {
       ],
       controls: [
         { input: "Toque ou clique", action: "Jogar" },
+      ],
+    },
+    "perfect-hotel": {
+      tagline: "Administre um hotel e abra-o quarto por quarto.",
+      description:
+        "Percorra os corredores do seu hotel e gaste o dinheiro que ganha para construir quartos; uma barra de estrelas marca o seu nível e, no nível 2, outra parte do prédio se abre. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Quartos para construir com o dinheiro que você ganha",
+        "Áreas que se abrem quando você sobe de nível",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Arraste", action: "Andar" },
+      ],
+    },
+    "prison-escape-plan": {
+      tagline: "Desenhe a saída da prisão.",
+      description:
+        "Desenhe um caminho do prisioneiro até a marca de saída, longe da vista dos guardas, fase após fase. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Rotas de fuga que você mesmo desenha",
+        "Guardas com um campo de visão a evitar",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Arraste", action: "Desenhar o caminho" },
+      ],
+    },
+    "stamp-it": {
+      tagline: "Role o carimbo pela folha.",
+      description:
+        "Numa mesa de escritório, deslize para rolar um bloco carimbo por uma grade de papel; o jogo conta cada movimento. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Um contador de movimentos em cada fase",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Deslizar", action: "Rolar o carimbo" },
+      ],
+    },
+    "war-friends": {
+      tagline: "Acerte os alvos antes que o tempo acabe.",
+      description:
+        "Num pátio no deserto, rostos aparecem atrás de caixas, barris e pneus: toque neles para atirar e marcar pontos antes que acabem os 15 segundos. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Rodadas curtas contra o relógio",
+        "Pontos a cada acerto",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar", action: "Atirar" },
+      ],
+    },
+    "zombie-drive": {
+      tagline: "Dirija por uma estrada cheia de zumbis.",
+      description:
+        "Guie o seu carro por uma estrada cheia de zumbis e troncos, atropele-os para marcar pontos e fique de olho no combustível e no estado do carro; cada corrida termina com a sua pontuação e o seu recorde. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Combustível e estado para acompanhar",
+        "Pontuação e recorde em cada corrida",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Arraste", action: "Virar" },
+      ],
+    },
+    "rescue-hero-2": {
+      tagline: "Puxe os pinos na ordem certa.",
+      description:
+        "Um herói espera numa torre cheia de ouro, lava e água: puxe os pinos na ordem certa para o ouro descer em segurança. A tela inicial o chama de Hero Rescue. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Quebra-cabeças de puxar pinos numa torre",
+        "Ouro para coletar em cada fase",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Arraste", action: "Puxar um pino" },
+      ],
+    },
+    "zigzag-infinite-runner": {
+      tagline: "Mantenha a van numa estrada que não para de virar.",
+      description:
+        "Uma van corre por uma estrada em zigue-zague no deserto: toque para virar em cada curva e pegue o dinheiro pelo caminho; se sair da estrada, a corrida acaba. A tela inicial o chama de Highway Getaway! Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Um único comando: virar",
+        "Dinheiro para coletar",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar", action: "Virar" },
+      ],
+    },
+    "master-gun": {
+      tagline: "Um soldado, uma cidade no deserto e uma fase para vencer.",
+      description:
+        "Um soldado se protege atrás de caixas numa cidade do deserto. A fase 1 começa com uma caixa de suprimentos com um capacete, um colete e um item misterioso. Feito em Unity, roda no navegador sem instalar nada.",
+      highlights: [
+        "Fases para vencer",
+        "Suprimentos para o seu soldado",
+        "Joga-se com mouse ou tela sensível ao toque",
+      ],
+      controls: [
+        { input: "Tocar ou clicar", action: "Jogar" },
       ],
     },
   },

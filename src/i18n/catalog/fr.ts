@@ -68,6 +68,7 @@ export const CATALOG_FR: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (livré par le studio ; la build indique DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio dans la build)",
     "Cartoon traffic crashes. No chat.": "Accidents de la route façon dessin animé. Pas de chat.",
+    "Cartoon zombies run over, with red splashes. No chat.": "Zombies façon dessin animé renversés, avec des éclaboussures rouges. Pas de chat.",
     "Sorting": "Tri en cours",
     "A Hard level": "Un niveau Hard",
     "Level completed": "Niveau terminé",
@@ -655,6 +656,109 @@ export const CATALOG_FR: CatalogText = {
       highlights: [
         "Des arènes l'une après l'autre",
         "Des pièces à ramasser",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Jouer" },
+      ],
+    },
+    "perfect-hotel": {
+      tagline: "Gérez un hôtel et ouvrez-le chambre après chambre.",
+      description:
+        "Parcourez les couloirs de votre hôtel et dépensez l'argent gagné pour construire des chambres ; une barre d'étoiles indique votre niveau, et au niveau 2 une autre partie du bâtiment s'ouvre. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des chambres à construire avec l'argent gagné",
+        "Des zones qui s'ouvrent en montant de niveau",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Marcher" },
+      ],
+    },
+    "prison-escape-plan": {
+      tagline: "Dessinez la sortie de la prison.",
+      description:
+        "Niveau après niveau, tracez un chemin du prisonnier jusqu'à la marque de sortie, hors de la vue des gardes. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des itinéraires d'évasion que vous tracez vous-même",
+        "Des gardes avec un champ de vision à éviter",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Tracer le chemin" },
+      ],
+    },
+    "stamp-it": {
+      tagline: "Faites rouler le tampon sur la feuille.",
+      description:
+        "Sur un bureau, balayez pour faire rouler un bloc tampon sur une grille de papier ; le jeu compte chaque coup. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Un compteur de coups à chaque niveau",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Balayer", action: "Faire rouler le tampon" },
+      ],
+    },
+    "war-friends": {
+      tagline: "Touchez les cibles avant la fin du temps.",
+      description:
+        "Dans une cour au milieu du désert, des visages surgissent derrière des caisses, des barils et des pneus : touchez-les pour tirer et marquer des points avant la fin des 15 secondes. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des manches courtes contre la montre",
+        "Des points à chaque tir réussi",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Tirer" },
+      ],
+    },
+    "zombie-drive": {
+      tagline: "Roulez sur une route pleine de zombies.",
+      description:
+        "Conduisez votre voiture sur une route pleine de zombies et de troncs, renversez-les pour marquer des points et surveillez le carburant et l'état de la voiture ; chaque course se termine sur votre score et votre record. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Carburant et état de la voiture à surveiller",
+        "Score et record à chaque course",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Diriger" },
+      ],
+    },
+    "rescue-hero-2": {
+      tagline: "Retirez les goupilles dans le bon ordre.",
+      description:
+        "Un héros attend dans une tour pleine d'or, de lave et d'eau : retirez les goupilles dans le bon ordre pour faire descendre l'or sans danger. Son écran titre l'appelle Hero Rescue. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des énigmes à goupilles dans une tour",
+        "De l'or à récupérer à chaque niveau",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Faire glisser", action: "Retirer une goupille" },
+      ],
+    },
+    "zigzag-infinite-runner": {
+      tagline: "Gardez le van sur une route qui ne cesse de tourner.",
+      description:
+        "Un van fonce sur une route en zigzag dans le désert : touchez pour tourner à chaque virage et ramassez l'argent en chemin ; si vous quittez la route, la course est finie. Son écran titre l'appelle Highway Getaway! Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Une seule commande : tourner",
+        "De l'argent à ramasser",
+        "Se joue à la souris ou au tactile",
+      ],
+      controls: [
+        { input: "Toucher ou cliquer", action: "Tourner" },
+      ],
+    },
+    "master-gun": {
+      tagline: "Un soldat, une ville du désert et un niveau à réussir.",
+      description:
+        "Un soldat s'abrite derrière des caisses dans une ville du désert. Le niveau 1 s'ouvre sur une caisse de ravitaillement avec un casque, un gilet et un objet mystère. Conçu avec Unity, il tourne dans le navigateur sans rien installer.",
+      highlights: [
+        "Des niveaux à réussir",
+        "Du ravitaillement pour votre soldat",
         "Se joue à la souris ou au tactile",
       ],
       controls: [

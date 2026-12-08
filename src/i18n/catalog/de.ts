@@ -68,6 +68,7 @@ export const CATALOG_DE: CatalogText = {
     "Game Surge Studios (their delivery; the build names DefaultCompany)": "Game Surge Studios (Lieferung des Studios; der Build nennt DefaultCompany)",
     "Game Surge Studios (GameSurgeStudio in the build)": "Game Surge Studios (GameSurgeStudio im Build)",
     "Cartoon traffic crashes. No chat.": "Verkehrsunfälle im Cartoon-Stil. Kein Chat.",
+    "Cartoon zombies run over, with red splashes. No chat.": "Cartoon-Zombies, die überfahren werden, mit roten Spritzern. Kein Chat.",
     "Sorting": "Sortieren",
     "A Hard level": "Ein Hard-Level",
     "Level completed": "Level geschafft",
@@ -655,6 +656,109 @@ export const CATALOG_DE: CatalogText = {
       highlights: [
         "Arenen nacheinander",
         "Münzen zum Sammeln",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Spielen" },
+      ],
+    },
+    "perfect-hotel": {
+      tagline: "Führe ein Hotel und öffne es Zimmer für Zimmer.",
+      description:
+        "Geh durch die Flure deines Hotels und gib das verdiente Geld für neue Zimmer aus; eine Sternleiste zeigt dein Level, und ab Level 2 öffnet sich ein weiterer Teil des Gebäudes. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Zimmer, die du mit verdientem Geld baust",
+        "Bereiche, die sich mit jedem Level öffnen",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Gehen" },
+      ],
+    },
+    "prison-escape-plan": {
+      tagline: "Zeichne den Weg aus dem Gefängnis.",
+      description:
+        "Zeichne Level für Level einen Weg vom Gefangenen zur Ausgangsmarkierung, außer Sicht der Wachen. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Fluchtwege, die du selbst zeichnest",
+        "Wachen mit einem Sichtfeld, dem du ausweichen musst",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Den Weg zeichnen" },
+      ],
+    },
+    "stamp-it": {
+      tagline: "Roll den Stempel über das Blatt.",
+      description:
+        "Auf einem Bürotisch wischst du, um einen Stempelblock über ein Papierraster zu rollen; das Spiel zählt jeden Zug. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Ein Zugzähler in jedem Level",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Wischen", action: "Den Stempel rollen" },
+      ],
+    },
+    "war-friends": {
+      tagline: "Triff die Ziele, bevor die Zeit abläuft.",
+      description:
+        "In einem Wüstenhof tauchen Gesichter hinter Kisten, Fässern und Reifen auf: tippe sie an, um zu schießen und zu punkten, bevor die 15 Sekunden vorbei sind. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Kurze Runden gegen die Uhr",
+        "Punkte für jeden Treffer",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Schießen" },
+      ],
+    },
+    "zombie-drive": {
+      tagline: "Fahr über eine Straße voller Zombies.",
+      description:
+        "Steuere dein Auto über eine Straße voller Zombies und Baumstämme, fahr Zombies um für Punkte und behalte Treibstoff und Zustand des Autos im Blick; jede Fahrt endet mit deiner Punktzahl und deinem Rekord. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Treibstoff und Zustand im Blick behalten",
+        "Punktzahl und Rekord bei jeder Fahrt",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Lenken" },
+      ],
+    },
+    "rescue-hero-2": {
+      tagline: "Zieh die Stifte in der richtigen Reihenfolge.",
+      description:
+        "Ein Held wartet in einem Turm voller Gold, Lava und Wasser: Zieh die Stifte in der richtigen Reihenfolge, damit das Gold sicher nach unten kommt. Der Startbildschirm nennt es Hero Rescue. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Stift-Rätsel in einem Turm",
+        "Gold zum Einsammeln in jedem Level",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Ziehen", action: "Einen Stift ziehen" },
+      ],
+    },
+    "zigzag-infinite-runner": {
+      tagline: "Halte den Transporter auf einer Straße, die nie aufhört abzubiegen.",
+      description:
+        "Ein Transporter rast über eine Zickzack-Straße durch die Wüste: Tippe, um an jeder Kurve abzubiegen, und sammle unterwegs das Geld ein; kommst du von der Straße ab, ist die Fahrt vorbei. Der Startbildschirm nennt es Highway Getaway! Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Eine einzige Eingabe: abbiegen",
+        "Geld zum Einsammeln",
+        "Mit Maus oder Touch spielbar",
+      ],
+      controls: [
+        { input: "Tippen oder klicken", action: "Abbiegen" },
+      ],
+    },
+    "master-gun": {
+      tagline: "Ein Soldat, eine Wüstenstadt und ein Level, das es zu schaffen gilt.",
+      description:
+        "Ein Soldat geht in einer Wüstenstadt hinter Kisten in Deckung. Level 1 beginnt mit einer Nachschubkiste mit einem Helm, einer Weste und einem geheimnisvollen Gegenstand. Mit Unity gebaut, läuft im Browser ohne Installation.",
+      highlights: [
+        "Level, die es zu schaffen gilt",
+        "Nachschub für deinen Soldaten",
         "Mit Maus oder Touch spielbar",
       ],
       controls: [
